@@ -112,3 +112,11 @@ implementation rankings, complete future drain or a five-repeat campaign.
 | Unbound | `20261205T185021Z-quiescence-check-89d5563418` |
 | PowerDNS | `20261205T185115Z-quiescence-check-e91f041de2` |
 | BIND 9.20 | `20261205T185210Z-quiescence-check-44b272b7f5` |
+
+## RPC interval integrity follow-up
+
+Each native control RPC must fit inside its own recorded polling round in coordinator monotonic
+time, without overlapping another RPC. This prevents a valid native reply from another interval
+from being reused as evidence for the claimed conservative idle span. 423 tests pass on Python
+3.11/3.13; five existing archives reanalyze to identical results with unchanged raw bytes. No new
+DNS traffic is needed for this integrity correction.

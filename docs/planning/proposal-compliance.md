@@ -313,3 +313,12 @@ This establishes bounded sampled quiescence and a DNS-work capture endpoint. Con
 idleness, future/background timers and complete physical transport cost remain outside that claim.
 Full campaign cost/profile/tail comparisons, sustained affinity/headroom, high-rate calibration and
 Q01/Q02/Q03/Q04/Q05 remain pending; these checks are not repeated scientific campaign runs.
+
+## Follow-up: native RPC coverage within sampled intervals
+
+Compared with sections 2/3's reproducible observation requirement, native control RPC timestamps
+now must lie within their own polling round and remain ordered without overlap. This closes an
+interval-association gap without changing the sampled quiescence definition. 423 tests pass on
+Python 3.11/3.13 with lint/config/build checks. Five immutable archived pairs yield identical derived
+results under the stricter check. The PDF was freshly reread and its hash/sections remain unchanged.
+No campaign, capacity or complete-drain claim is added.

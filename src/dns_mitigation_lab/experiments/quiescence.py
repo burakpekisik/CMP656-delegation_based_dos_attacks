@@ -184,6 +184,16 @@ def verify_samples(directory: Path, observed: dict) -> None:
         previous_end = item["end_monotonic_ns"]
         path = root / f"sample-{index:04d}"
         native = read_activity(path / "native")
+        command_end = item["start_monotonic_ns"]
+        for command in native["commands"]:
+            start, end = command["start_monotonic_ns"], command["end_monotonic_ns"]
+            if (
+                type(start) is not int
+                or type(end) is not int
+                or not command_end <= start <= end <= item["end_monotonic_ns"]
+            ):
+                raise ValueError("Native RPC is outside its quiescence sample or overlaps another RPC")
+            command_end = end
         if (
             any(native[k] != native_selection[k] for k in ("version", "family"))
             or native["resolver"] != native_selection["id"]

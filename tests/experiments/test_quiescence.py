@@ -83,7 +83,19 @@ def test_busy_until_deadline_cannot_become_success(clock):
 
 
 @pytest.mark.parametrize(
-    "change", [None, "native-reply", "socket-hash", "summary", "span", "guard", "worker"]
+    "change",
+    [
+        None,
+        "native-reply",
+        "socket-hash",
+        "summary",
+        "span",
+        "guard",
+        "worker",
+        "rpc-before",
+        "rpc-after",
+        "rpc-overlap",
+    ],
 )
 def test_offline_idle_proof_reparses_native_and_kernel_bytes(tmp_path, change):
     # Four known native/queue samples: first three separated by a conservative >=2s,
@@ -122,6 +134,14 @@ def test_offline_idle_proof_reparses_native_and_kernel_bytes(tmp_path, change):
         path = root / f"sample-{i:04d}"
         path.mkdir()
         snapshot_activity(adapter, lambda _: "0\n", path / "native")
+        manifest = path / "native/manifest.json"
+        native = json.loads(manifest.read_text())
+        for j, command in enumerate(native["commands"]):
+            command.update(
+                start_monotonic_ns=round((start + j * 0.01) * 1e9),
+                end_monotonic_ns=round((start + (j + 1) * 0.01) * 1e9),
+            )
+        manifest.write_text(json.dumps(native))
         data = {
             "tables": tables,
             "wall": 1000 + start + 0.1,
@@ -154,7 +174,17 @@ def test_offline_idle_proof_reparses_native_and_kernel_bytes(tmp_path, change):
         "quiet_start_wall_ns": rounds[0]["native_wall_ns"],
         "guard_completed_wall_ns": rounds[-1]["native_wall_ns"],
     }
-    if change == "native-reply":
+    if change in ("rpc-before", "rpc-after", "rpc-overlap"):
+        p = root / "sample-0000/native/manifest.json"
+        native = json.loads(p.read_text())
+        if change == "rpc-before":
+            native["commands"][0]["start_monotonic_ns"] = -1
+        elif change == "rpc-after":
+            native["commands"][-1]["end_monotonic_ns"] = 200000000
+        else:
+            native["commands"][1]["start_monotonic_ns"] = 0
+        p.write_text(json.dumps(native))
+    elif change == "native-reply":
         p = root / "sample-0000/native/0.txt"
         p.write_text("2\n")
         m = root / "sample-0000/native/manifest.json"
