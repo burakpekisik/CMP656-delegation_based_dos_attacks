@@ -1,0 +1,77 @@
+# Knot Resolver 6 support
+
+## Scope and selected build
+
+The [pinned spec](../../configs/resolvers/knot-6.toml) selects the official `cznic/knot-resolver` image
+by digest, inspected from `v6.5.1`. The manager package reports **6.5.1** and the worker binary reports
+**6.5.1.dev1+80609f**. Both identities are retained; the suffixed worker version is not shortened into
+a plain stable-release claim. The project identifies its official images in the
+[download documentation](https://www.knot-resolver.cz/download/).
+
+**Only the default profile is supported.** The inspected manager schema has no verified adjustable
+outgoing-query budget for tight/relaxed sweeps. `--profile tightened` and `--profile relaxed` fail
+before launching the lab. Response rate limiting is not used as a replacement. This is an explicit
+gap against the full proposal matrix, tracked in [Q01](../open-questions.md#q01--knot-resolver-6-mitigation-intervention).
+
+```bash
+make setup
+make check
+make lab-prepare RESOLVER=knot-6
+make lab-smoke RESOLVER=knot-6 PROFILE=default
+```
+
+The direct equivalent is `uv run --locked dns-lab lab smoke --resolver knot-6`. No additional host
+dependencies or runtime Python packages are needed; `kresctl` and the manager are inside the image.
+
+## Native configuration and readiness
+
+The adapter starts the version-6 manager and supervises one worker through it. JSON is a supported
+form of its [declarative configuration](https://www.knot-resolver.cz/documentation/v6.5.1/config-overview.html).
+Management stays on `/run/knot-resolver/kres-api.sock` inside the container. The manager's live
+configuration must match the rendered file; actual DNS resolution verifies that a worker serves
+the expected answer. Native validation, schema and converted worker Lua are saved for inspection.
+
+The local root is installed with an explicit Lua addition that loads the hints module and reads the
+lab root-hints file. Upstream IPv6 is disabled, the network stays internal and no host DNS port is
+published. The default no-RD refusal, UDP rate-limiting disabled state and enabled defer are preserved.
+The worker count is one. DNSSEC is disabled solely for the unsigned functional lab; its aggressive
+cache defenses have not been measured. See [Q02](../open-questions.md#q02--dnssec-and-default-protection-claims).
+
+Recorded schema defaults include rate-limiting enable=false, defer enable=true and TCP pipeline=100.
+These are manager-schema settings, not a full inspection of compiled work budgets. Native source
+review and a defensible mitigation intervention remain necessary for the research matrix.
+
+## Cache evidence
+
+The adapter leaves no-RD refusal enabled. A known recursive probe is bracketed by native metrics from
+the single worker. Exactly one new answer is required; `answer.cached` must increase by one for a
+warm hit and remain unchanged for an uncached post-clear answer. Both probes must return the expected
+`firewall.home.lan A 127.0.0.207`. Missing or reset counters and extra answers invalidate the proof.
+The meanings of the counters are documented by the
+[statistics collector](https://www.knot-resolver.cz/documentation/v6.5.1/dev/modules-stats.html).
+
+The entire cache is cleared with `kresctl cache clear --json`. The adapter checks the removal count
+and waits through bounded retries if `chunk_limit` indicates asynchronous work. A success exit code
+alone is not accepted as completion. The following uncached probe proves that the known answer
+needed fresh resolution; the lab's final recursive lookup must also succeed. See the
+[manager cache API](https://www.knot-resolver.cz/documentation/latest/manager-api.html#cache-clearing-api).
+
+## Verified local checks on 2026-12-05
+
+| Check | Local run ID |
+| --- | --- |
+| Knot default | `20261205T074052Z-51832d01` |
+| Unbound regression | `20261205T074105Z-d5a28169` |
+| BIND 9.18 regression | `20261205T074114Z-9d0e6814` |
+| BIND 9.20 regression | `20261205T074121Z-2779ed13` |
+| Historical BIND regression | `20261205T074127Z-b256c73c` |
+
+All five checks completed with successful cleanup. In the Knot run, the warm probe increased the
+cached counter from 0 to 1; the post-clear probe left it at 1 while adding one answer. The clear
+acknowledgment reported nine removals. Packet evidence showed queries to both the lab root and
+authority. These are functional observations, not amplification or latency research results.
+
+Evidence is under `data/smoke/raw/<run-id>/`, ignored by Git. Native files include
+`resolver-manager-version.txt`, `resolver-version.txt`, `resolver-schema.json`,
+`resolver-live-config.json`, `resolver-generated.lua`, `resolver-settings.json` and JSON cache probes
+in `cache-before.txt` / `cache-after.txt`. See [ADR 0006](../decisions/0006-knot-manager-and-capabilities.md).

@@ -1,0 +1,13 @@
+schema_version = 1
+
+[resolver]
+id = "knot-6"
+family = "knot"
+# Exact worker build in the official image; manager reports 6.5.1 separately.
+version = "6.5.1.dev1+80609f"
+image = "cznic/knot-resolver@sha256:4dc5df4259115da4ec317de1a7435badf43520087f0fb805e0916da6df515e6d"
+platform = "linux/amd64"
+
+# No adjustable outgoing-query budget has been verified in the v6 management schema.
+# Unsupported profiles must fail explicitly, rather than substitute response rate limiting.
+[profiles.default]

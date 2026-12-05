@@ -3,6 +3,7 @@
 from dns_mitigation_lab.config import ConfigError, ResolverConfig
 from dns_mitigation_lab.resolvers.base import ResolverAdapter
 from dns_mitigation_lab.resolvers.bind import BindAdapter
+from dns_mitigation_lab.resolvers.knot import KnotAdapter
 from dns_mitigation_lab.resolvers.unbound import UnboundAdapter
 
 
@@ -11,4 +12,6 @@ def create_adapter(config: ResolverConfig, profile: str) -> ResolverAdapter:
         return BindAdapter(config, profile)
     if config.family == "unbound":
         return UnboundAdapter(config, profile)
+    if config.family == "knot":
+        return KnotAdapter(config, profile)
     raise ConfigError(f"Unsupported resolver adapter: {config.family}")

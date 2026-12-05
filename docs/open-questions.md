@@ -1,0 +1,30 @@
+# Open research and implementation questions
+
+These issues must remain visible when freezing the experiment matrix. A functional smoke check is
+not evidence that the complete proposal methodology has been implemented.
+
+## Q01 — Knot Resolver 6 mitigation intervention
+
+Status: unresolved. The pinned 6.5.1 manager schema has no verified adjustable outgoing-query budget
+comparable in purpose to the native BIND/Unbound knobs. The current adapter supports only `default`
+and rejects `tightened`/`relaxed`. UDP response rate limiting addresses a different mechanism; it
+must not be silently substituted and described as a delegation query-budget sweep.
+
+Next investigation: inspect the pinned worker's source and documented control interfaces for a
+suitable native intervention. If none exists, explicitly refine the protocol with a default-only Knot
+comparison plus clearly scoped alternative mitigation experiments, or justify controlled source-built
+variants. Record the scope decision before collecting study data. Preserve current defaults meanwhile.
+
+## Q02 — DNSSEC and default protection claims
+
+Status: unresolved for the campaign. Current functional zones are unsigned and validation is disabled
+in the adapters. The proposal specifically discusses DNSSEC-validated aggressive caching for Knot.
+An unsigned smoke cannot test that protection. Define signed lab zones/trust anchors and validating
+baseline arms, or limit claims explicitly; never call the current setup full factory defaults.
+
+## Q03 — Campaign freeze and pilot calibration
+
+Status: pending pilot. BIND 25/200 and Unbound 16/128 are functionality settings, not final research
+treatments. Freeze exact image/build identities, native knob semantics, workload rates, CPU affinity,
+baseline pairing and repeat counts after validation. Knot's image contains a suffixed worker build;
+retain that identity and assess its suitability before freezing the study versions.

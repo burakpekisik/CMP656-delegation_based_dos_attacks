@@ -292,7 +292,7 @@ def smoke(project: ProjectConfig, resolver_id: str | None = None, profile: str =
             summary["cache_reset"] = adapter.cache_proof
         for tool, service, args in (
             (
-                "unbound" if adapter and adapter.config.family == "unbound" else "named",
+                adapter.version_command[0].rsplit("/", 1)[-1] if adapter else "named",
                 "resolver",
                 list(adapter.version_command) if adapter else ["named", "-V"],
             ),

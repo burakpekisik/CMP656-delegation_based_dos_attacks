@@ -25,8 +25,11 @@ slice is implemented and validated; read [lab smoke](docs/lab-smoke.md) and
 readiness, cache reset and three profiles are validated; read [BIND support](docs/resolvers/bind.md)
 and [ADR 0004](docs/decisions/0004-native-bind-adapters.md). Unbound 1.26.2, its native profiles and
 cache proof are now validated too; read [Unbound support](docs/resolvers/unbound.md) and
-[ADR 0005](docs/decisions/0005-unbound-and-native-adapter-contract.md). Next add Knot Resolver 6
-and PowerDNS Recursor adapters, then the common run engine before controlled workload measurements.
+[ADR 0005](docs/decisions/0005-unbound-and-native-adapter-contract.md). Knot's default profile is
+validated too: [Knot support](docs/resolvers/knot.md), [ADR 0006](docs/decisions/0006-knot-manager-and-capabilities.md).
+Its tight/relaxed query-budget profiles remain unsupported; [open questions](docs/open-questions.md)
+track that proposal gap and the required DNSSEC baseline decision. Next add PowerDNS Recursor,
+then resolve protocol gaps and build the common run engine before controlled workload measurements.
 No attack workload or resolver comparison campaign has been run.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
@@ -70,6 +73,10 @@ Hickory and CacheFlush are optional extensions, after the main study works.
 - Unbound uses native max-sent-count (observed default 32, provisional 16/128 profiles), not a BIND
   equivalent. Require complete cache dumps and positive TTLs for cache evidence. Its pinned image is
   community-maintained klutchell/unbound; preserve image labels and actual binary/build output.
+- Knot uses its v6 manager, native schema and counter-based cache probes without disabling no-RD refusal.
+  Preserve manager 6.5.1 and worker 6.5.1.dev1+80609f separately. Only default is verified; do not invent
+  tight/relaxed query limits or substitute UDP response rate limiting. Never infer DNSSEC protection
+  results from the current unsigned functional lab; resolve Q01/Q02 before the campaign.
 - Test meaningful behavior: parsing, configuration validation, metric denominators, lifecycle cleanup
   and small lab smoke checks. No full load experiments in ordinary unit-test CI.
 

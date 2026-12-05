@@ -16,7 +16,13 @@ class ConfigError(ValueError):
     """A missing, malformed or unsupported project configuration."""
 
 
-SUPPORTED_RESOLVERS = ("bind-9.18", "bind-9.20", "unbound")
+_RESOLVERS = {
+    "bind-9.18": ("bind", r"9\.18\.\d+", "internetsystemsconsortium/bind9", "max-recursion-queries"),
+    "bind-9.20": ("bind", r"9\.20\.\d+", "internetsystemsconsortium/bind9", "max-recursion-queries"),
+    "unbound": ("unbound", r"1\.\d+\.\d+", "klutchell/unbound", "max-sent-count"),
+    "knot-6": ("knot", r"6\.\d+\.\d+(?:\.dev\d+\+[0-9a-f]+)?", "cznic/knot-resolver", None),
+}
+SUPPORTED_RESOLVERS = tuple(_RESOLVERS)
 
 
 @dataclass(frozen=True)
@@ -154,22 +160,22 @@ def load_resolver_config(project: ProjectConfig, resolver_id: str) -> ResolverCo
         raise ConfigError(f"resolver: supported IDs are {', '.join(SUPPORTED_RESOLVERS)}")
     doc = _read(project.root / "configs/resolvers" / f"{resolver_id}.toml", {"resolver", "profiles"})
     resolver = _table(doc["resolver"], {"id", "family", "version", "image", "platform"}, "resolver")
-    family = "unbound" if resolver_id == "unbound" else "bind"
+    family, version_pattern, repository, knob = _RESOLVERS[resolver_id]
     if resolver["id"] != resolver_id or resolver["family"] != family:
         raise ConfigError("resolver: ID and family must match the selected configuration")
-    version_pattern = r"1\.\d+\.\d+" if family == "unbound" else re.escape(resolver_id[5:]) + r"\.\d+"
     if not isinstance(resolver["version"], str) or not re.fullmatch(version_pattern, resolver["version"]):
         raise ConfigError("resolver.version: expected an exact patch version in the selected resolver branch")
-    repository = "klutchell/unbound" if family == "unbound" else "internetsystemsconsortium/bind9"
     if not isinstance(resolver["image"], str) or not re.fullmatch(
         re.escape(repository) + r"@sha256:[0-9a-f]{64}", resolver["image"]
     ):
         raise ConfigError(f"resolver.image: expected a digest-pinned {repository} image")
     if resolver["platform"] != "linux/amd64":
         raise ConfigError("resolver.platform: only linux/amd64 has been validated")
-    profiles = _table(doc["profiles"], {"default", "tightened", "relaxed"}, "profiles")
+    profile_names = {"default", "tightened", "relaxed"} if knob else {"default"}
+    profiles = _table(doc["profiles"], profile_names, "profiles")
     _table(profiles["default"], set(), "profiles.default")
-    knob = "max-sent-count" if family == "unbound" else "max-recursion-queries"
+    if knob is None:
+        return ResolverConfig(**resolver, profiles=profiles)
     for name in ("tightened", "relaxed"):
         profile = _table(profiles[name], {knob}, f"profiles.{name}")
         _integer(profile[knob], 1, f"profiles.{name}.{knob}")
