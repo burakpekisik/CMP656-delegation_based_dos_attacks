@@ -105,16 +105,7 @@ def _render(project: ProjectConfig, source: Path, config_dir: Path, *, legacy: b
     return addresses
 
 
-def smoke(project: ProjectConfig, resolver_id: str | None = None, profile: str = "default") -> Path:
-    """Preserve run evidence and remove only this run's containers/network on every exit."""
-    pins = load_upstream_config(project)
-    adapter = create_adapter(load_resolver_config(project, resolver_id), profile) if resolver_id else None
-    if not adapter and profile != "default":
-        raise ConfigError("A non-default profile requires --resolver")
-    source = _source(project, pins)
-    _checked(["docker", "image", "inspect", pins["image"]])
-    if adapter:
-        _checked(["docker", "image", "inspect", adapter.config.image])
+def _check_network_available(project: ProjectConfig) -> None:
     network_ids = _checked(["docker", "network", "ls", "-q"]).split()
     networks = json.loads(_checked(["docker", "network", "inspect", *network_ids])) if network_ids else []
     for network in networks:
@@ -123,17 +114,9 @@ def smoke(project: ProjectConfig, resolver_id: str | None = None, profile: str =
             if existing.version == 4 and existing.overlaps(project.lab.subnet):
                 raise LabError(f"Lab subnet overlaps Docker network {network['Name']}")
 
-    run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
-    run_dir = project.paths_for("smoke").raw / run_id
-    config_dir = run_dir / "config"
-    config_dir.mkdir(parents=True)
-    evidence = run_dir / "evidence"
-    evidence.mkdir()
-    addresses = _render(project, source, config_dir, legacy=adapter is None)
-    if adapter:
-        adapter.render(config_dir, addresses["root"])
-    name = "cmp656-smoke-" + uuid4().hex[:10]
-    env = os.environ | {
+
+def _environment(project, pins, config_dir, evidence, addresses, adapter=None) -> dict:
+    return os.environ | {
         "CMP656_IMAGE": pins["image"],
         "CMP656_RESOLVER_IMAGE": adapter.config.image if adapter else pins["image"],
         "CMP656_RESOLVER_PLATFORM": adapter.config.platform if adapter else "linux/amd64",
@@ -150,6 +133,30 @@ def smoke(project: ProjectConfig, resolver_id: str | None = None, profile: str =
         "CMP656_RESOLVER_IP": addresses["resolver"],
         "CMP656_CLIENT_IP": addresses["client"],
     }
+
+
+def smoke(project: ProjectConfig, resolver_id: str | None = None, profile: str = "default") -> Path:
+    """Preserve run evidence and remove only this run's containers/network on every exit."""
+    pins = load_upstream_config(project)
+    adapter = create_adapter(load_resolver_config(project, resolver_id), profile) if resolver_id else None
+    if not adapter and profile != "default":
+        raise ConfigError("A non-default profile requires --resolver")
+    source = _source(project, pins)
+    _checked(["docker", "image", "inspect", pins["image"]])
+    if adapter:
+        _checked(["docker", "image", "inspect", adapter.config.image])
+    _check_network_available(project)
+    run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
+    run_dir = project.paths_for("smoke").raw / run_id
+    config_dir = run_dir / "config"
+    config_dir.mkdir(parents=True)
+    evidence = run_dir / "evidence"
+    evidence.mkdir()
+    addresses = _render(project, source, config_dir, legacy=adapter is None)
+    if adapter:
+        adapter.render(config_dir, addresses["root"])
+    name = "cmp656-smoke-" + uuid4().hex[:10]
+    env = _environment(project, pins, config_dir, evidence, addresses, adapter)
     compose = ["docker", "compose", "-f", str(project.root / "lab/compose.yaml"), "-p", name]
     if adapter:
         override = run_dir / "compose.resolver.json"

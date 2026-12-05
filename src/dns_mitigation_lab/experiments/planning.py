@@ -15,6 +15,7 @@ from dns_mitigation_lab.config import (
     ProjectConfig,
     load_resolver_config,
     load_upstream_config,
+    target_policy,
 )
 
 REQUIRED_STUDY_RESOLVERS = ("bind-9.18", "bind-9.20", "knot-6", "unbound", "powerdns")
@@ -101,6 +102,7 @@ def build_plan(project: ProjectConfig, experiment: ExperimentConfig, *, plan_id:
         "ordering": "sha256-of-seed-and-cell-v1",
         "repetitions": project.study.repetitions,
         "upstream": upstream,
+        "target_policy": target_policy(project, experiment.target_mode),
         "network": {"subnet": str(project.lab.subnet), "internal": project.lab.internal},
         "resolvers": {name: asdict(config) for name, config in resolvers.items()},
         "input_sha256": {

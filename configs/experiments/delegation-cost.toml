@@ -6,6 +6,7 @@ stage = "pilot"
 resolvers = ["bind-9.18", "bind-9.20", "unbound", "knot-6", "powerdns"]
 profiles = ["default", "tightened", "relaxed"]
 scenario = "nrdelegation-reproduction"
+target_mode = "original-loopback"
 
 # Uncalibrated fields stay absent, not zero or invented campaign parameters.
 # After pilot design: attack_qps = [...], benign_qps = ..., duration_seconds = ...

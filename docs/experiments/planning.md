@@ -19,6 +19,12 @@ five) and the ordering seed from `configs/study.toml`. The initial matrix has 75
 No rate or duration has been calibrated, so this is one **unresolved rate condition**, not a zero-rate
 attack or a frozen experiment matrix.
 
+`target_mode` is an explicit experiment factor: the default remains `original-loopback`; the separate
+`delegation-sink-pilot` draft selects `isolated-sink`. Plans record the original/effective target
+addresses and fixed sink role. Keep modes separate during future analysis. See
+[target treatments](delegation-targets.md); a materializer rejects a mode/address that differs from
+the hashed experiment configuration.
+
 ## Schedule invariants
 
 Each unit is resolver/version, native profile, scenario, attack-rate condition and repetition. It
@@ -54,7 +60,8 @@ describes proposed conditions; it does not calibrate them or make the plan execu
 Outstanding items include Knot's intervention, the signed DNSSEC baseline, CPU/core topology and
 affinity, materialized-bundle verification/integration, concurrent dnsperf execution, cache verification/
 drain, collectors and measured-run evidence/lifecycle. Original loopback wildcard targets and capture
-coverage are also unresolved (Q04). See [open questions](../open-questions.md).
+coverage have a bounded functional sink treatment (Q04), but full-load target/capture validation and
+the primary treatment freeze remain pending. See [open questions](../open-questions.md).
 
 The output has `status=planned` throughout. It contains no successful-run claims or metrics.
 Plans printed to stdout are draft schedules; immutable measured-run manifests remain future work.

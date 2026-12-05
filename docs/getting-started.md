@@ -65,6 +65,11 @@ for source verification, immutable bundle files and the unresolved root-wildcard
 inside an isolated resolver namespace. See [loopback audit](experiments/loopback-audit.md) for all
 six selections, transport differences, packet evidence and the remaining Q04 treatment decision.
 
+`make lab-verify-delegation RESOLVER=unbound TARGET_MODE=isolated-sink` verifies a single original
+referral through a separate closed-DNS target. Use `TARGET_MODE=original-loopback` for the retained
+control. Plans default to original-loopback; the alternate `delegation-sink-pilot` spec opts into
+the sink treatment. See [target treatments and verification](experiments/delegation-targets.md).
+
 ## Project references
 
 - [Project brief](planning/project-brief.md)

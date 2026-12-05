@@ -41,9 +41,12 @@ zone files with matching namespaces, hashes and no-overwrite protection. It send
 Original root wildcard loopback targets introduce an additional unresolved comparability/capture
 question (Q04). The [loopback audit](docs/experiments/loopback-audit.md) now verifies distinct
 socket/transport outcomes for all six pinned default selections, plus Unbound's outgoing localhost
-restriction. A comparable target treatment and actual iterative-path validation remain pending;
-do not run the campaign before resolving Q04 alongside Q01/Q02/Q03.
-No attack workload or resolver comparison campaign has been run.
+restriction. [Explicit target treatments](docs/experiments/delegation-targets.md) now retain original-loopback
+as the plan default and add an opt-in isolated closed-DNS sink. A bounded single-referral check verifies
+the actual iterative path. This does not freeze Q04's full-load treatment or resolve Q01/Q02/Q03;
+the campaign is not ready.
+Only bounded single-referral diagnostics have run; no full attack stream, mitigation-cost measurement
+or resolver comparison campaign has been run.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
 Keep the original BIND 9.16 variants as historical reproduction controls. Exact patch releases,
@@ -109,6 +112,11 @@ Hickory and CacheFlush are optional extensions, after the main study works.
   from the wrong source. Require matching socket/client/wire evidence. Capture on any with immediate
   mode, validate UDP uniqueness, TCP attempts and shutdown/drop counters. This is not a general
   amplification parser or proof of actual iterative queries; Unbound's localhost egress guard stays on.
+- Target policy is explicit and bound to hashed experiment config. Keep original-loopback default;
+  isolated-sink uses only subnet offset6, remapping just the root wildcard. Preserve native guards.
+  verify-delegation serves exactly one original NS referral, not the full workload. Correlate resolver/
+  sink pcaps without summing them, retain retries/timeouts and record ICMP sysctls. This bounded path
+  check does not establish high-rate capacity or completed drain. ADR0011 records the refinement.
 - Test meaningful behavior: parsing, configuration validation, metric denominators, lifecycle cleanup
   and small lab smoke checks. No full load experiments in ordinary unit-test CI.
 

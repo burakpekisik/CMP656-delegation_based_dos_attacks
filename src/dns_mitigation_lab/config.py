@@ -24,6 +24,7 @@ _RESOLVERS = {
     "powerdns": ("powerdns", r"5\.4\.\d+", "powerdns/pdns-recursor-54", "outgoing.max_qperq"),
 }
 SUPPORTED_RESOLVERS = tuple(_RESOLVERS)
+TARGET_MODES = ("original-loopback", "isolated-sink")
 
 
 @dataclass(frozen=True)
@@ -59,6 +60,7 @@ class ExperimentConfig:
     attack_qps: tuple[int, ...]
     benign_qps: int | None
     duration_seconds: int | None
+    target_mode: str = "original-loopback"
 
 
 @dataclass(frozen=True)
@@ -79,12 +81,12 @@ class ProjectConfig:
         )
 
 
-def _table(value: Any, keys: set[str], name: str) -> dict[str, Any]:
+def _table(value: Any, keys: set[str], name: str, *, optional: set[str] | None = None) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise ConfigError(f"{name}: expected a TOML table")
     if missing := keys - value.keys():
         raise ConfigError(f"{name}: missing keys: {', '.join(sorted(missing))}")
-    if unknown := value.keys() - keys:
+    if unknown := value.keys() - keys - (optional or set()):
         raise ConfigError(f"{name}: unknown keys: {', '.join(sorted(unknown))}")
     return value
 
@@ -213,7 +215,14 @@ def load_experiment_config(project: ProjectConfig, experiment_id: str) -> Experi
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", experiment_id):
         raise ConfigError("experiment: expected a lowercase hyphenated ID")
     doc = _read(project.root / "configs/experiments" / f"{experiment_id}.toml", {"experiment", "workload"})
-    exp = _table(doc["experiment"], {"id", "stage", "resolvers", "profiles", "scenario"}, "experiment")
+    exp = _table(
+        doc["experiment"],
+        {"id", "stage", "resolvers", "profiles", "scenario"},
+        "experiment",
+        optional={"target_mode"},
+    )
+    mode = exp.get("target_mode", "original-loopback")
+    target_policy(project, mode)
     if exp["id"] != experiment_id:
         raise ConfigError("experiment.id: must match the selected configuration")
     if exp["stage"] not in ("pilot", "study"):
@@ -249,4 +258,18 @@ def load_experiment_config(project: ProjectConfig, experiment_id: str) -> Experi
         tuple(attack),
         benign,
         duration,
+        mode,
     )
+
+
+def target_policy(project: ProjectConfig, mode: str) -> dict:
+    """Keep the historical target default; the opt-in sink is a fixed lab-owned address."""
+    if mode not in TARGET_MODES:
+        raise ConfigError(f"experiment.target_mode: expected one of {', '.join(TARGET_MODES)}")
+    sink = str(project.lab.subnet[6]) if mode == "isolated-sink" else None
+    return {
+        "mode": mode,
+        "original_address": "127.0.0.89",
+        "effective_address": sink or "127.0.0.89",
+        "sink_address": sink,
+    }

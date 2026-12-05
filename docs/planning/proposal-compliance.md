@@ -15,13 +15,13 @@ Section references below use the proposal's numbered sections, not repository do
 | Sections 2/3: BIND 9.18/9.20, Knot 6, Unbound, PowerDNS. | [BIND](../resolvers/bind.md), [Knot](../resolvers/knot.md), [Unbound](../resolvers/unbound.md), [PowerDNS](../resolvers/powerdns.md). | All five required selections have verified default functional support; patch/build freeze remains pending. |
 | Section 3: default/tightened/relaxed native limits. | BIND/Unbound/PowerDNS profiles and explicit unsupported Knot cells in the plan. | Partial. Knot intervention Q01 is unresolved; no unrelated limit is substituted. |
 | Sections 1/3: contain attack amplification and CPU cost with current protections. | Native settings captured during functional checks; [open questions](../open-questions.md). | No attack or efficacy measurements. Unsigned DNSSEC-off smoke cannot test validated-cache protection (Q02). |
-| Sections 1/3: isolated Docker, separate resolver containers on a shared network. | Internal network, no published ports, explicit lab root/authority packet evidence. | Functional isolation verified. Original loopback addresses were adapted to internal RFC1918 addresses because loopback is container-local; [ADR 0003](../decisions/0003-dnssim-smoke-topology.md). |
+| Sections 1/3: isolated Docker, separate resolver containers on a shared network. | Internal network, no published ports, explicit lab root/authority evidence and opt-in closed-DNS sink. | Functional isolation and bounded target path verified. Internal RFC1918 topology and optional wildcard remap are disclosed refinements; original-loopback remains the control/default ([ADR 0003](../decisions/0003-dnssim-smoke-topology.md), [ADR 0011](../decisions/0011-explicit-delegation-target-treatments.md)). |
 | Section 3: containers pinned to separate CPU cores. | Planner marks core topology/affinity unimplemented. | Pending; worker-count settings are not CPU affinity. |
 | Section 3: concurrent controlled attack and low-rate benign dnsperf streams. | Distinct namespaced original query files; planned loaded phases preserve separate rate fields. | Concurrent execution and rate calibration pending. Missing rates remain null. |
 | Section 3: success/latency relative to an idle baseline. | Every planned loaded condition has an adjacent baseline with equal benign parameters. | Scheduling verified; neither baseline nor load is executed by the planner. |
 | Section 3: unique query names per run, caches flushed between runs. | Actual phase-specific query files, matching referral owners/NS target TLDs and benign wildcard; native cache proof in adapters. | Name adaptation verified, including direct NSD and bounded recursive benign checks. Per-phase cache reset/drain orchestration still pending. |
 | Section 3: each configuration repeated at least five times. | Config rejects fewer than five; planner preserves all cells/repetitions. | Scheduling verified; no repeated research campaign has run. |
-| Sections 2/3: amplification from tcpdump; CPU/memory from container statistics. | Functional captures and [loopback socket/client/wire audits](../experiments/loopback-audit.md) exist; Q04 transport differences are observed. | Comparable target treatment, actual iterative path, research capture/attribution/parser and resource sampling remain pending. |
+| Sections 2/3: amplification from tcpdump; CPU/memory from container statistics. | Functional loopback audits and [correlated resolver/sink path captures](../experiments/delegation-targets.md) exist. | Bounded sink path verified; full-fan-out/high-rate capture attribution, target capacity, research parsers and resource sampling remain pending. |
 | Section 3: extended lab offered upstream; optional Hickory/CacheFlush. | Local committed reusable adapters and planner. | Upstream delivery pending. Optional extensions remain outside the required first campaign. |
 
 ## Per-step review rule
@@ -70,7 +70,7 @@ This is prepared input and functional evidence, not recursive attack/benign load
 mitigation-cost result. The original root wildcard's loopback target creates a real unresolved
 comparability/capture question Q04. Other methodology and executor gaps in the table remain open.
 
-## Latest development review: loopback audit
+## Earlier development review: loopback audit
 
 Compared against sections 1/3: isolation, identical comparison conditions and capture-based
 amplification. Six default-selection audits use network-none resolver containers, inspected shared
@@ -90,3 +90,25 @@ Validation: 206 tests pass on Python 3.11/3.13; six final pinned-image audits co
 socket/client/wire/version evidence and cleanup. Version collection retains stderr as well as stdout.
 The original PDF hash is unchanged and the relevant sections were rechecked after implementation
 and validation. Native settings and the original wildcard target were not changed by this audit.
+
+## Latest development review: explicit target treatment and iterative path
+
+Compared against sections 1/2/3: continue extending original dnssim, preserve an explicit historical
+control, use the isolated shared Docker network and establish the real resolver-to-target path.
+Original-loopback remains the experiment default. An opt-in sink arm remaps only the root wildcard
+to a fixed lab-owned RFC1918 role. The full materializer keeps original query/fan-out structure;
+the distinct functional verifier serves one original NS record and sends one recursive probe.
+
+All six pinned default selections reach the controlled sink with matching UDP observations at the
+resolver and sink, preserved retries, and ICMP port-unreachable evidence. The sink's closed UDP/TCP
+ports and native Unbound localhost guard are verified without disabling protections. Original mode
+is also retained/tested; its bounded observations are not an amplification denominator or evidence
+of identical protection semantics. This is a disclosed network/address refinement, not an exact
+historical workload reproduction or a frozen primary study arm.
+
+227 tests pass on Python 3.11/3.13. Twelve final mode/resolver combinations complete with cleanup;
+a historical original-mode capture with seven kernel drops is rejected and preserved, with a fresh
+successful rerun linked to it. Earlier parser-detail/readiness failures are preserved too. The PDF
+was rechecked after implementation and validation. No full attack stream, five-repeat comparison,
+CPU/latency campaign or complete outstanding-work drain is claimed. Q01/Q02/Q03 and Q04's
+full-fan-out/high-rate treatment validation remain pending.

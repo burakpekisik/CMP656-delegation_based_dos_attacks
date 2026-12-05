@@ -56,3 +56,30 @@ def test_loopback_audit_dispatch_does_not_require_a_smoke_profile(project: Path,
     assert main(["lab", "audit-loopback", "--root", str(project), "--resolver", "unbound"]) == 0
     assert calls == [(project, "unbound")]
     assert json.loads(capsys.readouterr().out)["evidence"] == str(project / "audit-evidence")
+
+
+def test_delegation_control_mode_is_dispatched_explicitly(project: Path, monkeypatch, capsys):
+    calls = []
+
+    def verify(config, resolver, mode):
+        calls.append((resolver, mode))
+        return project / "probe-evidence"
+
+    monkeypatch.setattr("dns_mitigation_lab.cli.verify_delegation", verify)
+    assert (
+        main(
+            [
+                "lab",
+                "verify-delegation",
+                "--root",
+                str(project),
+                "--resolver",
+                "unbound",
+                "--target-mode",
+                "original-loopback",
+            ]
+        )
+        == 0
+    )
+    assert calls == [("unbound", "original-loopback")]
+    assert json.loads(capsys.readouterr().out)["evidence"] == str(project / "probe-evidence")

@@ -35,10 +35,12 @@ been resolved or that repetitions, baselines, affinity or workload collection ha
 
 ## Q04 — Original wildcard targets, listener behavior and capture coverage
 
-Status: diagnosed; comparable treatment remains unresolved before recursive attack measurements.
+Status: controlled treatment verified for bounded default-profile paths; full-load validation and
+campaign treatment freeze remain pending.
 The pinned root zone has `* IN A 127.0.0.89`.
 Consequently, out-of-zone NS names in the original referral workload receive that loopback address.
-The materializer preserves the record; it changes names, not the address or target-service behavior.
+The default materializer preserves that record. The separate opt-in `isolated-sink` treatment now
+remaps only this wildcard to a fixed lab-owned address; it does not alter the original source checkout.
 
 The [bounded loopback audit](experiments/loopback-audit.md) now verifies the current default-profile
 listeners and transport in isolated resolver namespaces. BIND binds assigned loopback address
@@ -49,12 +51,16 @@ corroborate these distinctions. Eth0-only smoke capture cannot establish loopbac
 
 Incoming transport is not the complete resolver-to-upstream path. Unbound's configured and running
 `do-not-query-localhost` are both yes, while the PowerDNS lab deliberately clears `outgoing.dont_query`.
-Other outbound address policies and actual delegation-triggered attempts still need verification.
-Do not interpret client-side timeouts, incoming REFUSED replies or these policy snapshots as an
-amplification measurement or proof of the actual iterative resolver's handling of a referral.
+The [single-referral verification](experiments/delegation-targets.md) now observes actual iterative
+requests in both target modes. All six default selections reach the separate closed-DNS sink, with
+matching resolver/sink packet evidence and ICMP errors. In original-loopback mode, Unbound/Knot show
+no tagged delegated UDP request in the bounded window, while the three BIND selections and PowerDNS
+do. This does not identify every implementation's exact rejection mechanism, and the diagnostic
+counts are not an amplification or mitigation-effectiveness measurement.
 
-Before a campaign, establish and document a controlled, comparable destination/transport behavior,
-then choose capture points that include the intended traffic without double counting. If changing
-the original target is needed, retain the historical behavior as a separate reproduction control
-and disclose the intervention. Do not silently redirect the wildcard or claim current packet captures
-measure all attack amplification. [Workload preparation](experiments/workloads.md) preserves this gap.
+The fixed sink has verified closed UDP/TCP behavior; native localhost guards stay enabled. Original
+loopback remains the plan default and an explicit historical control. This resolves the bounded
+reachability portion of Q04 without freezing a primary campaign arm. Before a campaign, validate the
+full 1,500-NS workload, target/kernel ICMP capacity and capture attribution at pilot rates, alongside
+Q03. Keep capture observation points separate and do not sum duplicate observations. See
+[ADR 0011](decisions/0011-explicit-delegation-target-treatments.md) for the disclosed address refinement.

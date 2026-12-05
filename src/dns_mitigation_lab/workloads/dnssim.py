@@ -8,10 +8,17 @@ import re
 import subprocess
 from collections import Counter
 from dataclasses import asdict
+from ipaddress import IPv4Address, IPv4Network
 from pathlib import Path
 
 from dns_mitigation_lab.common.dns import remap_zone
-from dns_mitigation_lab.config import ProjectConfig, load_resolver_config, load_upstream_config
+from dns_mitigation_lab.config import (
+    ProjectConfig,
+    load_experiment_config,
+    load_resolver_config,
+    load_upstream_config,
+    target_policy,
+)
 
 INPUTS = (
     "reproduction/benignNamesE2.txt",
@@ -66,7 +73,9 @@ def dns_name(name: str) -> str:
     return name
 
 
-def adapt_inputs(inputs: dict[str, bytes], phase: dict, root_ip: str, auth_ip: str) -> tuple[dict, dict]:
+def adapt_inputs(
+    inputs: dict[str, bytes], phase: dict, root_ip: str, auth_ip: str, *, sink_ip: str | None = None
+) -> tuple[dict, dict]:
     """Preserve query sequence/multiplicity and NS fan-out while separating all phase namespaces."""
     run_id = phase["run_id"]
     if not isinstance(run_id, str) or not re.fullmatch(r"p[0-9a-f]{32}-u[0-9]{6,}-[bl]", run_id):
@@ -117,11 +126,22 @@ def adapt_inputs(inputs: dict[str, bytes], phase: dict, root_ip: str, auth_ip: s
             dns_name(row.split()[0].replace(".home.lan.", f".{token}.home.lan.")) + " A\n" for row in rows
         )
 
+    root = remap_zone(inputs[INPUTS[3]].decode(), root_ip, auth_ip)
+    wildcards = re.findall(r"(?m)^\*\s+IN\s+A\s+([0-9.]+)[ \t]*$", root)
+    if wildcards != ["127.0.0.89"]:
+        raise WorkloadError("Cannot establish the original root wildcard target")
+    if sink_ip is not None:
+        address = IPv4Address(sink_ip)
+        if not any(address in IPv4Network(net) for net in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")):
+            raise WorkloadError("A controlled sink must use an RFC1918 IPv4 address")
+        root = re.sub(
+            r"(?m)^(\*\s+IN\s+A\s+)127\.0\.0\.89([ \t]*)$", lambda match: match[1] + sink_ip + match[2], root
+        )
     files = {
         "benign.txt": renamed(benign, benign_token),
         "attack.txt": renamed(attack, attack_token) if loaded else "",
         "authority.zone": remap_zone("\n".join(records) + "\n", root_ip, auth_ip),
-        "root.zone": remap_zone(inputs[INPUTS[3]].decode(), root_ip, auth_ip),
+        "root.zone": root,
     }
     metadata = {
         "benign": {"queries": len(benign), "unique_names": len(set(benign)), "expected_a": wildcard[0]},
@@ -135,7 +155,11 @@ def adapt_inputs(inputs: dict[str, bytes], phase: dict, root_ip: str, auth_ip: s
             "per_owner": next(iter(owners.values())),
             "namespace": attack_token,
         },
-        "root_wildcard": "preserved; loopback target semantics require Q04 resolution",
+        "root_wildcard": {
+            "original": "127.0.0.89",
+            "effective": sink_ip or "127.0.0.89",
+            "mode": "isolated-sink" if sink_ip else "original-loopback",
+        },
     }
     return files, metadata
 
@@ -188,8 +212,23 @@ def materialize(project: ProjectConfig, plan_path: Path, run_id: str, output: Pa
             raise WorkloadError("Selected native resolver/profile or phase identity does not match the plan")
         if not run_id.startswith(plan["plan_id"] + "-u"):
             raise WorkloadError("Selected run does not belong to this plan")
+        experiment = load_experiment_config(project, plan["experiment"])
+        policy = target_policy(project, experiment.target_mode)
+        if (
+            plan["target_policy"] != policy
+            or f"configs/experiments/{experiment.id}.toml" not in hashes
+            or unit["resolver"] not in experiment.resolvers
+            or unit["profile"] not in experiment.profiles
+        ):
+            raise WorkloadError("Plan target policy differs from the fixed lab-owned treatment")
         inputs = verified_inputs(project)
-        files, metadata = adapt_inputs(inputs, phase, str(project.lab.subnet[2]), str(project.lab.subnet[3]))
+        files, metadata = adapt_inputs(
+            inputs,
+            phase,
+            str(project.lab.subnet[2]),
+            str(project.lab.subnet[3]),
+            sink_ip=policy["sink_address"],
+        )
         destination = (output or project.root / ".tmp/workloads" / run_id).resolve()
         if not destination.is_relative_to(project.root) or destination == project.root:
             raise WorkloadError("Workload output must be a new directory inside the project")
@@ -203,6 +242,7 @@ def materialize(project: ProjectConfig, plan_path: Path, run_id: str, output: Pa
             "execution_ready": False,
             "upstream": plan["upstream"],
             "network": plan["network"],
+            "target_policy": policy,
             "plan_sha256": hashlib.sha256(plan_bytes).hexdigest(),
             "source_sha256": {name: hashlib.sha256(data).hexdigest() for name, data in inputs.items()},
             "files_sha256": {name: hashlib.sha256(text.encode()).hexdigest() for name, text in files.items()},

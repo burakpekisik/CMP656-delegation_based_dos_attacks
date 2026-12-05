@@ -1,0 +1,12 @@
+schema_version = 1
+
+[experiment]
+id = "delegation-sink-pilot"
+stage = "pilot"
+resolvers = ["bind-9.18", "bind-9.20", "unbound", "knot-6", "powerdns"]
+profiles = ["default", "tightened", "relaxed"]
+scenario = "nrdelegation-reproduction"
+target_mode = "isolated-sink"
+
+# Separate treatment; not a frozen campaign or a change to the historical default.
+[workload]

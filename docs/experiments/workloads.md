@@ -44,7 +44,7 @@ infrastructure names remain shared, and caches still need native resets before m
 Both phases receive the full referral zone. The idle baseline's `attack.txt` is empty; its preloaded
 referrals are not queried. Benign repeats remain deliberate original behavior, not per-query cold-cache
 uniqueness. Default TTLs, unrelated control records and answer addresses are retained. Only original
-server addresses `127.0.0.2`/`.200` are mapped to the internal root/authority. The workload's benign
+server addresses `127.0.0.2`/`.200` are mapped to the internal root/authority by default. The workload's benign
 answer **127.0.0.212** differs from the fixed smoke control **127.0.0.207**.
 
 ## Bundle and execution boundary
@@ -56,13 +56,17 @@ hashes, output hashes and query/referral counts. `status=materialized` means fil
 Independent later validations do not rewrite that creation manifest. Partial failures leave no valid
 completed manifest, and subsequent calls refuse to overwrite the directory.
 
-The root wildcard `127.0.0.89` remains unchanged. Its destination is resolver-local after the topology
-split. The audit confirms different incoming listener/transport outcomes for this address. Existing eth0
-smoke captures do not cover loopback DNS attempts. Resolve [Q04](../open-questions.md#q04--original-wildcard-targets-listener-behavior-and-capture-coverage)
-before recursive attack measurements. The [loopback audit](loopback-audit.md) has now confirmed
-different listener/transport outcomes and inspected Unbound's outgoing restriction; it does not yet
-establish a common target treatment. Do not silently replace the address or interpret current
-functional packet captures as complete attack amplification measurements.
+The root wildcard `127.0.0.89` remains unchanged in the default `original-loopback` mode. The explicit
+`isolated-sink` treatment changes only this wildcard to a fixed private lab role, recorded in the
+plan and creation manifest. It cannot be silently changed after planning; prepare a fresh plan for
+the desired experiment config. See [target treatments](delegation-targets.md) and the alternate
+`delegation-sink-pilot` spec. Native localhost protections remain enabled.
+
+The [loopback audit](loopback-audit.md) establishes different incoming outcomes, while bounded
+single-referral checks now verify the actual iterative sink path. Existing eth0-only smoke captures
+still do not establish loopback coverage or complete attack amplification. Q04's full-load target/
+capture validation and campaign freeze remain pending; retain the original control and disclosed
+address/transport differences when interpreting results.
 
 The executor must verify bundle hashes, run native zone checks, reset/drain resolver state, apply
 CPU affinity, launch controlled concurrent dnsperf streams, and collect/validate packet, benign and

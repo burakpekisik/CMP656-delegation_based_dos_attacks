@@ -2,9 +2,10 @@ UV := uv
 RESOLVER ?=
 PROFILE ?= default
 EXPERIMENT ?= delegation-cost
+TARGET_MODE ?= isolated-sink
 RESOLVER_ARGS := $(if $(RESOLVER),--resolver $(RESOLVER),)
 
-.PHONY: help setup check lint test build graph lab-prepare lab-smoke lab-audit-loopback plan
+.PHONY: help setup check lint test build graph lab-prepare lab-smoke lab-audit-loopback lab-verify-delegation plan
 
 help: ## Show available commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -40,3 +41,6 @@ lab-smoke: ## Check benign DNS and cleanup; optionally set RESOLVER and PROFILE
 
 lab-audit-loopback: ## Inspect resolver-local sockets and four bounded no-RD probes
 	$(UV) run --locked dns-lab lab audit-loopback $(RESOLVER_ARGS)
+
+lab-verify-delegation: ## Verify a bounded single-referral path; select RESOLVER and TARGET_MODE
+	$(UV) run --locked dns-lab lab verify-delegation $(RESOLVER_ARGS) --target-mode $(TARGET_MODE)
