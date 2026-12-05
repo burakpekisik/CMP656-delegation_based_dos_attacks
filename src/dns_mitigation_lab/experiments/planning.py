@@ -82,6 +82,8 @@ def build_plan(project: ProjectConfig, experiment: ExperimentConfig, *, plan_id:
         for name in ("study.toml", "lab.toml", "upstream.toml", f"experiments/{experiment.id}.toml")
     ] + [project.root / "configs/resolvers" / f"{name}.toml" for name in resolvers]
     inputs += sorted((project.root / "src/dns_mitigation_lab").rglob("*.py"))
+    if (project.root / "lab/compose.yaml").is_file():
+        inputs.append(project.root / "lab/compose.yaml")
     missing = [
         name
         for name, value in (
@@ -124,9 +126,8 @@ def build_plan(project: ProjectConfig, experiment: ExperimentConfig, *, plan_id:
                 "Q04: original loopback wildcard targets and capture coverage",
             ],
             "unimplemented": [
-                "materialized bundle verification and native zone checks inside the executor",
-                "separate CPU affinity and observed core topology",
-                "per-phase cache reset, verification and outstanding-work drain",
+                "measurement-time workload lifecycle and outstanding-work drain",
+                "affinity continuity and host/generator/authority headroom checks during load",
                 "concurrent dnsperf streams and benign answer/latency validation",
                 "packet/resource collection and validity checks",
                 "measured-run lifecycle and immutable evidence",

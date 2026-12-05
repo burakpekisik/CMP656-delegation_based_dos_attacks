@@ -16,10 +16,10 @@ Section references below use the proposal's numbered sections, not repository do
 | Section 3: default/tightened/relaxed native limits. | BIND/Unbound/PowerDNS profiles and explicit unsupported Knot cells in the plan. | Partial. Knot intervention Q01 is unresolved; no unrelated limit is substituted. |
 | Sections 1/3: contain attack amplification and CPU cost with current protections. | Native settings captured during functional checks; [open questions](../open-questions.md). | No attack or efficacy measurements. Unsigned DNSSEC-off smoke cannot test validated-cache protection (Q02). |
 | Sections 1/3: isolated Docker, separate resolver containers on a shared network. | Internal network, no published ports, explicit lab root/authority evidence and opt-in closed-DNS sink. | Functional isolation and bounded target path verified. Internal RFC1918 topology and optional wildcard remap are disclosed refinements; original-loopback remains the control/default ([ADR 0003](../decisions/0003-dnssim-smoke-topology.md), [ADR 0011](../decisions/0011-explicit-delegation-target-treatments.md)). |
-| Section 3: containers pinned to separate CPU cores. | Planner marks core topology/affinity unimplemented. | Pending; worker-count settings are not CPU affinity. |
+| Section 3: containers pinned to separate CPU cores. | [Paired preflight](../experiments/preflight.md): Docker-host topology, distinct physical-core cpusets and all-live-task affinity snapshots. | Functional placement verified; sustained load-time affinity, host exclusivity and generator/authority headroom still need validation. |
 | Section 3: concurrent controlled attack and low-rate benign dnsperf streams. | Distinct namespaced original query files; planned loaded phases preserve separate rate fields. | Concurrent execution and rate calibration pending. Missing rates remain null. |
 | Section 3: success/latency relative to an idle baseline. | Every planned loaded condition has an adjacent baseline with equal benign parameters. | Scheduling verified; neither baseline nor load is executed by the planner. |
-| Section 3: unique query names per run, caches flushed between runs. | Actual phase-specific query files, matching referral owners/NS target TLDs and benign wildcard; native cache proof in adapters. | Name adaptation verified, including direct NSD and bounded recursive benign checks. Per-phase cache reset/drain orchestration still pending. |
+| Section 3: unique query names per run, caches flushed between runs. | Actual phase/stream namespaces and full bundles; fresh retry identities; per-phase native warm/reset/miss/refill and final reset after observing queries. | Preparation verified. Outstanding-work drain and measured-run lifecycle remain pending; reset acknowledgement alone is not drain evidence. |
 | Section 3: each configuration repeated at least five times. | Config rejects fewer than five; planner preserves all cells/repetitions. | Scheduling verified; no repeated research campaign has run. |
 | Sections 2/3: amplification from tcpdump; CPU/memory from container statistics. | Functional loopback audits and [correlated resolver/sink path captures](../experiments/delegation-targets.md) exist. | Bounded sink path verified; full-fan-out/high-rate capture attribution, target capacity, research parsers and resource sampling remain pending. |
 | Section 3: extended lab offered upstream; optional Hickory/CacheFlush. | Local committed reusable adapters and planner. | Upstream delivery pending. Optional extensions remain outside the required first campaign. |
@@ -91,7 +91,7 @@ socket/client/wire/version evidence and cleanup. Version collection retains stde
 The original PDF hash is unchanged and the relevant sections were rechecked after implementation
 and validation. Native settings and the original wildcard target were not changed by this audit.
 
-## Latest development review: explicit target treatment and iterative path
+## Earlier development review: explicit target treatment and iterative path
 
 Compared against sections 1/2/3: continue extending original dnssim, preserve an explicit historical
 control, use the isolated shared Docker network and establish the real resolver-to-target path.
@@ -112,3 +112,31 @@ successful rerun linked to it. Earlier parser-detail/readiness failures are pres
 was rechecked after implementation and validation. No full attack stream, five-repeat comparison,
 CPU/latency campaign or complete outstanding-work drain is claimed. Q01/Q02/Q03 and Q04's
 full-fan-out/high-rate treatment validation remain pending.
+
+## Latest development review: paired preflight, full inputs and CPU placement
+
+Compared against sections 2/3: integrate complete original dnssim workloads with the shared Docker
+lab and native resolvers, use separate CPU cores, allocate fresh names and flush caches between
+phases. The new [preflight](../experiments/preflight.md) serves hashed full 75,000-NS zones in both
+phases, mounts matching read-only original query bundles in distinct idle generator containers,
+and prepares baseline then loaded with new attempt identities. It preserves condition order and
+the parent plan. Neither phase executes its intended dnsperf workload.
+
+Placement uses Docker-host package/core IDs and disjoint SMT sibling sets, followed by singleton
+Docker cpuset checks and snapshots of every live native task. On this WSL2 host, the kernel exposes
+16 logical CPUs and eight physical-core identities. This is observed virtualized placement, not
+proof of exclusive bare-metal cores or headroom under load. Short-lived inspection helpers have
+no network access and are removed; observer roles remain idle.
+
+Native cache proofs are followed by a final reset after all observing queries. Its acknowledgement
+is retained without claiming complete outstanding-work drain. Failed baseline preparation blocks
+loaded preparation; logging failures do not skip teardown and leftover networks/containers fail
+cleanup. [ADR 0012](../decisions/0012-paired-preflight-and-affinity.md) records the implementation.
+
+251 tests pass on Python 3.11/3.13. Seven final native/profile/mode pairs complete (14 phase
+preparations, 108 role-affinity snapshots). Source/configuration/served-byte hashes, selected native
+limits, task cpusets and scoped cleanup are independently audited. A deliberate earlier Unbound
+SIGINT remains failed with cleaned resources; no raw evidence is overwritten. The original PDF hash
+is unchanged and sections 2/3 were rechecked after implementation, cleanup review and final validation. No mitigation-cost
+result, amplification measurement, completed campaign repetition, concurrent stream or active
+collector is claimed. Q01/Q02/Q03 and Q04's full-load capacity/treatment freeze remain unresolved.

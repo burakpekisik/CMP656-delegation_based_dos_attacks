@@ -1,0 +1,388 @@
+"""Validate one planned pair's complete inputs, native cache lifecycle and physical CPU placement."""
+
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import re
+import shutil
+from datetime import UTC, datetime
+from pathlib import Path
+from uuid import uuid4
+
+from dns_mitigation_lab.common.dns import valid_answer
+from dns_mitigation_lab.config import ProjectConfig, load_resolver_config
+from dns_mitigation_lab.experiments.affinity import assign_cores, docker_topology, observe_affinity
+from dns_mitigation_lab.experiments.plans import PlanError, validated_phase
+from dns_mitigation_lab.lab.delegation import wait_benign
+from dns_mitigation_lab.lab.loopback import tool_versions
+from dns_mitigation_lab.lab.smoke import (
+    LabError,
+    _check_network_available,
+    _checked,
+    _environment,
+    _render,
+    _run,
+)
+from dns_mitigation_lab.resolvers.factory import create_adapter
+from dns_mitigation_lab.workloads.dnssim import WorkloadError, materialize
+
+
+def read_pair(project: ProjectConfig, path: Path, pair_id: str) -> tuple[dict, dict, bytes]:
+    baseline = validated_phase(project, path, pair_id + "-b")
+    loaded = validated_phase(project, path, pair_id + "-l")
+    plan, unit, _, _, raw = baseline
+    if unit != loaded[1] or [p["phase"] for p in unit["phases"]] != ["idle-baseline", "loaded"]:
+        raise PlanError("A preflight pair must have exactly one ordered baseline/load pair")
+    if "lab/compose.yaml" not in plan["input_sha256"]:
+        raise PlanError("Plan lacks the Compose template hash; generate a new plan")
+    for key in ("benign_qps", "duration_seconds"):
+        if unit["phases"][0][key] != unit["phases"][1][key]:
+            raise PlanError("Baseline and loaded benign parameters differ")
+    return plan, unit, raw
+
+
+def rebase_plan(plan: dict, pair_id: str, fresh_id: str | None = None) -> tuple[dict, dict]:
+    """Keep condition order fixed, but allocate new identities/names even when a plan is retried."""
+    new = copy.deepcopy(plan)
+    fresh_id = fresh_id or "p" + uuid4().hex
+    if not re.fullmatch(r"p[0-9a-f]{32}", fresh_id) or fresh_id == plan["plan_id"]:
+        raise PlanError("A fresh attempt requires a distinct plan namespace")
+    seen = set()
+    selected = None
+    for unit in new["schedule"]:
+        old = unit["pair_id"]
+        if old in seen or not re.fullmatch(re.escape(plan["plan_id"]) + r"-u[0-9]{6,}", old):
+            raise PlanError("Ambiguous or malformed pair identities")
+        seen.add(old)
+        unit["pair_id"] = fresh_id + old[len(plan["plan_id"]) :]
+        if [p["run_id"] for p in unit["phases"]] != [old + "-b", old + "-l"]:
+            raise PlanError("Malformed planned phase identities")
+        for phase, suffix in zip(unit["phases"], ("b", "l"), strict=True):
+            phase["run_id"] = unit["pair_id"] + "-" + suffix
+            phase["benign_namespace"] = "b-" + phase["run_id"]
+            phase["attack_namespace"] = "a-" + phase["run_id"] if suffix == "l" else None
+        if old == pair_id:
+            selected = unit
+    if selected is None:
+        raise PlanError("Pair is absent from the parent plan")
+    new["parent_plan_id"] = plan["plan_id"]
+    new["plan_id"] = fresh_id
+    new["execution_ready"] = False
+    new["purpose"] = "paired-preflight-only"
+    return new, selected
+
+
+def verify_bundle(bundle: Path) -> dict:
+    manifest = json.loads((bundle / "manifest.json").read_text())
+    if manifest.get("status") != "materialized" or set(manifest.get("files_sha256", {})) != {
+        "benign.txt",
+        "attack.txt",
+        "root.zone",
+        "authority.zone",
+    }:
+        raise ValueError("Materialized bundle is incomplete")
+    for name, expected in manifest["files_sha256"].items():
+        if hashlib.sha256((bundle / name).read_bytes()).hexdigest() != expected:
+            raise ValueError("Materialized bundle hash mismatch")
+    return manifest
+
+
+def cache_preflight(adapter, execute, client, resolver_ip: str, output: Path) -> dict:
+    """Prove warm -> reset -> miss -> valid refill, then reset again after the observing queries."""
+    answer = client(["dig", "@" + resolver_ip, "firewall.home.lan.", "A", "+recurse", "+time=1", "+tries=1"])
+    (output / "cache-control.txt").write_text(answer)
+    if not valid_answer(answer):
+        raise LabError("Native cache control did not return the expected answer")
+    warm = adapter.probe_cache(execute, client, resolver_ip)
+    (output / "cache-warm.txt").write_text(warm)
+    if not adapter.cache_hit(warm):
+        raise LabError("Native cache warm proof failed")
+    (output / "cache-reset.txt").write_text(adapter.reset_cache(execute))
+    cold = adapter.probe_cache(execute, client, resolver_ip)
+    (output / "cache-cold.txt").write_text(cold)
+    if not adapter.cache_miss(cold):
+        raise LabError("Native cache miss proof failed")
+    refill = client(["dig", "@" + resolver_ip, "firewall.home.lan.", "A", "+recurse", "+time=1", "+tries=1"])
+    (output / "cache-refill.txt").write_text(refill)
+    if not valid_answer(refill):
+        raise LabError("Native cache refill did not recover the expected answer")
+    (output / "cache-final-reset.txt").write_text(adapter.reset_cache(execute))
+    return {
+        "proof": adapter.cache_proof,
+        "final_reset_after_observing_queries": True,
+        "final_reset": "native-acknowledged; no later DNS probe",
+        "outstanding_work_drain": "not-verified",
+    }
+
+
+def _phase(project, plan_path, unit, phase, directory, placement) -> Path:
+    directory.mkdir()
+    summary = {
+        "kind": "phase-preflight",
+        "status": "running",
+        "run_id": phase["run_id"],
+        "phase": phase["phase"],
+        "workload_executed": False,
+        "execution_ready": False,
+        "started_at": datetime.now(UTC).isoformat(),
+    }
+    manifest = directory / "summary.json"
+    compose = None
+    env = None
+    error = None
+    try:
+        bundle = materialize(project, plan_path, phase["run_id"], directory / "workload")
+        bundle_data = verify_bundle(bundle)
+        pins = bundle_data["upstream"]
+        adapter = create_adapter(load_resolver_config(project, unit["resolver"]), unit["profile"])
+        for image in {pins["image"], adapter.config.image}:
+            _checked(["docker", "image", "inspect", image])
+        _check_network_available(project)
+        config, evidence = directory / "config", directory / "evidence"
+        config.mkdir()
+        evidence.mkdir()
+        addresses = _render(project, project.root / "external/dnssim", config, legacy=False)
+        for filename in ("root.zone", "authority.zone"):
+            shutil.copyfile(bundle / filename, config / filename)
+            if (
+                hashlib.sha256((config / filename).read_bytes()).hexdigest()
+                != bundle_data["files_sha256"][filename]
+            ):
+                raise LabError("Served zone differs from its immutable workload bundle")
+        served = sum(
+            line.startswith("attack") for line in (config / "authority.zone").read_text().splitlines()
+        )
+        if served != bundle_data["workload"]["referrals"]["records"]:
+            raise LabError("Served referral count differs from the complete materialized workload")
+        adapter.render(config, addresses["root"])
+        name = "cmp656-preflight-" + phase["run_id"][1:11] + "-" + phase["run_id"][-1]
+        summary.update(
+            compose_project=name,
+            target_policy=bundle_data["target_policy"],
+            workload=bundle_data["workload"],
+            placement=placement,
+            generator_state="both containers idle; no dnsperf execution",
+            capture_state="observer roles idle; no collector execution",
+        )
+        env = _environment(project, pins, config, evidence, addresses, adapter)
+        services = {role: {"cpuset": str(row["cpu"])} for role, row in placement.items()}
+        services["resolver"]["entrypoint"] = adapter.startup_command
+        services["capture"]["entrypoint"] = ["sleep", "infinity"]
+        services["client"]["volumes"] = [f"{bundle}:/workload:ro"]
+        services["attack-client"].update(
+            {
+                "image": pins["image"],
+                "pull_policy": "never",
+                "init": True,
+                "dns": ["127.0.0.1"],
+                "entrypoint": ["sleep", "infinity"],
+                "volumes": [f"{bundle}:/workload:ro"],
+                "networks": {"lab": {"ipv4_address": str(project.lab.subnet[7])}},
+            }
+        )
+        sink = bundle_data["target_policy"]["sink_address"]
+        if sink:
+            services["sink"].update(
+                {
+                    "image": pins["image"],
+                    "pull_policy": "never",
+                    "init": True,
+                    "dns": ["127.0.0.1"],
+                    "entrypoint": ["sleep", "infinity"],
+                    "networks": {"lab": {"ipv4_address": sink}},
+                }
+            )
+            services["sink-capture"].update(
+                {
+                    "image": pins["image"],
+                    "pull_policy": "never",
+                    "init": True,
+                    "network_mode": "service:sink",
+                    "depends_on": ["sink"],
+                    "entrypoint": ["sleep", "infinity"],
+                }
+            )
+        override = directory / "compose.preflight.json"
+        override.write_text(json.dumps({"services": services}, indent=2) + "\n")
+        compose = [
+            "docker",
+            "compose",
+            "-f",
+            str(project.root / "lab/compose.yaml"),
+            "-f",
+            str(override),
+            "-p",
+            name,
+        ]
+        (directory / "compose.resolved.json").write_text(
+            _checked(compose + ["config", "--format", "json"], env=env)
+        )
+        _checked(compose + ["up", "-d"], env=env, timeout=90)
+        network = json.loads(_checked(["docker", "network", "inspect", name + "_lab"]))[0]
+        (directory / "network.json").write_text(json.dumps(network, indent=2) + "\n")
+        if network["Internal"] is not True:
+            raise LabError("Preflight network is not internal")
+        for role, zone in (("root", "."), ("authority", "home.lan")):
+            text = _checked(
+                compose + ["exec", "-T", role, "nsd-checkzone", zone, f"/lab/{role}.zone"], env=env
+            )
+            (directory / (role + "-zone-check.txt")).write_text(text)
+
+        def execute(command):
+            return _checked(compose + ["exec", "-T", "resolver", *command], env=env, timeout=15)
+
+        def client(command):
+            return _checked(compose + ["exec", "-T", "client", *command], env=env, timeout=15)
+
+        benign = (bundle / "benign.txt").read_text().split()[0]
+        wait_benign(
+            lambda: _run(
+                compose
+                + [
+                    "exec",
+                    "-T",
+                    "client",
+                    "dig",
+                    "@" + addresses["resolver"],
+                    benign,
+                    "A",
+                    "+time=1",
+                    "+tries=1",
+                ],
+                env=env,
+                timeout=5,
+            ),
+            directory / "readiness.txt",
+            benign,
+            bundle_data["workload"]["benign"]["expected_a"],
+        )
+        native = adapter.snapshot(execute, directory)
+        identifiers = _checked(compose + ["ps", "-q"], env=env).split()
+        containers = json.loads(_checked(["docker", "inspect", *identifiers]))
+        (directory / "containers.json").write_text(json.dumps(containers, indent=2) + "\n")
+        by_role = {c["Config"]["Labels"]["com.docker.compose.service"]: c for c in containers}
+        if set(by_role) != set(placement):
+            raise LabError("Running roles differ from the physical-core placement")
+        affinity = directory / "affinity"
+        affinity.mkdir()
+        for role, row in placement.items():
+            observe_affinity(pins["image"], by_role[role], row["cpu"], affinity / (role + ".json"))
+        native.update(
+            cpu_pinning=True, cpu_pinning_evidence="affinity/resolver.json", cpu=placement["resolver"]["cpu"]
+        )
+        (directory / "resolver-settings.json").write_text(json.dumps(native, indent=2) + "\n")
+        (directory / "resolver-image.json").write_text(
+            _checked(["docker", "image", "inspect", adapter.config.image])
+        )
+        (directory / "tools-version.txt").write_text(tool_versions(by_role["client"]["Id"]))
+        summary["cache"] = cache_preflight(adapter, execute, client, addresses["resolver"], directory)
+        # No DNS query follows the final native reset; workload execution is a separate, absent stage.
+        verify_bundle(bundle)
+        summary["status"] = "completed"
+    except (LabError, WorkloadError, ValueError, OSError, KeyError, KeyboardInterrupt) as exc:
+        error = exc
+        summary.update(status="failed", error=str(exc) or "Interrupted")
+    finally:
+        if compose is not None:
+            try:
+                logs = _run(compose + ["logs", "--no-color"], env=env)
+                (directory / "containers.log").write_text(logs.stdout + logs.stderr)
+                if logs.returncode:
+                    raise LabError("Phase preflight log collection failed")
+            except (LabError, OSError) as exc:
+                error = error or exc
+                summary.update(status="failed", logs_error=str(exc))
+            try:
+                down = _run(compose + ["down", "--volumes", "--remove-orphans", "--timeout", "5"], env=env)
+                (directory / "cleanup.log").write_text(down.stdout + down.stderr)
+                if down.returncode:
+                    raise LabError("Phase preflight cleanup failed")
+                if _checked(
+                    [
+                        "docker",
+                        "ps",
+                        "-aq",
+                        "--filter",
+                        "label=com.docker.compose.project=" + summary["compose_project"],
+                    ]
+                ).strip():
+                    raise LabError("Preflight containers remain")
+                if _checked(
+                    [
+                        "docker",
+                        "network",
+                        "ls",
+                        "-q",
+                        "--filter",
+                        "label=com.docker.compose.project=" + summary["compose_project"],
+                    ]
+                ).strip():
+                    raise LabError("Preflight network remains")
+                summary["cleanup"] = "completed"
+            except (LabError, OSError) as exc:
+                error = error or exc
+                summary.update(status="failed", cleanup="failed", cleanup_error=str(exc))
+        else:
+            summary["cleanup"] = "not-required"
+        summary["finished_at"] = datetime.now(UTC).isoformat()
+        manifest.write_text(json.dumps(summary, indent=2) + "\n")
+    if error:
+        raise LabError(f"{str(error) or 'Interrupted'}; phase evidence preserved at {directory}") from error
+    return directory
+
+
+def preflight_pair(project: ProjectConfig, parent_path: Path, pair_id: str) -> Path:
+    parent, _, raw = read_pair(project, parent_path, pair_id)
+    attempt, unit = rebase_plan(parent, pair_id)
+    token = attempt["plan_id"][1:]
+    run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ-preflight-") + token[:10]
+    directory = project.paths_for("smoke").raw / run_id
+    directory.mkdir(parents=True)
+    attempt_path = directory / "attempt-plan.json"
+    attempt_path.write_text(json.dumps(attempt, indent=2) + "\n")
+    summary = {
+        "kind": "paired-experiment-preflight",
+        "status": "running",
+        "run_id": run_id,
+        "parent_plan_sha256": hashlib.sha256(raw).hexdigest(),
+        "parent_pair_id": pair_id,
+        "attempt_pair_id": unit["pair_id"],
+        "execution_ready": False,
+        "workload_executed": False,
+        "started_at": datetime.now(UTC).isoformat(),
+        "phases": [
+            {"run_id": p["run_id"], "phase": p["phase"], "status": "not-started"} for p in unit["phases"]
+        ],
+    }
+    error = None
+    try:
+        image = attempt["upstream"]["image"]
+        _checked(["docker", "image", "inspect", image])
+        topology = docker_topology(image)
+        (directory / "docker-host-topology.json").write_text(json.dumps(topology, indent=2) + "\n")
+        roles = ["resolver", "attack-client", "client", "root", "authority", "capture"]
+        if attempt["target_policy"]["sink_address"]:
+            roles += ["sink", "sink-capture"]
+        placement = assign_cores(topology, roles)
+        summary["placement"] = placement
+        for index, phase in enumerate(unit["phases"]):
+            path = directory / phase["phase"]
+            try:
+                _phase(project, attempt_path, unit, phase, path, placement)
+            finally:
+                if (path / "summary.json").exists():
+                    summary["phases"][index].update(
+                        json.loads((path / "summary.json").read_text()), evidence=str(path)
+                    )
+        summary["status"] = "completed"
+    except (LabError, ValueError, OSError, KeyError, KeyboardInterrupt) as exc:
+        error = exc
+        summary.update(status="failed", error=str(exc) or "Interrupted")
+    finally:
+        summary["finished_at"] = datetime.now(UTC).isoformat()
+        (directory / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    if error:
+        raise LabError(f"{error}; paired preflight evidence: {directory}") from error
+    return directory

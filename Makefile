@@ -3,9 +3,11 @@ RESOLVER ?=
 PROFILE ?= default
 EXPERIMENT ?= delegation-cost
 TARGET_MODE ?= isolated-sink
+PLAN ?=
+PAIR_ID ?=
 RESOLVER_ARGS := $(if $(RESOLVER),--resolver $(RESOLVER),)
 
-.PHONY: help setup check lint test build graph lab-prepare lab-smoke lab-audit-loopback lab-verify-delegation plan
+.PHONY: help setup check lint test build graph lab-prepare lab-smoke lab-audit-loopback lab-verify-delegation plan experiment-preflight
 
 help: ## Show available commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -32,6 +34,10 @@ graph: ## Refresh the local project graph without semantic LLM labeling
 
 plan: ## Print a draft paired experiment schedule without running workloads
 	@$(UV) run --locked dns-lab experiment plan --experiment $(EXPERIMENT)
+
+experiment-preflight: ## Prepare one pair without load; requires PLAN and PAIR_ID
+	@test -n "$(PLAN)" -a -n "$(PAIR_ID)" || { echo 'Set PLAN=<json> and PAIR_ID=<pair-id>' >&2; exit 2; }
+	$(UV) run --locked dns-lab experiment preflight --plan "$(PLAN)" --pair-id "$(PAIR_ID)"
 
 lab-prepare: ## Fetch pinned lab artifacts; optionally select RESOLVER (see CLI --help)
 	$(UV) run --locked dns-lab lab prepare $(RESOLVER_ARGS)

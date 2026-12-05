@@ -7,7 +7,8 @@ cache reset under three native profiles, plus Unbound 1.26.2 with its own limits
 Knot Resolver 6 has a verified default adapter; its tight/relaxed query-budget profiles remain open.
 PowerDNS Recursor 5.4.9 has three verified native query-budget profiles and cache-reset evidence.
 An experiment planner produces draft paired schedules; the research run engine and resolver
-comparison campaign are not implemented yet.
+comparison campaign are not implemented yet. A paired preflight joins complete workloads, native
+cache preparation and verified physical-core placement without executing load.
 
 ## Setup and checks
 
@@ -69,6 +70,11 @@ six selections, transport differences, packet evidence and the remaining Q04 tre
 referral through a separate closed-DNS target. Use `TARGET_MODE=original-loopback` for the retained
 control. Plans default to original-loopback; the alternate `delegation-sink-pilot` spec opts into
 the sink treatment. See [target treatments and verification](experiments/delegation-targets.md).
+
+`make experiment-preflight PLAN=<plan.json> PAIR_ID=<supported-pair-id>` prepares both phases with
+fresh attempt names, full served zones, verified task affinity and native cache reset. It requires
+sufficient distinct cores and cached images. It sends bounded benign control queries only; generators
+and observers stay idle. See [paired preflight](experiments/preflight.md).
 
 ## Project references
 

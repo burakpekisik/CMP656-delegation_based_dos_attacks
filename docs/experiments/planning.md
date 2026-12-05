@@ -39,7 +39,8 @@ matching dnssim query and zone files, including external NS targets. The planner
 tokens only. The original scripts reuse fixed `b*.home.lan`/`attack*.home.lan` names; consuming their
 files unchanged would not meet per-run uniqueness. No alternative testbed or generator is introduced.
 
-The planner records image/source pins, native profiles and hashes of its source/configuration inputs.
+The planner records image/source pins, native profiles and hashes of its source/configuration inputs
+and the lab Compose template when present.
 These are planned inputs, not observed running versions or effective runtime settings. Unsupported
 profiles are retained with `profile_supported=false`; they are never silently omitted or translated
 into unrelated controls. A selected resolver/profile subset also reports missing proposal coverage.
@@ -57,9 +58,10 @@ zero by definition; a loaded phase's unknown attack QPS stays null. Supplying th
 describes proposed conditions; it does not calibrate them or make the plan executable.
 
 `execution_ready` remains false even for a supported resolver with all workload fields supplied.
-Outstanding items include Knot's intervention, the signed DNSSEC baseline, CPU/core topology and
-affinity, materialized-bundle verification/integration, concurrent dnsperf execution, cache verification/
-drain, collectors and measured-run evidence/lifecycle. Original loopback wildcard targets and capture
+The [paired preflight](preflight.md) now verifies full bundle integration, observed physical-core
+placement and native cache preparation. Outstanding items include Knot's intervention, the signed
+DNSSEC baseline, concurrent dnsperf execution, outstanding-work drain, load-time affinity/headroom
+checks, collectors and measured-run evidence/lifecycle. Original loopback wildcard targets and capture
 coverage have a bounded functional sink treatment (Q04), but full-load target/capture validation and
 the primary treatment freeze remain pending. See [open questions](../open-questions.md).
 

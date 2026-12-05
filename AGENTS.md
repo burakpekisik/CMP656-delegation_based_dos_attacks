@@ -45,7 +45,11 @@ restriction. [Explicit target treatments](docs/experiments/delegation-targets.md
 as the plan default and add an opt-in isolated closed-DNS sink. A bounded single-referral check verifies
 the actual iterative path. This does not freeze Q04's full-load treatment or resolve Q01/Q02/Q03;
 the campaign is not ready.
-Only bounded single-referral diagnostics have run; no full attack stream, mitigation-cost measurement
+The [paired preflight](docs/experiments/preflight.md) now joins full hashed zones/query bundles,
+fresh attempt identities, distinct kernel-reported physical cores and live native task affinity,
+plus per-phase native cache warm/reset/miss/refill/final-reset proof. Generators/observers stay idle;
+outstanding-work drain and load-time affinity/headroom remain unverified. ADR0012 records this slice.
+Only bounded functional diagnostics have run; no full attack stream, mitigation-cost measurement
 or resolver comparison campaign has been run.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
@@ -117,6 +121,10 @@ Hickory and CacheFlush are optional extensions, after the main study works.
   verify-delegation serves exactly one original NS referral, not the full workload. Correlate resolver/
   sink pcaps without summing them, retain retries/timeouts and record ICMP sysctls. This bounded path
   check does not establish high-rate capacity or completed drain. ADR0011 records the refinement.
+- Paired preflight is not a measured run. Keep fresh retry namespaces without reordering conditions;
+  verify singleton cpusets and every native task on distinct physical cores. Do not treat SMT siblings
+  as separate cores, VM topology as exclusive hardware, or a final cache-reset acknowledgement as
+  completed outstanding-work drain. All observing DNS queries precede the final native reset.
 - Test meaningful behavior: parsing, configuration validation, metric denominators, lifecycle cleanup
   and small lab smoke checks. No full load experiments in ordinary unit-test CI.
 

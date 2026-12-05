@@ -7,18 +7,15 @@ import json
 import re
 import subprocess
 from collections import Counter
-from dataclasses import asdict
 from ipaddress import IPv4Address, IPv4Network
 from pathlib import Path
 
 from dns_mitigation_lab.common.dns import remap_zone
 from dns_mitigation_lab.config import (
     ProjectConfig,
-    load_experiment_config,
-    load_resolver_config,
     load_upstream_config,
-    target_policy,
 )
+from dns_mitigation_lab.experiments.plans import validated_phase
 
 INPUTS = (
     "reproduction/benignNamesE2.txt",
@@ -167,60 +164,7 @@ def adapt_inputs(
 def materialize(project: ProjectConfig, plan_path: Path, run_id: str, output: Path | None = None) -> Path:
     """Write one new bundle, never overwrite it; a manifest marks completed materialization only."""
     try:
-        plan_bytes = plan_path.read_bytes()
-        plan = json.loads(plan_bytes)
-        if (
-            not isinstance(plan, dict)
-            or type(plan.get("schema_version")) is not int
-            or plan["schema_version"] != 1
-            or plan.get("kind") != "paired-mitigation-cost-plan"
-            or plan.get("status") != "planned"
-            or not isinstance(plan.get("resolvers"), dict)
-            or not isinstance(plan.get("schedule"), list)
-            or plan.get("upstream") != load_upstream_config(project)
-            or plan.get("network") != {"subnet": str(project.lab.subnet), "internal": True}
-        ):
-            raise WorkloadError("Plan schema, upstream pin or lab network does not match this checkout")
-        hashes = plan.get("input_sha256")
-        if not isinstance(hashes, dict) or not hashes:
-            raise WorkloadError("Plan input hashes are missing")
-        for name, expected in hashes.items():
-            path = (project.root / name).resolve()
-            if (
-                not path.is_relative_to(project.root)
-                or hashlib.sha256(path.read_bytes()).hexdigest() != expected
-            ):
-                raise WorkloadError("Plan inputs changed; generate a new plan before materializing")
-        selected = [
-            (unit, phase)
-            for unit in plan["schedule"]
-            for phase in unit["phases"]
-            if phase["run_id"] == run_id
-        ]
-        if len(selected) != 1:
-            raise WorkloadError("Select exactly one run ID present in the plan")
-        unit, phase = selected[0]
-        if unit.get("profile_supported") is not True or unit.get("scenario") != "nrdelegation-reproduction":
-            raise WorkloadError("Selected profile/scenario is unsupported")
-        resolver = load_resolver_config(project, unit["resolver"])
-        if (
-            unit["profile"] not in resolver.profiles
-            or plan["resolvers"].get(resolver.id) != asdict(resolver)
-            or phase.get("status") != "planned"
-            or unit.get("pair_id") != run_id[:-2]
-        ):
-            raise WorkloadError("Selected native resolver/profile or phase identity does not match the plan")
-        if not run_id.startswith(plan["plan_id"] + "-u"):
-            raise WorkloadError("Selected run does not belong to this plan")
-        experiment = load_experiment_config(project, plan["experiment"])
-        policy = target_policy(project, experiment.target_mode)
-        if (
-            plan["target_policy"] != policy
-            or f"configs/experiments/{experiment.id}.toml" not in hashes
-            or unit["resolver"] not in experiment.resolvers
-            or unit["profile"] not in experiment.profiles
-        ):
-            raise WorkloadError("Plan target policy differs from the fixed lab-owned treatment")
+        plan, unit, phase, policy, plan_bytes = validated_phase(project, plan_path, run_id)
         inputs = verified_inputs(project)
         files, metadata = adapt_inputs(
             inputs,

@@ -20,6 +20,8 @@ from dns_mitigation_lab.config import (
     load_upstream_config,
 )
 from dns_mitigation_lab.experiments.planning import build_plan
+from dns_mitigation_lab.experiments.plans import PlanError
+from dns_mitigation_lab.experiments.preflight import preflight_pair
 from dns_mitigation_lab.lab.delegation import verify_delegation
 from dns_mitigation_lab.lab.loopback import audit_loopback
 from dns_mitigation_lab.lab.smoke import LabError, prepare, smoke
@@ -42,6 +44,12 @@ def main(argv: list[str] | None = None) -> int:
     plan.add_argument(
         "--experiment", default="delegation-cost", help="Configuration ID (default: delegation-cost)"
     )
+    preflight = experiment_actions.add_parser(
+        "preflight", help="Check one full-input pair without running streams"
+    )
+    preflight.add_argument("--root", type=Path, default=Path.cwd())
+    preflight.add_argument("--plan", type=Path, required=True)
+    preflight.add_argument("--pair-id", required=True)
     workload = commands.add_parser("workload", help="Materialize namespaced original dnssim inputs")
     workload_actions = workload.add_subparsers(dest="action", required=True)
     material = workload_actions.add_parser(
@@ -74,7 +82,11 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({"bundle": str(path)}, indent=2))
             return 0
         if args.command == "experiment":
-            result = build_plan(project, load_experiment_config(project, args.experiment))
+            result = (
+                build_plan(project, load_experiment_config(project, args.experiment))
+                if args.action == "plan"
+                else {"evidence": str(preflight_pair(project, args.plan, args.pair_id))}
+            )
             print(json.dumps(result, indent=2))
             return 0
         if args.command == "lab":
@@ -101,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
             name: asdict(load_experiment_config(project, name))
             for name in ("delegation-cost", "delegation-sink-pilot")
         }
-    except ConfigError as exc:
+    except (ConfigError, PlanError) as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)
         return 2
     except LabError as exc:
