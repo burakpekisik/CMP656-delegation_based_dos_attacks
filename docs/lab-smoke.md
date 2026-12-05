@@ -7,6 +7,8 @@ can now select a separate image with native profiles, readiness and verified cac
 [Unbound support](resolvers/unbound.md) uses the same lab lifecycle and its own cache proof.
 [Knot Resolver 6](resolvers/knot.md) has default-profile support and native counter-based cache evidence;
 its tight/relaxed query-budget profiles are not yet verified.
+[PowerDNS Recursor](resolvers/powerdns.md) supports three native query-budget profiles with active
+parameter/default snapshots and record/packet-cache reset evidence.
 
 ## Run locally
 
@@ -56,8 +58,9 @@ The internal network and all containers belonging to that run were removed. The 
 and ignored by Git; a fresh checkout can generate its own evidence using the commands above.
 
 This validates topology, provenance and cleanup, not mitigation efficacy or research latency.
-No attack workload, CPU affinity, resource measurement, default/tightened/relaxed profile sweep,
-cross-version comparison or five-repetition campaign is implemented by this command.
+No attack workload, CPU affinity, resource measurement, research comparison or five-repetition
+campaign is implemented by this command. Native adapters can check individual functional profiles;
+the historical run above does not exercise those profiles.
 
 ## Sources and follow-up
 
@@ -67,6 +70,6 @@ The pinned revision and image are in `configs/upstream.toml`; the architectural 
 [ADR 0003](decisions/0003-dnssim-smoke-topology.md). Native BIND support is now implemented in
 [ADR 0004](decisions/0004-native-bind-adapters.md); Unbound and the shared native contract are in
 [ADR 0005](decisions/0005-unbound-and-native-adapter-contract.md); Knot's default capability is in
-[ADR 0006](decisions/0006-knot-manager-and-capabilities.md). Next: PowerDNS Recursor and the
-[open protocol decisions](open-questions.md),
+[ADR 0006](decisions/0006-knot-manager-and-capabilities.md); PowerDNS's native evidence is in
+[ADR 0007](decisions/0007-powerdns-native-evidence.md). Next: the [open protocol decisions](open-questions.md),
 then the common run engine and calibrated controlled workloads.

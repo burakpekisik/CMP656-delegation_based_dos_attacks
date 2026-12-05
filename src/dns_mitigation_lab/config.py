@@ -21,6 +21,7 @@ _RESOLVERS = {
     "bind-9.20": ("bind", r"9\.20\.\d+", "internetsystemsconsortium/bind9", "max-recursion-queries"),
     "unbound": ("unbound", r"1\.\d+\.\d+", "klutchell/unbound", "max-sent-count"),
     "knot-6": ("knot", r"6\.\d+\.\d+(?:\.dev\d+\+[0-9a-f]+)?", "cznic/knot-resolver", None),
+    "powerdns": ("powerdns", r"5\.4\.\d+", "powerdns/pdns-recursor-54", "outgoing.max_qperq"),
 }
 SUPPORTED_RESOLVERS = tuple(_RESOLVERS)
 

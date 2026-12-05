@@ -1,0 +1,17 @@
+schema_version = 1
+
+[resolver]
+id = "powerdns"
+family = "powerdns"
+version = "5.4.9"
+image = "powerdns/pdns-recursor-54@sha256:6c79f7d1677454b68add3d12ba8d5dfe5005c474010632f2d392eb9bfaf9f34e"
+platform = "linux/amd64"
+
+# Native functionality settings; calibrate before the research campaign.
+[profiles.default]
+
+[profiles.tightened]
+"outgoing.max_qperq" = 25
+
+[profiles.relaxed]
+"outgoing.max_qperq" = 200

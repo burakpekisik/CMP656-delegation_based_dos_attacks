@@ -28,8 +28,10 @@ cache proof are now validated too; read [Unbound support](docs/resolvers/unbound
 [ADR 0005](docs/decisions/0005-unbound-and-native-adapter-contract.md). Knot's default profile is
 validated too: [Knot support](docs/resolvers/knot.md), [ADR 0006](docs/decisions/0006-knot-manager-and-capabilities.md).
 Its tight/relaxed query-budget profiles remain unsupported; [open questions](docs/open-questions.md)
-track that proposal gap and the required DNSSEC baseline decision. Next add PowerDNS Recursor,
-then resolve protocol gaps and build the common run engine before controlled workload measurements.
+track that proposal gap and the required DNSSEC baseline decision. PowerDNS Recursor 5.4.9 and its
+three native profiles are validated: [PowerDNS support](docs/resolvers/powerdns.md),
+[ADR 0007](docs/decisions/0007-powerdns-native-evidence.md). Next resolve protocol gaps and build
+the common run engine before controlled workload measurements.
 No attack workload or resolver comparison campaign has been run.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
@@ -77,6 +79,11 @@ Hickory and CacheFlush are optional extensions, after the main study works.
   Preserve manager 6.5.1 and worker 6.5.1.dev1+80609f separately. Only default is verified; do not invent
   tight/relaxed query limits or substitute UDP response rate limiting. Never infer DNSSEC protection
   results from the current unsigned functional lab; resolve Q01/Q02 before the campaign.
+- PowerDNS uses native outgoing.max_qperq (observed default 50; provisional 25/200 profiles), with
+  active/default values from rec_control. Preserve its non-root pdns user and separate UDP/TCP/task
+  readiness replies. Cache dumps have original and remaining TTL columns: require positive remaining
+  TTL, complete shard coverage/footer, then no live sentinel and zero packet-cache entries after reset.
+  Private upstream ACL removal, IPv4, DNSSEC-off and disabled security polling are explicit lab choices.
 - Test meaningful behavior: parsing, configuration validation, metric denominators, lifecycle cleanup
   and small lab smoke checks. No full load experiments in ordinary unit-test CI.
 
