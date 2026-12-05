@@ -32,6 +32,9 @@ def test_observation_failures_preserve_partial_evidence_and_stop_both_collectors
         def __init__(self, *args):
             pass
 
+        def prepare(self):
+            operations.append("metadata-prepare")
+
         def start(self):
             operations.append("resource-start")
 
@@ -56,6 +59,7 @@ def test_observation_failures_preserve_partial_evidence_and_stop_both_collectors
     with pytest.raises(LabError):
         observe_streams(context)
     assert operations[-2:] == ["resource-stop", "capture-stop"]
+    assert operations[:3] == ["metadata-prepare", "capture-start", "resource-start"]
     data = json.loads((tmp_path / "evidence/observations.json").read_text())
     assert data["status"] == "failed"
     assert data["outstanding_work_drain"] == "not-verified"
@@ -72,6 +76,9 @@ def test_client_validation_failure_retains_successful_collectors_and_invalid_val
 
     class Collector:
         def __init__(self, *args):
+            pass
+
+        def prepare(self):
             pass
 
         def start(self):

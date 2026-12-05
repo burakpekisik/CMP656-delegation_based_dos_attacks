@@ -134,6 +134,8 @@ Hickory and CacheFlush are optional extensions, after the main study works.
   verify singleton cpusets and every native task on distinct physical cores. Do not treat SMT siblings
   as separate cores, VM topology as exclusive hardware, or a final cache-reset acknowledgement as
   completed outstanding-work drain. All observing DNS queries precede the final native reset.
+- Prepare Engine/host metadata before activating observers; start resource sampling after capture
+  readiness. Metadata preparation is once per phase and does not start a sampler thread.
 - Raw observers keep all IPv4 (including fragments), zero-drop shutdown proof and complete PCAP
   cardinality. A structurally valid empty sink is allowed; never weaken native protections to force
   target traffic. CPU deltas cover their recorded observation interval; sampled cgroup memory maxima

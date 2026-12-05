@@ -87,7 +87,9 @@ Retained failed attempts include an Unbound detached-start/API timeout
 `20261205T163540Z-exercise-555d13ca46` / `20261205T164241Z-exercise-2b6eab4c75`.
 They are infrastructure/validity failures, not resolver protection outcomes. Raw evidence and cleanup
 are preserved; retries use new identities. Full resource-enabled validation remains subject to a
-healthy engine/host; the client-only component check is labeled distinctly.
+healthy engine/host; the client-only component check is labeled distinctly. Metadata is now prepared
+before capture activation; the [ordering regression](observations.md) verifies full BIND/Unbound
+resource-enabled integration after this correction.
 
 ## Validation scope
 

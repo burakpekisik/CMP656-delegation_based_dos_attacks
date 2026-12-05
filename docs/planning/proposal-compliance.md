@@ -210,3 +210,17 @@ This is validated bounded client-observation plumbing, not a calibrated resource
 or evidence that a protection has no legitimate-client cost. Full DNS amplification, healthy-host
 resource integration/drain, tails and Q01/Q02/Q03/Q04/Q05 remain unresolved. Metadata collection
 before collector activation and complete upstream attribution are the next implementation steps.
+
+## Follow-up review: metadata setup before capture
+
+Compared with sections 2/3's reproducible capture/resource measurements, metadata setup now runs
+once before any observer is activated. Sampling still starts after capture readiness and brackets
+actual workload observation. Failed setup starts no raw sample thread or teardown sample. This
+removes setup API work from the active collection period without weakening zero-drop, counter,
+answer or deadline checks.
+
+316 tests pass on Python 3.11/3.13. Two full resource-enabled BIND/Unbound pairs complete four
+phases, twelve pcaps, all eight roles' samples and twelve expected client answers. Source/input/
+packet hashes, native summaries and cleanup were audited; the original PDF was re-extracted and
+its unchanged sections 2/3 rechecked. Remaining full amplification/drain/capacity/calibration and
+Q01/Q02/Q03/Q04/Q05 are unchanged. Short integration success is not campaign validity.

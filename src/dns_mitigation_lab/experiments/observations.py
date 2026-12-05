@@ -30,6 +30,9 @@ def observe_streams(context: dict, *, collect_resources: bool = True) -> dict:
     error = None
     execution = None
     try:
+        if resources:
+            resources.prepare()
+            observation["resource_metadata_stage"] = "prepared-before-capture"
         captures.start()
         summary["capture_state"] = "native tcpdump active in resolver and sink namespaces"
         if resources:

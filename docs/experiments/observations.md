@@ -18,7 +18,10 @@ start tcpdump on `any` with immediate mode, packet-buffered output, full snapsho
 TCP/ICMP/control packets rather than silently losing them to a port-only filter. It also means raw
 packet totals are not DNS amplification counts. The two observation points are never added together.
 
-A ready log precedes the start gate. After generators finish, a fixed two-second post-generator
+Engine/version/accounting metadata and the API-host snapshot are prepared before capture starts.
+Preparation is once per phase and creates no sample thread. Only after capture readiness does the
+initial resource sample start the observation window. Metadata failure therefore precedes observer
+activation and creates no spurious final sample. A ready log precedes the start gate. After generators finish, a fixed two-second post-generator
 observation interval is retained. It is **not verified outstanding-work drain**; client completion
 and timeout do not prove recursive work has ended. Resource final samples and capture shutdown
 extend the raw observation boundary further; their own timestamps are retained.
@@ -98,3 +101,12 @@ Final local evidence under `data/pilot/raw/`:
 
 - bind-9.20: `20261205T134939Z-exercise-3403ea2d92`.
 - unbound: `20261205T135054Z-exercise-affe6b1c20`.
+
+Metadata-order regression on 2026-12-05: full resource-enabled BIND 9.20.31 and Unbound 1.26.2
+pairs completed four phases, twelve zero-drop pcaps, all eight roles' bracketing resource samples
+and twelve expected application-confirmed benign answers. Engine metadata precedes capture, source/
+input/PCAP hashes and resource summaries reconcile, and all project resources were removed. These
+short checks establish integration behavior, not sustained capacity or campaign validity.
+
+- bind-9.20: `20261205T171900Z-exercise-5c60fbc084`.
+- unbound: `20261205T171939Z-exercise-eceff4e5e3`.

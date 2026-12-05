@@ -112,4 +112,27 @@ def test_failed_metadata_setup_does_not_start_new_statistics_work_during_cleanup
         sampler.start()
     with pytest.raises(LabError, match="initial snapshot"):
         sampler.stop()
-    assert engine.calls == {} and sampler.file.closed
+    assert engine.calls == {} and sampler.file is None
+    assert not sampler.output.exists()
+
+
+def test_metadata_preparation_is_once_only_and_starts_no_samples(tmp_path):
+    class TracedEngine(FakeEngine):
+        def __init__(self):
+            super().__init__()
+            self.requests = []
+
+        def get(self, path, **kwargs):
+            self.requests.append(path)
+            return super().get(path, **kwargs)
+
+    engine = TracedEngine()
+    sampler = ResourceSampler({"resolver": {"Id": "r"}}, tmp_path / "resources.jsonl", engine=engine)
+    sampler.prepare()
+    original = sampler.output.with_suffix(".engine.json").read_bytes()
+    assert sampler.file is None and sampler.thread is None and engine.calls == {}
+    sampler.prepare()
+    sampler.start()
+    sampler.stop()
+    assert engine.requests == ["/info", "/version"]
+    assert sampler.output.with_suffix(".engine.json").read_bytes() == original

@@ -139,6 +139,7 @@ class ResourceSampler:
         self.error = None
         self.file = None
         self.initialized = False
+        self.prepared = False
 
     def _sample(self):
         errors = []
@@ -166,25 +167,26 @@ class ResourceSampler:
         if errors:
             raise LabError("Resource sampler failed: " + "; ".join(errors))
 
-    def start(self):
-        self.file = self.output.open("x")
+    def prepare(self):
+        if self.prepared:
+            return
         info = self.engine.get("/info", timeout=15)
-        self.output.with_suffix(".engine.json").write_text(
-            json.dumps(
-                {
-                    "api_version": "1.54",
-                    "server": self.engine.get("/version", timeout=15),
-                    "api_host_snapshot": api_host_snapshot(),
-                    "accounting_host": {
-                        k: info.get(k)
-                        for k in ("CgroupVersion", "CgroupDriver", "NCPU", "MemTotal", "KernelVersion")
-                    },
-                    "containers": {role: c["Id"] for role, c in self.containers.items()},
-                },
-                indent=2,
-            )
-            + "\n"
-        )
+        metadata = {
+            "api_version": "1.54",
+            "server": self.engine.get("/version", timeout=15),
+            "api_host_snapshot": api_host_snapshot(),
+            "accounting_host": {
+                k: info.get(k) for k in ("CgroupVersion", "CgroupDriver", "NCPU", "MemTotal", "KernelVersion")
+            },
+            "containers": {role: c["Id"] for role, c in self.containers.items()},
+        }
+        with self.output.with_suffix(".engine.json").open("x") as output:
+            output.write(json.dumps(metadata, indent=2) + "\n")
+        self.prepared = True
+
+    def start(self):
+        self.prepare()
+        self.file = self.output.open("x")
         self._sample()
         self.initialized = True
 
