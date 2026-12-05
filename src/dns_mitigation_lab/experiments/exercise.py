@@ -3,9 +3,9 @@
 from pathlib import Path
 
 from dns_mitigation_lab.config import ProjectConfig
+from dns_mitigation_lab.experiments.observations import observe_streams
 from dns_mitigation_lab.experiments.plans import PlanError
 from dns_mitigation_lab.experiments.preflight import prepare_pair, read_pair
-from dns_mitigation_lab.experiments.streams import run_streams
 
 
 def validate_exercise(plan: dict, unit: dict) -> None:
@@ -23,4 +23,4 @@ def validate_exercise(plan: dict, unit: dict) -> None:
 def exercise_pair(project: ProjectConfig, path: Path, pair_id: str) -> Path:
     plan, unit, _ = read_pair(project, path, pair_id)
     validate_exercise(plan, unit)
-    return prepare_pair(project, path, pair_id, activity=run_streams, purpose="exercise")
+    return prepare_pair(project, path, pair_id, activity=observe_streams, purpose="exercise")

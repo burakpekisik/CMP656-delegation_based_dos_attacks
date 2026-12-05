@@ -21,7 +21,7 @@ Section references below use the proposal's numbered sections, not repository do
 | Section 3: success/latency relative to an idle baseline. | Every loaded condition has a matched planned baseline; the bounded exercise now executes both with equal benign parameters. | Functional process pairing verified. Correct expected answers, valid-answer timings and calibrated mitigation-cost comparisons remain pending. |
 | Section 3: unique query names per run, caches flushed between runs. | Actual phase/stream namespaces and full bundles; fresh retry identities; per-phase native warm/reset/miss/refill and final reset after observing queries. | Preparation verified. Outstanding-work drain and measured-run lifecycle remain pending; reset acknowledgement alone is not drain evidence. |
 | Section 3: each configuration repeated at least five times. | Config rejects fewer than five; planner preserves all cells/repetitions. | Scheduling verified; no repeated research campaign has run. |
-| Sections 2/3: amplification from tcpdump; CPU/memory from container statistics. | Functional loopback audits and [correlated resolver/sink path captures](../experiments/delegation-targets.md) exist. | Bounded sink path verified; full-fan-out/high-rate capture attribution, target capacity, research parsers and resource sampling remain pending. |
+| Sections 2/3: amplification from tcpdump; CPU/memory from container statistics. | [Raw observation stage](../experiments/observations.md) captures full-zone bounded execution and separately samples native per-role cgroup CPU/memory, alongside earlier path diagnostics. | Raw integrity/counter/window accounting verified. DNS attribution, full amplification, correct client timing, sustained capacity/drain and calibrated comparisons remain pending. |
 | Section 3: extended lab offered upstream; optional Hickory/CacheFlush. | Local committed reusable adapters and planner. | Upstream delivery pending. Optional extensions remain outside the required first campaign. |
 
 ## Per-step review rule
@@ -141,7 +141,7 @@ is unchanged and sections 2/3 were rechecked after implementation, cleanup revie
 result, amplification measurement, completed campaign repetition, concurrent stream or active
 collector is claimed. Q01/Q02/Q03 and Q04's full-load capacity/treatment freeze remain unresolved.
 
-## Latest development review: bounded native concurrent streams
+## Earlier development review: bounded native concurrent streams
 
 Compared against sections 2/3: use original dnssim inputs and native dnsperf, separate physical-core
 containers, a matched idle baseline and simultaneous controlled attack/benign streams. The new
@@ -163,3 +163,24 @@ with three benign/six attack sends. Exact parent/source/bundle hashes, native CP
 gates, process overlap and scoped cleanup were audited. The original PDF was freshly re-extracted
 and its hash/section 3 requirements rechecked after validation. Q01/Q02/Q03 and sustained-load Q04
 remain open. Packet/resource collection and correct-answer/wire attribution are the next steps.
+
+## Latest development review: raw packet and resource observations
+
+Compared against proposal sections 2/3: native tcpdump captures and container CPU/memory evidence
+must accompany the concurrent streams. The bounded exercise now records separate resolver/sink
+pcaps and independent Engine API raw cumulative CPU/memory samples for every lab role. Observed
+CPU deltas cover explicit bracketing windows; sampled raw-cgroup memory maxima are not true peak/RSS.
+Exact daemon timestamps, request gaps, identities and original values remain available.
+
+Complete native shutdown/drop counters and classic-PCAP header/record/cardinality/checksum checks
+are required. An empty sink can be valid; dropped, missing or truncated data cannot. The initial
+empty-baseline rejection and subsequent eight-drop loaded attempt remain failed with cleaned
+resources. An explicit 64-MiB capture buffer is retained in commands. Two final BIND/Unbound pairs
+(four observations/eight pcaps) pass zero-drop, complete-record, all-role resource and scoped cleanup
+audits. 289 tests pass Python 3.11/3.13; lint/config/build/docs links pass. The original PDF was
+freshly re-extracted and sections 2/3 rechecked after implementation and final validation.
+
+Native BIND logs/defaults independently show a 100-record RRset ceiling rejecting the original
+1,500-NS referral. Q05 records its intervention implications; native protections and the full original
+workload remain intact. Raw collection is not parsed amplification or correct-answer/client-latency
+validity, a completed drain or a mitigation-cost campaign. Q01/Q02/Q03/Q04/Q05 remain visible.

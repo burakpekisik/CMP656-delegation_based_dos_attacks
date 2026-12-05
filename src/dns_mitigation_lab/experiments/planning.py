@@ -128,8 +128,8 @@ def build_plan(project: ProjectConfig, experiment: ExperimentConfig, *, plan_id:
             "unimplemented": [
                 "measurement-time workload lifecycle and outstanding-work drain",
                 "affinity continuity and host/generator/authority headroom checks during load",
-                "concurrent dnsperf streams and benign answer/latency validation",
-                "packet/resource collection and validity checks",
+                "wire-validated benign answers, latency and delivered-rate attribution",
+                "capture parsing, amplification and full-load collection validity",
                 "measured-run lifecycle and immutable evidence",
             ],
         },

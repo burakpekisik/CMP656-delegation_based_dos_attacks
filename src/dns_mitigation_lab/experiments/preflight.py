@@ -213,6 +213,7 @@ def _phase(project, plan_path, unit, phase, directory, placement, *, activity=No
                     "network_mode": "service:sink",
                     "depends_on": ["sink"],
                     "entrypoint": ["sleep", "infinity"],
+                    "volumes": [f"{evidence}:/evidence"],
                 }
             )
         override = directory / "compose.preflight.json"

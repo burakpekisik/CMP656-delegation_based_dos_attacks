@@ -6,8 +6,8 @@ benign-only dnssim/BIND compatibility check, including pinned BIND 9.18/9.20 ada
 cache reset under three native profiles, plus Unbound 1.26.2 with its own limits/cache semantics.
 Knot Resolver 6 has a verified default adapter; its tight/relaxed query-budget profiles remain open.
 PowerDNS Recursor 5.4.9 has three verified native query-budget profiles and cache-reset evidence.
-An experiment planner produces draft paired schedules; the research run engine and resolver
-comparison campaign are not implemented yet. A paired preflight joins complete workloads, native
+An experiment planner produces draft paired schedules; calibrated measured-campaign execution
+and resolver comparisons remain unfinished. A paired preflight joins complete workloads, native
 cache preparation and verified physical-core placement without executing load.
 
 ## Setup and checks
@@ -80,6 +80,10 @@ and observers stay idle. See [paired preflight](experiments/preflight.md).
 baseline followed by concurrent attack/benign dnsperf processes. Generate its explicit low-rate plan
 with `make plan EXPERIMENT=delegation-exercise`. See [bounded streams](experiments/streams.md) for
 limits, process evidence and missing measurement validity.
+
+The bounded exercise also collects [raw packets and per-role resources](experiments/observations.md).
+Collection integrity is checked; correct-answer/client-timing attribution, drain and campaign
+validity remain separate requirements.
 
 ## Project references
 

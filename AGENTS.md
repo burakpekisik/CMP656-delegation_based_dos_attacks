@@ -51,8 +51,10 @@ plus per-phase native cache warm/reset/miss/refill/final-reset proof. Generators
 outstanding-work drain and load-time affinity/headroom remain unverified. ADR0012 records this slice.
 The [bounded stream exercise](docs/experiments/streams.md) now adds short native dnsperf execution
 after paired preparation: a benign baseline and synchronized attack/benign processes in separate
-containers. It uses provisional low rates, full referral zones and the original query files; no
-correct-answer/wire/resource/drain measurement validity or calibrated campaign is claimed.
+containers. It uses provisional low rates, full referral zones and the original query files.
+The [raw collectors](docs/experiments/observations.md) now add independent resolver/sink pcaps and
+per-role Engine CPU/memory samples with strict integrity checks. Correct-answer/latency/amplification,
+complete drain, high-rate validity and a calibrated campaign remain pending.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
 Keep the original BIND 9.16 variants as historical reproduction controls. Exact patch releases,
@@ -130,6 +132,10 @@ Hickory and CacheFlush are optional extensions, after the main study works.
   verify singleton cpusets and every native task on distinct physical cores. Do not treat SMT siblings
   as separate cores, VM topology as exclusive hardware, or a final cache-reset acknowledgement as
   completed outstanding-work drain. All observing DNS queries precede the final native reset.
+- Raw observers keep all IPv4 (including fragments), zero-drop shutdown proof and complete PCAP
+  cardinality. A structurally valid empty sink is allowed; never weaken native protections to force
+  target traffic. CPU deltas cover their recorded observation interval; sampled cgroup memory maxima
+  are not true peaks/RSS. Q05 records the observed native BIND RRset-record ceiling.
 - Test meaningful behavior: parsing, configuration validation, metric denominators, lifecycle cleanup
   and small lab smoke checks. No full load experiments in ordinary unit-test CI.
 

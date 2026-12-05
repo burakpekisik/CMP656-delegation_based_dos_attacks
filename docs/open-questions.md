@@ -64,3 +64,18 @@ reachability portion of Q04 without freezing a primary campaign arm. Before a ca
 full 1,500-NS workload, target/kernel ICMP capacity and capture attribution at pilot rates, alongside
 Q03. Keep capture observation points separate and do not sum duplicate observations. See
 [ADR 0011](decisions/0011-explicit-delegation-target-treatments.md) for the disclosed address refinement.
+
+## Q05 — Dominant native RRset limits and intervention interpretation
+
+Status: observed during bounded full-referral execution; protocol interpretation remains pending.
+BIND 9.20.31 logs reject each 1,500-NS referral cache insertion with a maximum of 100 records.
+The evidence is preserved with [collector validation](experiments/observations.md). Its first loaded
+packet capture had drops and is not a valid amplification measurement; the native log separately
+establishes the record-limit rejection, without proving every subsequent implementation path.
+
+Retain all original referral records and native default protections. Do not disable a record ceiling
+to make the historical fan-out appear. A max-recursion-queries sweep may remain dominated by another
+cap; report that interpretation rather than crediting the swept knob for every result. Before freezing
+treatments, verify effective record-limit defaults and any proposed alternative native intervention
+from the pinned binary/source. Keep a refined workload/intervention arm explicit if justified; it
+must not silently replace the original proposal workload or establish cross-resolver equivalence.

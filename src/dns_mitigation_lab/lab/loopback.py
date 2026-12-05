@@ -66,7 +66,7 @@ def probe_result(code: int, output: str, qname: str) -> dict:
     raise ValueError("Unrecognized dig failure; cannot infer listener behavior")
 
 
-def capture_stats(log: str) -> dict:
+def capture_stats(log: str, *, allow_empty: bool = False) -> dict:
     observed = {}
     for name, pattern in (
         ("captured", r"(?m)^(\d+) packets? captured$"),
@@ -77,7 +77,7 @@ def capture_stats(log: str) -> dict:
         if len(values) != 1:
             raise ValueError("Incomplete or ambiguous tcpdump shutdown counters")
         observed[name] = int(values[0])
-    if observed["kernel_drops"] or not observed["captured"]:
+    if observed["kernel_drops"] or (not observed["captured"] and not allow_empty):
         raise ValueError("Dropped or empty diagnostic capture")
     interface = re.findall(r"(?m)^(\d+) packets? dropped by interface$", log)
     if len(interface) > 1 or (interface and int(interface[0])):

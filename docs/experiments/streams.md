@@ -61,8 +61,9 @@ retains the same full zone/hash/native-settings/affinity/cache evidence as prefl
 successful delivery; terminal stream records and later wire evidence determine those outcomes.
 All exercise records retain `execution_ready=false` for the research campaign. `NOERROR` in dnsperf
 logs alone does not prove the expected benign A212 answer. SERVFAIL attack completions are not
-benign successes. The current slice collects no packets/resources and establishes no amplification,
-benign success denominator, valid-answer latency quantiles or complete outstanding-work drain.
+benign successes. The [observation stage](observations.md) now adds raw packet/resource collection. Amplification,
+benign success denominators, valid-answer client latency and complete outstanding-work drain
+still require independent parsing/validity work.
 The [protocol draft](../planning/experiment-protocol-draft.md) retains these requirements.
 
 See [ADR 0013](../decisions/0013-bounded-native-stream-exercise.md) and the
