@@ -1,1 +1,23 @@
 .tmp/
+
+# Local environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local agent overrides and credentials
+.claude/settings.local.json
+.env
+.env.*
+!.env.example
+
+# Reproducible external sources and generated artifacts
+external/
+graphify-out/
+data/**/raw/
+data/**/processed/
+reports/**/generated/
