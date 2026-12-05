@@ -1,0 +1,6 @@
+schema_version = 1
+
+[dnssim]
+repository = "https://github.com/ShaniBenAtya/dnssim.git"
+revision = "52f9d31aaa6d8ab968f0b2c8703d8572d88c92f0"
+image = "shanist/dnssim@sha256:f8dba15a06f255ee6bc9b5eaf58f49c50962066b573267447d15356f489b7d3e"

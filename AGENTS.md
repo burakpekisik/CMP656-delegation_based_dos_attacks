@@ -19,8 +19,11 @@ amplification and resolver resource usage. Extend dnssim rather than replace the
 Current phase: initial implementation, authorized by the owner's "devam et" after the preparation
 summary. [ADR 0002](docs/decisions/0002-python-foundation.md) accepts the initial package/tooling
 organization. Read [getting started](docs/getting-started.md) for commands that exist now.
-The measurement protocol and full campaign parameters remain drafts. No experiment harness or
-resolver comparison campaign exists yet; build and validate the first benign-only lab slice next.
+The measurement protocol and full campaign parameters remain drafts. The benign-only dnssim/BIND
+slice is implemented and validated; read [lab smoke](docs/lab-smoke.md) and
+[ADR 0003](docs/decisions/0003-dnssim-smoke-topology.md). Next implement modern native resolver
+adapters, cache reset/readiness and effective configuration before controlled workload measurements.
+No attack workload or resolver comparison campaign has been run.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
 Keep the original BIND 9.16 variants as historical reproduction controls. Exact patch releases,

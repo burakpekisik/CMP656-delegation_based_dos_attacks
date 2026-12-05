@@ -1,6 +1,6 @@
 UV := uv
 
-.PHONY: help setup check lint test build graph
+.PHONY: help setup check lint test build graph lab-prepare lab-smoke
 
 help: ## Show available commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -24,3 +24,9 @@ build: ## Build wheel and source distribution into ignored local storage
 graph: ## Refresh the local project graph without semantic LLM labeling
 	graphify update . --no-cluster
 	graphify cluster-only . --no-label
+
+lab-prepare: ## Fetch pinned dnssim source and image before starting the lab
+	$(UV) run --locked dns-lab lab prepare
+
+lab-smoke: ## Check benign recursive DNS across separate containers and clean up
+	$(UV) run --locked dns-lab lab smoke

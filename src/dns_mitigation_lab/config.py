@@ -118,3 +118,18 @@ def load_config(root: Path | str) -> ProjectConfig:
     if subnet.num_addresses < 16:
         raise ConfigError("network.subnet: at least 16 addresses are required for lab services")
     return ProjectConfig(root, study_config, LabConfig(subnet, True), data_dir, reports_dir)
+
+
+def load_upstream_config(project: ProjectConfig) -> dict[str, str]:
+    """Validate the original lab's source and immutable image pins."""
+    doc = _read(project.root / "configs/upstream.toml", {"dnssim"})
+    pins = _table(doc["dnssim"], {"repository", "revision", "image"}, "dnssim")
+    if pins["repository"] != "https://github.com/ShaniBenAtya/dnssim.git":
+        raise ConfigError("dnssim.repository: expected the proposal's upstream repository")
+    if not isinstance(pins["revision"], str) or not re.fullmatch(r"[0-9a-f]{40}", pins["revision"]):
+        raise ConfigError("dnssim.revision: expected a complete commit hash")
+    if not isinstance(pins["image"], str) or not re.fullmatch(
+        r"shanist/dnssim@sha256:[0-9a-f]{64}", pins["image"]
+    ):
+        raise ConfigError("dnssim.image: expected a digest-pinned published dnssim image")
+    return pins

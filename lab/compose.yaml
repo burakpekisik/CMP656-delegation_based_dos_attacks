@@ -1,0 +1,53 @@
+x-common: &common
+  image: ${CMP656_IMAGE:?Run lab prepare first}
+  pull_policy: never
+  init: true
+  dns: [127.0.0.1]
+  volumes:
+    - ${CMP656_CONFIG:?Missing run configuration}:/lab:ro
+  networks: [lab]
+
+services:
+  root:
+    <<: *common
+    entrypoint: [nsd, -d, -c, /lab/root.conf]
+    networks:
+      lab:
+        ipv4_address: ${CMP656_ROOT_IP}
+  authority:
+    <<: *common
+    entrypoint: [nsd, -d, -c, /lab/authority.conf]
+    networks:
+      lab:
+        ipv4_address: ${CMP656_AUTH_IP}
+  resolver:
+    <<: *common
+    entrypoint: [named, -g, -n, "1", -c, /lab/named.conf]
+    networks:
+      lab:
+        ipv4_address: ${CMP656_RESOLVER_IP}
+  client:
+    <<: *common
+    entrypoint: [sleep, infinity]
+    volumes:
+      - ${CMP656_CONFIG}:/lab:ro
+      - ${CMP656_EVIDENCE:?Missing run evidence}:/evidence:ro
+    networks:
+      lab:
+        ipv4_address: ${CMP656_CLIENT_IP}
+  capture:
+    image: ${CMP656_IMAGE}
+    pull_policy: never
+    init: true
+    network_mode: service:resolver
+    depends_on: [resolver]
+    entrypoint: [tcpdump, -i, eth0, -U, -s, "0", -w, /evidence/dns.pcap, port, "53"]
+    volumes:
+      - ${CMP656_EVIDENCE}:/evidence
+
+networks:
+  lab:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${CMP656_SUBNET}

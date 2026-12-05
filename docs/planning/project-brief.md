@@ -1,6 +1,7 @@
 # CMP656 project brief
 
-Status: proposal interpretation and preparation, 2026-12-05. No measurements have been collected.
+Status: proposal interpretation with initial implementation notes, 2026-12-05. No research
+measurements have been collected; the benign-only compatibility check has passed.
 
 ## Source of truth
 
@@ -48,7 +49,8 @@ Do not substitute another resolver family or drop a required family silently if 
   through a shared bridge without updating listeners, root hints and zone address records. This is
   the first feasibility check, not a reason to build a replacement DNS lab.
 
-These observations were inspected on 2026-12-05. No image has been pulled or launched yet.
+These were preparation observations on 2026-12-05. The subsequent implementation has pulled and
+inspected the pinned image and validated separate-container resolution; see [lab smoke](../lab-smoke.md).
 
 ## Environment observed locally
 
@@ -56,6 +58,10 @@ Docker client and daemon respond (29.6.2); Compose responds (v5.3.1). There are 
 CPUs and approximately 842 GiB available on the project filesystem. uv, Python 3 and Graphify are
 available. Host tcpdump, tshark and dnsperf were not found on PATH; the image's tools still need
 inspection. CPU numbering, SMT, affinity availability and image platform remain to be checked.
+
+Implementation update: the pinned image is linux/amd64 and reports BIND 9.16.6 / NSD 4.5.1.
+The local CPU topology reports eight cores with two logical CPUs each. CPU pinning and performance
+calibration remain later tasks; the current smoke only verifies functionality.
 
 ## Next documents
 

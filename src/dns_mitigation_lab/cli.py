@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from dns_mitigation_lab.config import ConfigError, load_config
+from dns_mitigation_lab.lab.smoke import LabError, prepare, smoke
 from dns_mitigation_lab.models import Stage
 
 
@@ -21,12 +22,26 @@ def main(argv: list[str] | None = None) -> int:
     actions = config.add_subparsers(dest="action", required=True)
     validate = actions.add_parser("validate", help="Validate configuration without starting the lab")
     validate.add_argument("--root", type=Path, default=Path.cwd(), help="Project root (default: cwd)")
+    lab = commands.add_parser("lab", help="Prepare or check the isolated dnssim lab")
+    lab_actions = lab.add_subparsers(dest="action", required=True)
+    for action in ("prepare", "smoke"):
+        command = lab_actions.add_parser(action)
+        command.add_argument("--root", type=Path, default=Path.cwd(), help="Project root (default: cwd)")
     args = parser.parse_args(argv)
     try:
         project = load_config(args.root)
+        if args.command == "lab":
+            if args.action == "prepare":
+                print(json.dumps(prepare(project), indent=2))
+            else:
+                print(json.dumps({"evidence": str(smoke(project))}, indent=2))
+            return 0
     except ConfigError as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)
         return 2
+    except LabError as exc:
+        print(f"Lab error: {exc}", file=sys.stderr)
+        return 1
     result: dict[str, Any] = {
         "root": str(project.root),
         "study": {
