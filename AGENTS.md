@@ -23,8 +23,10 @@ The measurement protocol and full campaign parameters remain drafts. The benign-
 slice is implemented and validated; read [lab smoke](docs/lab-smoke.md) and
 [ADR 0003](docs/decisions/0003-dnssim-smoke-topology.md). Native BIND 9.18.50/9.20.31 support,
 readiness, cache reset and three profiles are validated; read [BIND support](docs/resolvers/bind.md)
-and [ADR 0004](docs/decisions/0004-native-bind-adapters.md). Next add Unbound, Knot Resolver 6 and
-PowerDNS Recursor adapters, then the common run engine before controlled workload measurements.
+and [ADR 0004](docs/decisions/0004-native-bind-adapters.md). Unbound 1.26.2, its native profiles and
+cache proof are now validated too; read [Unbound support](docs/resolvers/unbound.md) and
+[ADR 0005](docs/decisions/0005-unbound-and-native-adapter-contract.md). Next add Knot Resolver 6
+and PowerDNS Recursor adapters, then the common run engine before controlled workload measurements.
 No attack workload or resolver comparison campaign has been run.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
@@ -65,6 +67,9 @@ Hickory and CacheFlush are optional extensions, after the main study works.
 - For BIND, default leaves the swept knob unset. Observe binary defaults with `named -C` and explicit
   canonical config with `named-checkconf -p -x`; do not describe these as a full running-state dump.
   Initial 25/200 query-limit profiles still need pilot calibration. Preserve all other observed limits.
+- Unbound uses native max-sent-count (observed default 32, provisional 16/128 profiles), not a BIND
+  equivalent. Require complete cache dumps and positive TTLs for cache evidence. Its pinned image is
+  community-maintained klutchell/unbound; preserve image labels and actual binary/build output.
 - Test meaningful behavior: parsing, configuration validation, metric denominators, lifecycle cleanup
   and small lab smoke checks. No full load experiments in ordinary unit-test CI.
 

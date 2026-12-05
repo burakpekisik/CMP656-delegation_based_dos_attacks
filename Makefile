@@ -28,7 +28,7 @@ graph: ## Refresh the local project graph without semantic LLM labeling
 	graphify update . --no-cluster
 	graphify cluster-only . --no-label
 
-lab-prepare: ## Fetch pinned lab artifacts; optionally set RESOLVER=bind-9.18 or bind-9.20
+lab-prepare: ## Fetch pinned lab artifacts; optionally set RESOLVER=bind-9.18, bind-9.20 or unbound
 	$(UV) run --locked dns-lab lab prepare $(RESOLVER_ARGS)
 
 lab-smoke: ## Check benign DNS and cleanup; optionally set RESOLVER and PROFILE

@@ -7,7 +7,9 @@ import re
 import secrets
 from pathlib import Path
 
+from dns_mitigation_lab.common.dns import valid_answer
 from dns_mitigation_lab.config import ConfigError, ResolverConfig
+from dns_mitigation_lab.resolvers.base import Execute
 
 
 class BindAdapter:
@@ -16,12 +18,43 @@ class BindAdapter:
     version_command = ("named", "-V")
     defaults_command = ("named", "-C")
     canonical_command = ("named-checkconf", "-p", "-x", "/lab/named.conf")
+    startup_command = ("named", "-g", "-n", "1", "-c", "/lab/named.conf")
+    cache_proof = "verified-by-cache-only-miss-and-recursive-refill"
 
     def __init__(self, config: ResolverConfig, profile: str = "default"):
         if profile not in config.profiles:
             raise ConfigError(f"Unknown BIND profile: {profile}")
         self.config = config
         self.profile = profile
+
+    @staticmethod
+    def ready(status: str) -> bool:
+        return "server is up and running" in status
+
+    def snapshot(self, execute: Execute, run_dir: Path) -> dict:
+        version = execute(self.version_command)
+        canonical = execute(self.canonical_command)
+        defaults = execute(self.defaults_command)
+        (run_dir / "resolver-version.txt").write_text(version)
+        (run_dir / "resolver-canonical.conf").write_text(canonical)
+        (run_dir / "resolver-defaults.conf").write_text(defaults)
+        return self.inspect(version, canonical, defaults)
+
+    def probe_cache(self, execute: Execute, client: Execute, resolver_ip: str) -> str:
+        return client(
+            ["dig", "@" + resolver_ip, "firewall.home.lan", "A", "+norecurse", "+time=1", "+tries=1"]
+        )
+
+    @staticmethod
+    def cache_hit(output: str) -> bool:
+        return valid_answer(output)
+
+    @staticmethod
+    def cache_miss(output: str) -> bool:
+        return cache_miss(output)
+
+    def reset_cache(self, execute: Execute) -> str:
+        return execute(self.control_command("flush"))
 
     @staticmethod
     def control_command(action: str) -> list[str]:

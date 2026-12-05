@@ -4,6 +4,7 @@ This is a bounded benign-only integration check, separate from the research expe
 It extends the original lab without compiling another BIND or implementing another DNS server.
 The original bundled BIND remains the default. [Native BIND 9.18/9.20 adapters](resolvers/bind.md)
 can now select a separate image with native profiles, readiness and verified cache reset.
+[Unbound support](resolvers/unbound.md) uses the same lab lifecycle and its own cache proof.
 
 ## Run locally
 
@@ -62,5 +63,6 @@ The [original dnssim README](https://github.com/ShaniBenAtya/dnssim) describes t
 lab. The topology uses [Compose's internal network setting](https://docs.docker.com/reference/compose-file/networks/#internal).
 The pinned revision and image are in `configs/upstream.toml`; the architectural decision is
 [ADR 0003](decisions/0003-dnssim-smoke-topology.md). Native BIND support is now implemented in
-[ADR 0004](decisions/0004-native-bind-adapters.md). Next: the other required resolver families,
+[ADR 0004](decisions/0004-native-bind-adapters.md); Unbound and the shared native contract are in
+[ADR 0005](decisions/0005-unbound-and-native-adapter-contract.md). Next: Knot Resolver 6 and PowerDNS Recursor,
 then the common run engine and calibrated controlled workloads.

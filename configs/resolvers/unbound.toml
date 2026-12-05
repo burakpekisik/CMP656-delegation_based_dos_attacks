@@ -1,0 +1,17 @@
+schema_version = 1
+
+[resolver]
+id = "unbound"
+family = "unbound"
+version = "1.26.2"
+image = "klutchell/unbound@sha256:de8e624f84337bdb2d16540c0b203d5df2a981180421cb50ab4212b67542d8b4"
+platform = "linux/amd64"
+
+# Native functionality profiles; not numerically equivalent to BIND limits.
+[profiles.default]
+
+[profiles.tightened]
+max-sent-count = 16
+
+[profiles.relaxed]
+max-sent-count = 128

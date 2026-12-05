@@ -3,7 +3,8 @@
 Research tools for Ali Burak Pekışık's CMP656 proposal on the cost of DNS resolver mitigations.
 The implementation currently provides configuration validation, Python development tooling and a
 benign-only dnssim/BIND compatibility check, including pinned BIND 9.18/9.20 adapters and verified
-cache reset under three native profiles. The research run engine and resolver comparison
+cache reset under three native profiles, plus Unbound 1.26.2 with its own limits/cache semantics.
+The research run engine and resolver comparison
 campaign are not implemented yet.
 
 ## Setup and checks
@@ -44,6 +45,8 @@ only a bounded benign lookup and removes its lab resources afterward. See [lab s
 for requirements, evidence paths and the verified result. Unit-test CI does not run this command.
 For modern BIND, use `make lab-prepare lab-smoke RESOLVER=bind-9.20 PROFILE=default`; see
 [BIND support](resolvers/bind.md) for the other version/profiles and cache proof.
+Use `make lab-prepare lab-smoke RESOLVER=unbound PROFILE=default` for [Unbound](resolvers/unbound.md).
+The shared adapter contract preserves resolver-native startup, control and evidence differences.
 
 ## Project references
 

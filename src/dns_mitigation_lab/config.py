@@ -16,6 +16,9 @@ class ConfigError(ValueError):
     """A missing, malformed or unsupported project configuration."""
 
 
+SUPPORTED_RESOLVERS = ("bind-9.18", "bind-9.20", "unbound")
+
+
 @dataclass(frozen=True)
 class StudyConfig:
     id: str
@@ -147,27 +150,29 @@ def load_upstream_config(project: ProjectConfig) -> dict[str, str]:
 
 def load_resolver_config(project: ProjectConfig, resolver_id: str) -> ResolverConfig:
     """Load a named, pinned resolver and its native limit profiles."""
-    if not re.fullmatch(r"bind-9\.(18|20)", resolver_id):
-        raise ConfigError("resolver: supported IDs are bind-9.18 and bind-9.20")
+    if resolver_id not in SUPPORTED_RESOLVERS:
+        raise ConfigError(f"resolver: supported IDs are {', '.join(SUPPORTED_RESOLVERS)}")
     doc = _read(project.root / "configs/resolvers" / f"{resolver_id}.toml", {"resolver", "profiles"})
     resolver = _table(doc["resolver"], {"id", "family", "version", "image", "platform"}, "resolver")
-    if resolver["id"] != resolver_id or resolver["family"] != "bind":
-        raise ConfigError("resolver: ID and family must match the selected BIND configuration")
-    if not isinstance(resolver["version"], str) or not re.fullmatch(
-        re.escape(resolver_id.removeprefix("bind-")) + r"\.\d+", resolver["version"]
-    ):
-        raise ConfigError("resolver.version: expected an exact patch version in the selected BIND branch")
+    family = "unbound" if resolver_id == "unbound" else "bind"
+    if resolver["id"] != resolver_id or resolver["family"] != family:
+        raise ConfigError("resolver: ID and family must match the selected configuration")
+    version_pattern = r"1\.\d+\.\d+" if family == "unbound" else re.escape(resolver_id[5:]) + r"\.\d+"
+    if not isinstance(resolver["version"], str) or not re.fullmatch(version_pattern, resolver["version"]):
+        raise ConfigError("resolver.version: expected an exact patch version in the selected resolver branch")
+    repository = "klutchell/unbound" if family == "unbound" else "internetsystemsconsortium/bind9"
     if not isinstance(resolver["image"], str) or not re.fullmatch(
-        r"internetsystemsconsortium/bind9@sha256:[0-9a-f]{64}", resolver["image"]
+        re.escape(repository) + r"@sha256:[0-9a-f]{64}", resolver["image"]
     ):
-        raise ConfigError("resolver.image: expected a digest-pinned ISC BIND image")
+        raise ConfigError(f"resolver.image: expected a digest-pinned {repository} image")
     if resolver["platform"] != "linux/amd64":
         raise ConfigError("resolver.platform: only linux/amd64 has been validated")
     profiles = _table(doc["profiles"], {"default", "tightened", "relaxed"}, "profiles")
     _table(profiles["default"], set(), "profiles.default")
+    knob = "max-sent-count" if family == "unbound" else "max-recursion-queries"
     for name in ("tightened", "relaxed"):
-        profile = _table(profiles[name], {"max-recursion-queries"}, f"profiles.{name}")
-        _integer(profile["max-recursion-queries"], 1, f"profiles.{name}.max-recursion-queries")
-    if profiles["tightened"]["max-recursion-queries"] >= profiles["relaxed"]["max-recursion-queries"]:
+        profile = _table(profiles[name], {knob}, f"profiles.{name}")
+        _integer(profile[knob], 1, f"profiles.{name}.{knob}")
+    if profiles["tightened"][knob] >= profiles["relaxed"][knob]:
         raise ConfigError("profiles: tightened must be below relaxed; compare to binary default at runtime")
     return ResolverConfig(**resolver, profiles=profiles)

@@ -1,0 +1,26 @@
+"""The small native adapter contract actually needed by the lab lifecycle."""
+
+from collections.abc import Callable, Sequence
+from pathlib import Path
+from typing import Protocol
+
+from dns_mitigation_lab.config import ResolverConfig
+
+Execute = Callable[[Sequence[str]], str]
+
+
+class ResolverAdapter(Protocol):
+    config: ResolverConfig
+    profile: str
+    startup_command: tuple[str, ...]
+    version_command: tuple[str, ...]
+    cache_proof: str
+
+    def render(self, config_dir: Path, root_ip: str) -> None: ...
+    def ready(self, status: str) -> bool: ...
+    def control_command(self, action: str) -> list[str]: ...
+    def snapshot(self, execute: Execute, run_dir: Path) -> dict: ...
+    def probe_cache(self, execute: Execute, client: Execute, resolver_ip: str) -> str: ...
+    def cache_hit(self, output: str) -> bool: ...
+    def cache_miss(self, output: str) -> bool: ...
+    def reset_cache(self, execute: Execute) -> str: ...
