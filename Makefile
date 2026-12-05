@@ -5,9 +5,11 @@ EXPERIMENT ?= delegation-cost
 TARGET_MODE ?= isolated-sink
 PLAN ?=
 PAIR_ID ?=
+EVIDENCE ?=
+OUTPUT ?=
 RESOLVER_ARGS := $(if $(RESOLVER),--resolver $(RESOLVER),)
 
-.PHONY: help setup check lint test build graph lab-prepare lab-smoke lab-audit-loopback lab-verify-delegation plan experiment-preflight experiment-exercise experiment-client-check
+.PHONY: help setup check lint test build graph lab-prepare lab-smoke lab-audit-loopback lab-verify-delegation plan experiment-preflight experiment-exercise experiment-client-check experiment-analyze
 
 help: ## Show available commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -46,6 +48,10 @@ experiment-exercise: ## Execute a bounded pilot pair; requires PLAN and PAIR_ID
 experiment-client-check: ## Validate client answers/timing without resources; requires PLAN and PAIR_ID
 	@test -n "$(PLAN)" -a -n "$(PAIR_ID)" || { echo 'Set PLAN=<json> and PAIR_ID=<pair-id>' >&2; exit 2; }
 	$(UV) run --locked dns-lab experiment client-check --plan "$(PLAN)" --pair-id "$(PAIR_ID)"
+
+experiment-analyze: ## Analyze one archived bounded pair without Docker; requires EVIDENCE
+	@test -n "$(EVIDENCE)" || { echo 'Set EVIDENCE=<raw-pair-directory>' >&2; exit 2; }
+	$(UV) run --locked dns-lab experiment analyze --evidence "$(EVIDENCE)" $(if $(OUTPUT),--output "$(OUTPUT)",)
 
 lab-prepare: ## Fetch pinned lab artifacts; optionally select RESOLVER (see CLI --help)
 	$(UV) run --locked dns-lab lab prepare $(RESOLVER_ARGS)

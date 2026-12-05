@@ -82,13 +82,18 @@ with `make plan EXPERIMENT=delegation-exercise`. See [bounded streams](experimen
 limits, process evidence and missing measurement validity.
 
 The bounded exercise also collects [raw packets and per-role resources](experiments/observations.md).
-Collection integrity is checked; correct-answer/client-timing attribution, drain and campaign
-validity remain separate requirements.
+Collection integrity is checked; client validation and offline attribution are separate stages.
+Native drain and campaign validity remain pending.
 
 `make experiment-client-check PLAN=<json> PAIR_ID=<pair-id>` validates native benign completion,
 expected answer content and client latency from independent client packets while explicitly omitting
 resource sampling. Full exercise still requires resources. See [client validation](experiments/client-metrics.md);
 both modes remain bounded pilot checks with campaign validity false.
+
+`make experiment-analyze EVIDENCE=<completed-raw-pair>` derives scoped UDP/TCP query, outgoing capture
+packet/IPv4-byte factors and paired descriptive client results without Docker. Outputs are new
+processed artifacts with separate parser provenance; raw files remain unchanged. See
+[windowed analysis](experiments/amplification.md) for definitions, validation and coverage limitations.
 
 ## Project references
 

@@ -1,0 +1,288 @@
+"""Produce new immutable derived artifacts from completed bounded-pair evidence without Docker."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import platform
+import subprocess
+from collections import Counter
+from datetime import UTC, datetime
+from ipaddress import IPv4Address, IPv4Network
+from pathlib import Path
+from uuid import uuid4
+
+import dns
+
+from dns_mitigation_lab.config import ProjectConfig
+from dns_mitigation_lab.lab.loopback import capture_stats
+from dns_mitigation_lab.measurements.amplification import analyze_amplification
+from dns_mitigation_lab.measurements.client import analyze_client
+from dns_mitigation_lab.measurements.network import ipv4, udp
+from dns_mitigation_lab.measurements.pcap import read_pcap
+from dns_mitigation_lab.measurements.resources import summarize
+from dns_mitigation_lab.models import Stage
+from dns_mitigation_lab.workloads.bundles import verify_bundle
+
+
+class AnalysisError(ValueError):
+    """An incomplete or inconsistent archive cannot become a completed derived result."""
+
+
+def sha256(path: Path) -> str:
+    with path.open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest()
+
+
+def archived_addresses(containers: list, manifest: dict) -> dict:
+    needed = {"root", "authority", "resolver", "client", "attack-client", "sink"}
+    result = {}
+    subnet = IPv4Network(manifest["network"]["subnet"])
+    for container in containers:
+        role = container["Config"]["Labels"]["com.docker.compose.service"]
+        if role not in needed:
+            continue
+        if role in result:
+            raise AnalysisError("Duplicate archived container role")
+        addresses = {
+            n["IPAddress"] for n in container["NetworkSettings"]["Networks"].values() if n.get("IPAddress")
+        }
+        if len(addresses) != 1:
+            raise AnalysisError("Ambiguous archived role address")
+        address = addresses.pop()
+        if IPv4Address(address) not in subnet:
+            raise AnalysisError("Archived role is outside its declared lab subnet")
+        result[role] = address
+    if result.keys() != needed or len(set(result.values())) != len(needed):
+        raise AnalysisError("Missing or overlapping archived role addresses")
+    if (
+        manifest["target_policy"]["mode"] != "isolated-sink"
+        or result["sink"] != manifest["target_policy"]["sink_address"]
+    ):
+        raise AnalysisError("Analysis currently requires the explicit isolated-sink treatment")
+    return result
+
+
+def client_inputs(path: Path, addresses: dict) -> Counter:
+    result = Counter()
+    for frame in read_pcap(path):
+        p = ipv4(frame)
+        if (p.source, p.destination, p.protocol) != (addresses["client"], addresses["resolver"], 17):
+            continue
+        source, destination, payload = udp(p)
+        if destination == 53:
+            result[(source, destination, payload)] += 1
+    return result
+
+
+def analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None = None) -> Path:
+    try:
+        return _analyze_pair(project, evidence, output)
+    except AnalysisError:
+        raise
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        raise AnalysisError(f"Cannot analyze paired evidence: {exc}") from exc
+
+
+def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -> Path:
+    root = evidence.resolve()
+    inputs = {}
+
+    def record(path):
+        if not path.resolve().is_relative_to(root):
+            raise AnalysisError("Archive input escapes its evidence directory")
+        key, digest = str(path.relative_to(root)), sha256(path)
+        if key in inputs and inputs[key] != digest:
+            raise AnalysisError("Raw evidence changed during analysis")
+        inputs[key] = digest
+        return path
+
+    def read(path):
+        return json.loads(record(path).read_text())
+
+    original = read(root / "summary.json")
+    if (
+        original.get("kind") not in {"paired-bounded-exercise", "paired-client-check"}
+        or original.get("status") != "completed"
+    ):
+        raise AnalysisError("Select a completed bounded exercise/client-check pair")
+    for path in sorted(root.rglob("*")):
+        if path.is_file():
+            record(path)
+    plan = read(root / "attempt-plan.json")
+    if plan["stage"] != "pilot":
+        raise AnalysisError("Only bounded pilot archives are currently supported")
+    record(root / "parent-plan.json")
+    if inputs["parent-plan.json"] != original["parent_plan_sha256"]:
+        raise AnalysisError("Archived parent plan hash mismatch")
+    selected = [u for u in plan["schedule"] if u["pair_id"] == original["attempt_pair_id"]]
+    if len(selected) != 1:
+        raise AnalysisError("Ambiguous archived planned pair")
+    unit = selected[0]
+    if [p["phase"] for p in original["phases"]] != ["idle-baseline", "loaded"]:
+        raise AnalysisError("Archive lacks one ordered matched baseline/load pair")
+    if len(unit["phases"]) != 2:
+        raise AnalysisError("Archived plan has unexpected phase count")
+    for key in ("benign_qps", "duration_seconds"):
+        if unit["phases"][0][key] != unit["phases"][1][key]:
+            raise AnalysisError("Archived baseline/load conditions differ")
+    phases = []
+    for index, parent in enumerate(original["phases"]):
+        name = parent["phase"]
+        directory = root / name
+        phase = read(directory / "summary.json")
+        if (
+            phase["status"] != "completed"
+            or phase["cleanup"] != "completed"
+            or any(parent.get(k) != v for k, v in phase.items())
+        ):
+            raise AnalysisError("Parent/phase terminal evidence is inconsistent")
+        if (
+            phase["run_id"] != unit["phases"][index]["run_id"]
+            or phase["phase"] != name
+            or not phase["workload_executed"]
+        ):
+            raise AnalysisError("Archived phase identity/execution does not match its plan")
+        bundle_manifest = read(directory / "workload/manifest.json")
+        for filename in ("benign.txt", "attack.txt", "root.zone", "authority.zone"):
+            record(directory / "workload" / filename)
+        bundle = verify_bundle(directory / "workload")
+        if (
+            bundle != bundle_manifest
+            or bundle["run_id"] != phase["run_id"]
+            or bundle["phase"] != name
+            or bundle["plan_sha256"] != inputs["attempt-plan.json"]
+            or bundle["planned_unit"] != unit
+            or bundle["upstream"] != plan["upstream"]
+            or bundle["network"] != plan["network"]
+            or bundle["target_policy"] != plan["target_policy"]
+            or bundle["target_policy"] != phase["target_policy"]
+        ):
+            raise AnalysisError("Workload provenance differs from the archived attempt")
+        network = read(directory / "network.json")
+        if network["Internal"] is not True or bundle["network"]["internal"] is not True:
+            raise AnalysisError("Archived lab network is not internal")
+        containers = read(directory / "containers.json")
+        addresses = archived_addresses(containers, bundle)
+        native = read(directory / "resolver-settings.json")
+        if native["id"] != unit["resolver"] or native["profile"] != unit["profile"]:
+            raise AnalysisError("Archived native selection differs from the plan")
+        pinned = plan["resolvers"][unit["resolver"]]
+        if any(native[k] != pinned[k] for k in ("version", "image", "platform")):
+            raise AnalysisError("Archived native build differs from the pinned selection")
+        observations = read(directory / "evidence/observations.json")
+        if observations != phase["observations"] or observations["status"] != "completed":
+            raise AnalysisError("Incomplete or inconsistent observation evidence")
+        if set(observations["captures"]) != {"resolver", "sink", "benign"}:
+            raise AnalysisError("Analysis requires all three independent capture points")
+        for label, capture in observations["captures"].items():
+            path = record(directory / "evidence" / (label + ".pcap"))
+            if inputs[str(path.relative_to(root))] != capture["sha256"]:
+                raise AnalysisError("Archived PCAP hash mismatch")
+            log = record(directory / "evidence" / (label + ".log")).read_text()
+            counters = capture_stats(log, allow_empty=label == "sink")
+            if counters != capture["counters"] or sum(1 for _ in read_pcap(path)) != counters["captured"]:
+                raise AnalysisError("PCAP/native counter cardinality mismatch")
+        for stream in ("benign", *(["attack"] if name == "loaded" else [])):
+            for filename in ("command.json", "ready.json", "stdout.txt", "stderr.txt", "result.json"):
+                record(directory / "events" / stream / filename)
+        raw_client = read(directory / "evidence/client-validation.json")
+        if raw_client != phase["client_validation"]:
+            raise AnalysisError("Raw client validation summary mismatch")
+        client = analyze_client(directory, addresses["resolver"], addresses["client"])
+        observed_client = client_inputs(directory / "evidence/benign.pcap", addresses)
+        if observed_client != client_inputs(directory / "evidence/resolver.pcap", addresses):
+            raise AnalysisError("Independent client/resolver input datagrams differ")
+        amplification = analyze_amplification(directory, bundle, addresses)
+        raw_resources = observations["resources"]
+        if raw_resources.get("status") == "not-requested":
+            resources = dict(raw_resources)
+        else:
+            path = record(directory / "evidence/resources.jsonl")
+            metadata = read(directory / "evidence/resources.engine.json")
+            ids = {c["Config"]["Labels"]["com.docker.compose.service"]: c["Id"] for c in containers}
+            if metadata["containers"] != ids:
+                raise AnalysisError("Resource metadata/role identities differ")
+            for line in path.read_text().splitlines():
+                sample = json.loads(line)
+                if sample.get("raw", {}).get("id") != ids.get(sample.get("role")):
+                    raise AnalysisError("Resource sample container identity mismatch")
+            roles = summarize(path, set(ids))
+            if roles != raw_resources["roles"]:
+                raise AnalysisError("Raw resource summary mismatch")
+            resources = {**raw_resources, "roles": roles}
+        phases.append(
+            {
+                "phase": name,
+                "run_id": phase["run_id"],
+                "addresses": addresses,
+                "native": native,
+                "client": client,
+                "client_input_corroboration": {"matched": True, "queries": sum(observed_client.values())},
+                "raw_client_validation_matches": client == raw_client,
+                "amplification": amplification,
+                "resources": resources,
+            }
+        )
+    # A newer parser deliberately does not compare old experiment code/config hashes to today's
+    # checkout. Raw byte integrity and current analysis implementation provenance are separate.
+    for name, expected in inputs.items():
+        if sha256(root / name) != expected:
+            raise AnalysisError("Raw evidence changed during analysis")
+    if {str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()} != inputs.keys():
+        raise AnalysisError("Raw evidence inventory changed during analysis")
+    baseline, loaded = (p["client"] for p in phases)
+    a, b = baseline["median_valid_client_latency_seconds"], loaded["median_valid_client_latency_seconds"]
+    report = {
+        "schema_version": 1,
+        "kind": "bounded-windowed-pair-analysis",
+        "status": "completed",
+        "campaign_valid": False,
+        "raw_run_id": original["run_id"],
+        "selection": {k: unit[k] for k in ("resolver", "profile", "repetition", "scenario")},
+        "phases": phases,
+        "paired_benign": {
+            "valid_success_rate_difference": loaded["valid_answer_success_rate"]
+            - baseline["valid_answer_success_rate"],
+            "median_valid_latency_difference_seconds": b - a if a is not None and b is not None else None,
+            "interpretation": "descriptive bounded pair only; no calibrated mitigation-cost inference",
+        },
+        "limitations": [
+            "native outstanding-work drain not verified",
+            "tagged attributable observation-window subset",
+            "capture packets are not established physical-wire packets",
+            "short pilot samples; no campaign/tail inference",
+        ],
+    }
+    processed = project.paths_for(Stage.PILOT).processed.resolve()
+    destination = (output or processed / (root.name + "-analysis-" + uuid4().hex[:10])).resolve()
+    if (
+        not processed.is_relative_to(project.root)
+        or not destination.is_relative_to(processed)
+        or destination == processed
+        or destination.is_relative_to(root)
+        or any(destination.is_relative_to(project.paths_for(stage).raw.resolve()) for stage in Stage)
+    ):
+        raise AnalysisError("Derived output must be a new processed directory outside raw evidence")
+    implementation = Path(__file__).resolve().parents[1]
+    code = {str(p.relative_to(implementation)): sha256(p) for p in sorted(implementation.rglob("*.py"))}
+    revision = subprocess.run(
+        ["git", "-C", str(project.root), "rev-parse", "HEAD"], capture_output=True, text=True, check=False
+    )
+    manifest = {
+        "schema_version": 1,
+        "kind": "derived-analysis-manifest",
+        "status": "completed",
+        "created_at": datetime.now(UTC).isoformat(),
+        "raw_evidence": str(root),
+        "raw_input_sha256": inputs,
+        "analysis_source_sha256": code,
+        "git_commit_reference": revision.stdout.strip() if revision.returncode == 0 else None,
+        "runtime": {"python": platform.python_version(), "dnspython": dns.__version__},
+        "note": "source hashes identify actual analysis bytes, independently of archived experimental code",
+    }
+    destination.mkdir(parents=True, exist_ok=False)
+    (destination / "analysis.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    manifest["analysis_sha256"] = sha256(destination / "analysis.json")
+    (destination / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+    return destination

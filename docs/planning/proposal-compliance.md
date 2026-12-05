@@ -10,18 +10,18 @@ Section references below use the proposal's numbered sections, not repository do
 
 | Proposal requirement | Current evidence | Status and remaining work |
 | --- | --- | --- |
-| Sections 1/3: mitigation cost to legitimate clients is the main contribution. | [Protocol draft](experiment-protocol-draft.md), paired baseline/load plan. | Research objective preserved; no success/latency/cost measurements yet. |
-| Sections 2/3: extend original dnssim and use its published image. | [Lab smoke](../lab-smoke.md), source/image pins and [original-file materializer](../experiments/workloads.md). | Functional topology and namespaced query/referral preparation verified; measured execution pending. |
+| Sections 1/3: mitigation cost to legitimate clients is the main contribution. | [Protocol draft](experiment-protocol-draft.md), paired baseline/load plan and validated bounded expected-answer/client-latency observations. | Research objective preserved; calibrated repeated mitigation-cost inference remains pending. |
+| Sections 2/3: extend original dnssim and use its published image. | [Lab smoke](../lab-smoke.md), source/image pins and [original-file materializer](../experiments/workloads.md). | Functional topology, namespaced full query/referral inputs and bounded native execution verified; calibrated campaign pending. |
 | Sections 2/3: BIND 9.18/9.20, Knot 6, Unbound, PowerDNS. | [BIND](../resolvers/bind.md), [Knot](../resolvers/knot.md), [Unbound](../resolvers/unbound.md), [PowerDNS](../resolvers/powerdns.md). | All five required selections have verified default functional support; patch/build freeze remains pending. |
 | Section 3: default/tightened/relaxed native limits. | BIND/Unbound/PowerDNS profiles and explicit unsupported Knot cells in the plan. | Partial. Knot intervention Q01 is unresolved; no unrelated limit is substituted. |
-| Sections 1/3: contain attack amplification and CPU cost with current protections. | Native settings captured during functional checks; [open questions](../open-questions.md). | No attack or efficacy measurements. Unsigned DNSSEC-off smoke cannot test validated-cache protection (Q02). |
+| Sections 1/3: contain attack amplification and CPU cost with current protections. | Native settings, bounded raw resources and tagged windowed query counts; [open questions](../open-questions.md). | No calibrated efficacy comparison. Unsigned DNSSEC-off checks cannot test validated-cache protection (Q02); full native referral guards remain intact (Q05). |
 | Sections 1/3: isolated Docker, separate resolver containers on a shared network. | Internal network, no published ports, explicit lab root/authority evidence and opt-in closed-DNS sink. | Functional isolation and bounded target path verified. Internal RFC1918 topology and optional wildcard remap are disclosed refinements; original-loopback remains the control/default ([ADR 0003](../decisions/0003-dnssim-smoke-topology.md), [ADR 0011](../decisions/0011-explicit-delegation-target-treatments.md)). |
 | Section 3: containers pinned to separate CPU cores. | [Paired preflight](../experiments/preflight.md): Docker-host topology, distinct physical-core cpusets and all-live-task affinity snapshots. | Functional placement verified; sustained load-time affinity, host exclusivity and generator/authority headroom still need validation. |
-| Section 3: concurrent controlled attack and low-rate benign dnsperf streams. | [Bounded exercise](../experiments/streams.md) uses native dnsperf 2.11.2 in separate pinned generators with a shared start gate. | Short functional process execution implemented. Packet-level delivered rate/overlap, correct-answer validity and high-rate calibration remain pending; draft campaign rates stay null. |
+| Section 3: concurrent controlled attack and low-rate benign dnsperf streams. | [Bounded exercise](../experiments/streams.md) uses native dnsperf 2.11.2 in separate pinned generators with a shared start gate; input counts and benign answers reconcile with packets. | Short functional process execution implemented. Packet-level delivered rate/overlap and high-rate calibration remain pending; draft campaign rates stay null. |
 | Section 3: success/latency relative to an idle baseline. | [Client validation](../experiments/client-metrics.md) joins client packets with native completions and expected A212 content in both matched phases. | Bounded input/answer/client-latency validation verified for five default selections. Tail protocol, calibrated rates, repeated comparisons and mitigation-cost inference remain pending. |
 | Section 3: unique query names per run, caches flushed between runs. | Actual phase/stream namespaces and full bundles; fresh retry identities; per-phase native warm/reset/miss/refill and final reset after observing queries. | Preparation verified. Outstanding-work drain and measured-run lifecycle remain pending; reset acknowledgement alone is not drain evidence. |
 | Section 3: each configuration repeated at least five times. | Config rejects fewer than five; planner preserves all cells/repetitions. | Scheduling verified; no repeated research campaign has run. |
-| Sections 2/3: amplification from tcpdump; CPU/memory from container statistics. | [Raw observation stage](../experiments/observations.md) captures full-zone bounded execution and separately samples native per-role cgroup CPU/memory, alongside earlier path diagnostics. | Raw integrity/counter/window accounting verified. DNS attribution, full amplification, correct client timing, sustained capacity/drain and calibrated comparisons remain pending. |
+| Sections 2/3: amplification from tcpdump; CPU/memory from container statistics. | [Raw observations](../experiments/observations.md), [client validation](../experiments/client-metrics.md) and [offline analysis](../experiments/amplification.md). | Raw accounting, expected client answers/latency and tagged UDP/TCP windowed query/capture factors verified. Full amplification/drain, physical-wire interpretation, sustained capacity and calibrated comparisons remain pending. |
 | Section 3: extended lab offered upstream; optional Hickory/CacheFlush. | Local committed reusable adapters and planner. | Upstream delivery pending. Optional extensions remain outside the required first campaign. |
 
 ## Per-step review rule
@@ -224,3 +224,25 @@ phases, twelve pcaps, all eight roles' samples and twelve expected client answer
 packet hashes, native summaries and cleanup were audited; the original PDF was re-extracted and
 its unchanged sections 2/3 rechecked. Remaining full amplification/drain/capacity/calibration and
 Q01/Q02/Q03/Q04/Q05 are unchanged. Short integration success is not campaign validity.
+
+## Latest development review: immutable windowed UDP/TCP analysis
+
+Compared directly with sections 2/3: compute amplification from native tcpdump evidence while keeping
+benign success/latency and native resources beside it. The offline analyzer uses actual attack input
+counts, namespace/role attribution, reconstructed TCP DNS messages and independent sink UDP
+corroboration. Retransmission messages, outgoing transport packets and IPv4 bytes have distinct
+definitions. Shared/unknown transport stays separate, empty valid sinks stay zero, missing
+corroboration stays missing, and baseline attack factors stay null.
+
+346 tests pass on Python 3.11/3.13 with lint/config/build checks. Seven existing pairs are analyzed
+without DNS or Docker: fourteen phases, forty-two zero-drop pcaps, forty-two valid benign answers,
+six attack inputs in each loaded phase. Raw inventories are unchanged; historical source/config
+provenance is retained independently of actual analysis source/runtime hashes and new derived
+output digests. Resources remain explicitly omitted for five client-only pairs and available for
+the two full exercise pairs. New processed destinations and completion-manifest-last publication
+prevent overwriting raw evidence. The original PDF was re-extracted and its hash/sections rechecked.
+
+These are tagged observation-window subsets. Outstanding native drain, untagged work, shared-flow
+transport and physical-wire/offload equivalence remain limits. No mitigation-cost/profile comparison,
+high-rate capacity, tail estimate or five-repeat research campaign is inferred. Q01/Q02/Q03/Q04/Q05
+stay open; the proposal's central contribution remains the campaign's primary target.

@@ -55,8 +55,12 @@ containers. It uses provisional low rates, full referral zones and the original 
 The [raw collectors](docs/experiments/observations.md) now add independent resolver/sink pcaps and
 per-role Engine CPU/memory samples with strict integrity checks. [Client validation](docs/experiments/client-metrics.md)
 now joins independent client packets with native completions for expected answers and client latency.
-Client-only checks explicitly omit resources. Full amplification, drain, sustained validity and the
-calibrated campaign remain pending.
+Client-only checks explicitly omit resources. The [offline analyzer](docs/experiments/amplification.md)
+now verifies immutable archives and derives namespace-scoped UDP/TCP query counts, separate outgoing
+capture packet/IPv4-byte factors and paired descriptive client results. TCP retransmissions are not
+extra DNS messages; shared flows remain unattributed. These are observation-window tagged subsets,
+not complete amplification or established physical-wire packet counts. Native drain, sustained
+validity and the calibrated campaign remain pending; ADR0016 records this boundary.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
 Keep the original BIND 9.16 variants as historical reproduction controls. Exact patch releases,
@@ -147,6 +151,10 @@ Hickory and CacheFlush are optional extensions, after the main study works.
   distinct client-check mode is not zero CPU/memory or campaign validity. Lockfile changes stale plans.
 - Test meaningful behavior: parsing, configuration validation, metric denominators, lifecycle cleanup
   and small lab smoke checks. No full load experiments in ordinary unit-test CI.
+- Offline analysis must retain raw byte inventory and old experiment provenance separately from
+  actual parser source/runtime hashes. Publish new processed outputs only, with completion manifest
+  last. Observed input counts define denominators; TCP messages, transport records and IP bytes are
+  distinct. Preserve unknown/shared attribution, partial coverage, offload and unverified drain limits.
 
 ## Graphify workflow
 

@@ -26,6 +26,7 @@ from dns_mitigation_lab.lab.smoke import (
     _run,
 )
 from dns_mitigation_lab.resolvers.factory import create_adapter
+from dns_mitigation_lab.workloads.bundles import verify_bundle
 from dns_mitigation_lab.workloads.dnssim import WorkloadError, materialize
 
 
@@ -72,21 +73,6 @@ def rebase_plan(plan: dict, pair_id: str, fresh_id: str | None = None) -> tuple[
     new["execution_ready"] = False
     new["purpose"] = "paired-preflight-only"
     return new, selected
-
-
-def verify_bundle(bundle: Path) -> dict:
-    manifest = json.loads((bundle / "manifest.json").read_text())
-    if manifest.get("status") != "materialized" or set(manifest.get("files_sha256", {})) != {
-        "benign.txt",
-        "attack.txt",
-        "root.zone",
-        "authority.zone",
-    }:
-        raise ValueError("Materialized bundle is incomplete")
-    for name, expected in manifest["files_sha256"].items():
-        if hashlib.sha256((bundle / name).read_bytes()).hexdigest() != expected:
-            raise ValueError("Materialized bundle hash mismatch")
-    return manifest
 
 
 def cache_preflight(adapter, execute, client, resolver_ip: str, output: Path) -> dict:

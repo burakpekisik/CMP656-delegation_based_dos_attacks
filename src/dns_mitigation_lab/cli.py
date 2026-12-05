@@ -19,6 +19,7 @@ from dns_mitigation_lab.config import (
     load_resolver_config,
     load_upstream_config,
 )
+from dns_mitigation_lab.experiments.analysis import AnalysisError, analyze_pair
 from dns_mitigation_lab.experiments.exercise import client_check_pair, exercise_pair
 from dns_mitigation_lab.experiments.planning import build_plan
 from dns_mitigation_lab.experiments.plans import PlanError
@@ -61,6 +62,10 @@ def main(argv: list[str] | None = None) -> int:
     client_check.add_argument("--root", type=Path, default=Path.cwd())
     client_check.add_argument("--plan", type=Path, required=True)
     client_check.add_argument("--pair-id", required=True)
+    analyze = experiment_actions.add_parser("analyze", help="Analyze a completed bounded pair without Docker")
+    analyze.add_argument("--root", type=Path, default=Path.cwd())
+    analyze.add_argument("--evidence", type=Path, required=True)
+    analyze.add_argument("--output", type=Path, help="New directory under pilot processed storage")
     workload = commands.add_parser("workload", help="Materialize namespaced original dnssim inputs")
     workload_actions = workload.add_subparsers(dest="action", required=True)
     material = workload_actions.add_parser(
@@ -93,6 +98,11 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({"bundle": str(path)}, indent=2))
             return 0
         if args.command == "experiment":
+            if args.action == "analyze":
+                print(
+                    json.dumps({"analysis": str(analyze_pair(project, args.evidence, args.output))}, indent=2)
+                )
+                return 0
             result = (
                 build_plan(project, load_experiment_config(project, args.experiment))
                 if args.action == "plan"
@@ -140,6 +150,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     except WorkloadError as exc:
         print(f"Workload error: {exc}", file=sys.stderr)
+        return 2
+    except AnalysisError as exc:
+        print(f"Analysis error: {exc}", file=sys.stderr)
         return 2
     result: dict[str, Any] = {
         "root": str(project.root),

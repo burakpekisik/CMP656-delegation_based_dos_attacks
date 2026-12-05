@@ -46,6 +46,14 @@ earlier attempt instead of overwriting evidence.
 | Resource cost | Resolver-container CPU usage over time and integrated CPU time, plus memory usage/peak; record sampling cadence and cgroup/container accounting semantics. |
 | Mitigation trade-off | Amplification and benign success/latency across native limit profiles, with repeat-level variation and baseline-relative results. |
 
+The implemented [bounded offline analysis](../experiments/amplification.md) reports only a tagged
+observation-window subset: UDP request attempts plus reconstructed TCP DNS messages, outgoing
+capture records and IPv4 lengths. TCP data retransmissions are additional transport cost but not
+additional DNS messages; SYN/ACK/FIN/RST are included only on fully attributable connections.
+Shared TCP transport and untagged priming are retained separately. Capture-point packet counts have
+no established physical-wire equivalence; native outstanding-work drain remains unverified. These
+explicit interim definitions do not freeze campaign metrics or turn short pilot checks into results.
+
 Report metrics per repetition first. Treat runs, rather than individual packets, as the primary
 replication unit. Keep rate distributions and uncertainty visible. Define confidence intervals and
 tail-latency minimum sample requirements after checking pilot sample sizes.
