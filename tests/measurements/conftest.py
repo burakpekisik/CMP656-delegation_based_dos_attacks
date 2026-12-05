@@ -11,6 +11,7 @@ import pytest
 
 from dns_mitigation_lab.config import load_config, load_experiment_config
 from dns_mitigation_lab.experiments.planning import build_plan
+from dns_mitigation_lab.experiments.streams import command
 from dns_mitigation_lab.measurements.client import analyze_client
 
 ADDR = {
@@ -171,8 +172,24 @@ def pair_archive(project):
                 folder.mkdir(parents=True)
                 (folder / "stdout.txt").write_text(native_output(name))
                 (folder / "stderr.txt").write_text("")
-                for filename in ("command.json", "ready.json", "result.json"):
-                    save(folder / filename, {"fixture": True})
+                cpu = 4 if stream == "benign" else 2
+                cmd = command(ADDR["resolver"], stream, phase[stream + "_qps"], phase["duration_seconds"])
+                save(folder / "command.json", {"cpu": cpu, "command": cmd})
+                save(folder / "ready.json", {"cpu": [cpu], "wall": 9.9, "monotonic": 0.9})
+                save(
+                    folder / "result.json",
+                    {
+                        "stream": stream,
+                        "status": "completed",
+                        "returncode": 0,
+                        "command": cmd,
+                        "child_cpus": [cpu],
+                        "start_wall": 10,
+                        "end_wall": 13.1,
+                        "start_monotonic": 1,
+                        "end_monotonic": 4.1,
+                    },
+                )
             captures = {
                 label: pcap(directory / "evidence" / (label + ".pcap"), frames)
                 for label, frames in [("resolver", resolver), ("benign", client), ("sink", sink)]

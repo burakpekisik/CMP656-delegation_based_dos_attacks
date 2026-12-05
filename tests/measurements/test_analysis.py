@@ -30,6 +30,9 @@ def test_derived_analysis_is_separate_immutable_and_uses_observed_inputs(pair_ar
     )
     assert report["phases"][0]["resources"] == {"status": "not-requested"}
     assert not report["campaign_valid"]
+    # This fixture deliberately has only one input per stream, rather than the nominal 3/6.
+    assert report["bounded_delivery_valid"] is False
+    assert report["phases"][1]["delivery"]["status"] == "invalid"
     assert manifest["analysis_sha256"] == hashlib.sha256((output / "analysis.json").read_bytes()).hexdigest()
     assert manifest["analysis_source_sha256"] and manifest["raw_input_sha256"]
     assert manifest["raw_input_sha256"] == before

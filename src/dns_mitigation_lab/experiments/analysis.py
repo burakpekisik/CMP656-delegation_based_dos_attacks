@@ -18,6 +18,7 @@ from dns_mitigation_lab.config import ProjectConfig
 from dns_mitigation_lab.lab.loopback import capture_stats
 from dns_mitigation_lab.measurements.amplification import analyze_amplification
 from dns_mitigation_lab.measurements.client import analyze_client
+from dns_mitigation_lab.measurements.delivery import analyze_delivery
 from dns_mitigation_lab.measurements.network import ipv4, udp
 from dns_mitigation_lab.measurements.pcap import read_pcap
 from dns_mitigation_lab.measurements.resources import summarize
@@ -194,6 +195,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
         if observed_client != client_inputs(directory / "evidence/resolver.pcap", addresses):
             raise AnalysisError("Independent client/resolver input datagrams differ")
         amplification = analyze_amplification(directory, bundle, addresses)
+        delivery = analyze_delivery(directory, unit["phases"][index], addresses)
         raw_resources = observations["resources"]
         if raw_resources.get("status") == "not-requested":
             resources = dict(raw_resources)
@@ -221,6 +223,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
                 "client_input_corroboration": {"matched": True, "queries": sum(observed_client.values())},
                 "raw_client_validation_matches": client == raw_client,
                 "amplification": amplification,
+                "delivery": delivery,
                 "resources": resources,
             }
         )
@@ -238,6 +241,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
         "kind": "bounded-windowed-pair-analysis",
         "status": "completed",
         "campaign_valid": False,
+        "bounded_delivery_valid": all(p["delivery"]["status"] == "passed" for p in phases),
         "raw_run_id": original["run_id"],
         "selection": {k: unit[k] for k in ("resolver", "profile", "repetition", "scenario")},
         "phases": phases,

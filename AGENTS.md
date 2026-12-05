@@ -61,6 +61,10 @@ capture packet/IPv4-byte factors and paired descriptive client results. TCP retr
 extra DNS messages; shared flows remain unattributed. These are observation-window tagged subsets,
 not complete amplification or established physical-wire packet counts. Native drain, sustained
 validity and the calibrated campaign remain pending; ADR0016 records this boundary.
+The [wire delivery check](docs/experiments/delivery.md) also verifies bounded input counts/pacing,
+native wall/monotonic clock consistency and common send windows from immutable archives. Analysis
+completion, bounded-delivery validity and campaign validity are separate. Native reply waits,
+packet spans and nominal send duration remain distinct; high-rate calibration is still pending.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
 Keep the original BIND 9.16 variants as historical reproduction controls. Exact patch releases,
@@ -155,6 +159,9 @@ Hickory and CacheFlush are optional extensions, after the main study works.
   actual parser source/runtime hashes. Publish new processed outputs only, with completion manifest
   last. Observed input counts define denominators; TCP messages, transport records and IP bytes are
   distinct. Preserve unknown/shared attribution, partial coverage, offload and unverified drain limits.
+- Bounded delivery uses actual input timestamps and explicit provisional pacing/clock bounds.
+  Average QPS and process overlap alone are insufficient. Keep invalid pacing visible; a passed
+  low-rate check is not high-rate capacity, sustained affinity, drain or campaign proof.
 
 ## Graphify workflow
 

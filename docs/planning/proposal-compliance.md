@@ -17,7 +17,7 @@ Section references below use the proposal's numbered sections, not repository do
 | Sections 1/3: contain attack amplification and CPU cost with current protections. | Native settings, bounded raw resources and tagged windowed query counts; [open questions](../open-questions.md). | No calibrated efficacy comparison. Unsigned DNSSEC-off checks cannot test validated-cache protection (Q02); full native referral guards remain intact (Q05). |
 | Sections 1/3: isolated Docker, separate resolver containers on a shared network. | Internal network, no published ports, explicit lab root/authority evidence and opt-in closed-DNS sink. | Functional isolation and bounded target path verified. Internal RFC1918 topology and optional wildcard remap are disclosed refinements; original-loopback remains the control/default ([ADR 0003](../decisions/0003-dnssim-smoke-topology.md), [ADR 0011](../decisions/0011-explicit-delegation-target-treatments.md)). |
 | Section 3: containers pinned to separate CPU cores. | [Paired preflight](../experiments/preflight.md): Docker-host topology, distinct physical-core cpusets and all-live-task affinity snapshots. | Functional placement verified; sustained load-time affinity, host exclusivity and generator/authority headroom still need validation. |
-| Section 3: concurrent controlled attack and low-rate benign dnsperf streams. | [Bounded exercise](../experiments/streams.md) uses native dnsperf 2.11.2 in separate pinned generators with a shared start gate; input counts and benign answers reconcile with packets. | Short functional process execution implemented. Packet-level delivered rate/overlap and high-rate calibration remain pending; draft campaign rates stay null. |
+| Section 3: concurrent controlled attack and low-rate benign dnsperf streams. | [Bounded exercise](../experiments/streams.md) and [wire delivery](../experiments/delivery.md) join native dnsperf clocks/commands with packet input counts, pacing and common windows. | Low-rate bounded delivery verified. High-rate calibration, sustained headroom and campaign rates remain pending; draft rates stay null. |
 | Section 3: success/latency relative to an idle baseline. | [Client validation](../experiments/client-metrics.md) joins client packets with native completions and expected A212 content in both matched phases. | Bounded input/answer/client-latency validation verified for five default selections. Tail protocol, calibrated rates, repeated comparisons and mitigation-cost inference remain pending. |
 | Section 3: unique query names per run, caches flushed between runs. | Actual phase/stream namespaces and full bundles; fresh retry identities; per-phase native warm/reset/miss/refill and final reset after observing queries. | Preparation verified. Outstanding-work drain and measured-run lifecycle remain pending; reset acknowledgement alone is not drain evidence. |
 | Section 3: each configuration repeated at least five times. | Config rejects fewer than five; planner preserves all cells/repetitions. | Scheduling verified; no repeated research campaign has run. |
@@ -246,3 +246,19 @@ These are tagged observation-window subsets. Outstanding native drain, untagged 
 transport and physical-wire/offload equivalence remain limits. No mitigation-cost/profile comparison,
 high-rate capacity, tail estimate or five-repeat research campaign is inferred. Q01/Q02/Q03/Q04/Q05
 stay open; the proposal's central contribution remains the campaign's primary target.
+
+## Latest follow-up: bounded packet delivery validity
+
+Compared directly with section 3's controlled concurrent dnsperf requirement, offline reports now
+check actual resolver-boundary input timestamps against archived native commands, clocks and send
+windows. Process reply waits, observed packet spans and nominal send duration have distinct
+meanings. One-second bins, interarrival gaps, index pacing and common-window/first-query conditions
+separate regular input from an equal-average burst. Invalid pacing remains distinct from completed
+analysis and campaign validity; inconsistent native time bases cannot establish a valid window.
+
+363 tests pass on Python 3.11/3.13 with lint/config/build/docs checks. Seven existing pairs pass all
+bounded pacing checks (14 phases/42 pcaps); actual benign bins are 1/1/1 and loaded attack bins 2/2/2.
+991 raw files remain unchanged, source/output hashes match and previous amplification/client/resource
+values are identical. Cross-runtime reports agree. The original PDF was freshly extracted and its
+unchanged sections 2/3 checked. Provisional low-rate thresholds do not freeze high-rate calibration,
+prove sustained affinity/headroom or native drain, or resolve Q01/Q02/Q03/Q04/Q05.

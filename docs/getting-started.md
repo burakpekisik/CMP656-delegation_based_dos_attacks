@@ -94,6 +94,8 @@ both modes remain bounded pilot checks with campaign validity false.
 packet/IPv4-byte factors and paired descriptive client results without Docker. Outputs are new
 processed artifacts with separate parser provenance; raw files remain unchanged. See
 [windowed analysis](experiments/amplification.md) for definitions, validation and coverage limitations.
+It also reports [bounded wire pacing and overlap](experiments/delivery.md), separately from analysis
+completion and campaign validity; native reply waits are not the send-duration denominator.
 
 ## Project references
 

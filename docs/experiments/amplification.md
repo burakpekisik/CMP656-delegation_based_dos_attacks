@@ -61,6 +61,8 @@ Coverage issues, untagged work, unattributed transport and the observation bound
 
 The report also recomputes validated benign success/latency and available per-role resources, with
 descriptive paired success/median differences. Client-only resource omission stays `not-requested`.
+The [wire delivery check](delivery.md) adds pacing/clock/common-window evidence independently of
+analysis completion. Invalid pacing remains visible through `bounded_delivery_valid=false`.
 These short default-profile pairs do not estimate mitigation cost, tail latency, calibrated capacity
 or variation across repeated study runs. `campaign_valid` stays false. Q01/Q02/Q03/Q04/Q05 remain open.
 
