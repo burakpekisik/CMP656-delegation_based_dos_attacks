@@ -5,11 +5,12 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import asdict
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
-from dns_mitigation_lab.config import ConfigError, load_config
+from dns_mitigation_lab.config import ConfigError, load_config, load_resolver_config, load_upstream_config
 from dns_mitigation_lab.lab.smoke import LabError, prepare, smoke
 from dns_mitigation_lab.models import Stage
 
@@ -27,15 +28,23 @@ def main(argv: list[str] | None = None) -> int:
     for action in ("prepare", "smoke"):
         command = lab_actions.add_parser(action)
         command.add_argument("--root", type=Path, default=Path.cwd(), help="Project root (default: cwd)")
+        command.add_argument("--resolver", choices=["bind-9.18", "bind-9.20"], help="Pinned modern resolver")
+        if action == "smoke":
+            command.add_argument("--profile", choices=["default", "tightened", "relaxed"], default="default")
     args = parser.parse_args(argv)
     try:
         project = load_config(args.root)
         if args.command == "lab":
             if args.action == "prepare":
-                print(json.dumps(prepare(project), indent=2))
+                print(json.dumps(prepare(project, args.resolver), indent=2))
             else:
-                print(json.dumps({"evidence": str(smoke(project))}, indent=2))
+                print(json.dumps({"evidence": str(smoke(project, args.resolver, args.profile))}, indent=2))
             return 0
+        upstream = load_upstream_config(project)
+        resolvers = {
+            resolver_id: asdict(load_resolver_config(project, resolver_id))
+            for resolver_id in ("bind-9.18", "bind-9.20")
+        }
     except ConfigError as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)
         return 2
@@ -50,6 +59,8 @@ def main(argv: list[str] | None = None) -> int:
             "repetitions": project.study.repetitions,
         },
         "network": {"subnet": str(project.lab.subnet), "internal": project.lab.internal},
+        "upstream": upstream,
+        "resolvers": resolvers,
         "artifacts": {
             stage.value: {
                 "raw": str(paths.raw),

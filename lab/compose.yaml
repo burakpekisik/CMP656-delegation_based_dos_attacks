@@ -22,6 +22,9 @@ services:
         ipv4_address: ${CMP656_AUTH_IP}
   resolver:
     <<: *common
+    image: ${CMP656_RESOLVER_IMAGE:?Missing resolver image}
+    platform: ${CMP656_RESOLVER_PLATFORM:-linux/amd64}
+    group_add: ["${CMP656_CONTROL_GID:?Missing control-key group}"]
     entrypoint: [named, -g, -n, "1", -c, /lab/named.conf]
     networks:
       lab:

@@ -30,6 +30,16 @@ class LabConfig:
 
 
 @dataclass(frozen=True)
+class ResolverConfig:
+    id: str
+    family: str
+    version: str
+    image: str
+    platform: str
+    profiles: dict[str, dict[str, int]]
+
+
+@dataclass(frozen=True)
 class ProjectConfig:
     root: Path
     study: StudyConfig
@@ -133,3 +143,31 @@ def load_upstream_config(project: ProjectConfig) -> dict[str, str]:
     ):
         raise ConfigError("dnssim.image: expected a digest-pinned published dnssim image")
     return pins
+
+
+def load_resolver_config(project: ProjectConfig, resolver_id: str) -> ResolverConfig:
+    """Load a named, pinned resolver and its native limit profiles."""
+    if not re.fullmatch(r"bind-9\.(18|20)", resolver_id):
+        raise ConfigError("resolver: supported IDs are bind-9.18 and bind-9.20")
+    doc = _read(project.root / "configs/resolvers" / f"{resolver_id}.toml", {"resolver", "profiles"})
+    resolver = _table(doc["resolver"], {"id", "family", "version", "image", "platform"}, "resolver")
+    if resolver["id"] != resolver_id or resolver["family"] != "bind":
+        raise ConfigError("resolver: ID and family must match the selected BIND configuration")
+    if not isinstance(resolver["version"], str) or not re.fullmatch(
+        re.escape(resolver_id.removeprefix("bind-")) + r"\.\d+", resolver["version"]
+    ):
+        raise ConfigError("resolver.version: expected an exact patch version in the selected BIND branch")
+    if not isinstance(resolver["image"], str) or not re.fullmatch(
+        r"internetsystemsconsortium/bind9@sha256:[0-9a-f]{64}", resolver["image"]
+    ):
+        raise ConfigError("resolver.image: expected a digest-pinned ISC BIND image")
+    if resolver["platform"] != "linux/amd64":
+        raise ConfigError("resolver.platform: only linux/amd64 has been validated")
+    profiles = _table(doc["profiles"], {"default", "tightened", "relaxed"}, "profiles")
+    _table(profiles["default"], set(), "profiles.default")
+    for name in ("tightened", "relaxed"):
+        profile = _table(profiles[name], {"max-recursion-queries"}, f"profiles.{name}")
+        _integer(profile["max-recursion-queries"], 1, f"profiles.{name}.max-recursion-queries")
+    if profiles["tightened"]["max-recursion-queries"] >= profiles["relaxed"]["max-recursion-queries"]:
+        raise ConfigError("profiles: tightened must be below relaxed; compare to binary default at runtime")
+    return ResolverConfig(**resolver, profiles=profiles)

@@ -1,4 +1,7 @@
 UV := uv
+RESOLVER ?=
+PROFILE ?= default
+RESOLVER_ARGS := $(if $(RESOLVER),--resolver $(RESOLVER),)
 
 .PHONY: help setup check lint test build graph lab-prepare lab-smoke
 
@@ -25,8 +28,8 @@ graph: ## Refresh the local project graph without semantic LLM labeling
 	graphify update . --no-cluster
 	graphify cluster-only . --no-label
 
-lab-prepare: ## Fetch pinned dnssim source and image before starting the lab
-	$(UV) run --locked dns-lab lab prepare
+lab-prepare: ## Fetch pinned lab artifacts; optionally set RESOLVER=bind-9.18 or bind-9.20
+	$(UV) run --locked dns-lab lab prepare $(RESOLVER_ARGS)
 
-lab-smoke: ## Check benign recursive DNS across separate containers and clean up
-	$(UV) run --locked dns-lab lab smoke
+lab-smoke: ## Check benign DNS and cleanup; optionally set RESOLVER and PROFILE
+	$(UV) run --locked dns-lab lab smoke $(RESOLVER_ARGS) --profile $(PROFILE)

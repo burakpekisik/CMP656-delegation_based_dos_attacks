@@ -21,8 +21,10 @@ summary. [ADR 0002](docs/decisions/0002-python-foundation.md) accepts the initia
 organization. Read [getting started](docs/getting-started.md) for commands that exist now.
 The measurement protocol and full campaign parameters remain drafts. The benign-only dnssim/BIND
 slice is implemented and validated; read [lab smoke](docs/lab-smoke.md) and
-[ADR 0003](docs/decisions/0003-dnssim-smoke-topology.md). Next implement modern native resolver
-adapters, cache reset/readiness and effective configuration before controlled workload measurements.
+[ADR 0003](docs/decisions/0003-dnssim-smoke-topology.md). Native BIND 9.18.50/9.20.31 support,
+readiness, cache reset and three profiles are validated; read [BIND support](docs/resolvers/bind.md)
+and [ADR 0004](docs/decisions/0004-native-bind-adapters.md). Next add Unbound, Knot Resolver 6 and
+PowerDNS Recursor adapters, then the common run engine before controlled workload measurements.
 No attack workload or resolver comparison campaign has been run.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
@@ -60,6 +62,9 @@ Hickory and CacheFlush are optional extensions, after the main study works.
   Keep attack and benign traffic distinguishable in captures and summaries.
 - Resolver settings with similar names may have different semantics. Preserve native names and units;
   do not imply that equal numeric settings establish equivalent protections.
+- For BIND, default leaves the swept knob unset. Observe binary defaults with `named -C` and explicit
+  canonical config with `named-checkconf -p -x`; do not describe these as a full running-state dump.
+  Initial 25/200 query-limit profiles still need pilot calibration. Preserve all other observed limits.
 - Test meaningful behavior: parsing, configuration validation, metric denominators, lifecycle cleanup
   and small lab smoke checks. No full load experiments in ordinary unit-test CI.
 

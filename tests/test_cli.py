@@ -29,3 +29,10 @@ def test_missing_or_invalid_config_reports_error(project: Path, capsys, contents
     assert not output.out
     assert "Configuration error:" in output.err
     assert "Traceback" not in output.err
+
+
+def test_validate_rejects_a_broken_resolver_pin(project: Path, capsys):
+    path = project / "configs/resolvers/bind-9.18.toml"
+    path.unlink()
+    assert main(["config", "validate", "--root", str(project)]) == 2
+    assert "bind-9.18.toml" in capsys.readouterr().err

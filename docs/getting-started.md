@@ -2,7 +2,8 @@
 
 Research tools for Ali Burak Pekışık's CMP656 proposal on the cost of DNS resolver mitigations.
 The implementation currently provides configuration validation, Python development tooling and a
-benign-only dnssim/BIND compatibility check. The research run engine and resolver comparison
+benign-only dnssim/BIND compatibility check, including pinned BIND 9.18/9.20 adapters and verified
+cache reset under three native profiles. The research run engine and resolver comparison
 campaign are not implemented yet.
 
 ## Setup and checks
@@ -30,6 +31,8 @@ Configs are supplied by the project checkout; they are not embedded into an inst
 - `configs/lab.toml`: an internal RFC1918 IPv4 subnet. Host network collision checks belong to the
   smoke execution step; static validation alone cannot prove network isolation.
 - `configs/upstream.toml`: dnssim source revision and published image digest, validated by lab commands.
+- `configs/resolvers/*.toml`: exact resolver binary versions, image digests and native profiles;
+  these and upstream pins are checked by config validation too.
 - The loader rejects missing/unknown keys, unsupported schema versions and overlapping/escaping
   artifact paths. `smoke`, `pilot` and `study` use separate output trees.
 
@@ -39,6 +42,8 @@ checkout. The interactive graph is generated at `graphify-out/graph.html` and is
 For the optional local integration check, run `make lab-prepare lab-smoke` after setup. This starts
 only a bounded benign lookup and removes its lab resources afterward. See [lab smoke](lab-smoke.md)
 for requirements, evidence paths and the verified result. Unit-test CI does not run this command.
+For modern BIND, use `make lab-prepare lab-smoke RESOLVER=bind-9.20 PROFILE=default`; see
+[BIND support](resolvers/bind.md) for the other version/profiles and cache proof.
 
 ## Project references
 

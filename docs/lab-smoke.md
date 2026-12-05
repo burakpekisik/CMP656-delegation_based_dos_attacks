@@ -2,6 +2,8 @@
 
 This is a bounded benign-only integration check, separate from the research experiment campaign.
 It extends the original lab without compiling another BIND or implementing another DNS server.
+The original bundled BIND remains the default. [Native BIND 9.18/9.20 adapters](resolvers/bind.md)
+can now select a separate image with native profiles, readiness and verified cache reset.
 
 ## Run locally
 
@@ -59,5 +61,6 @@ cross-version comparison or five-repetition campaign is implemented by this comm
 The [original dnssim README](https://github.com/ShaniBenAtya/dnssim) describes the single-container
 lab. The topology uses [Compose's internal network setting](https://docs.docker.com/reference/compose-file/networks/#internal).
 The pinned revision and image are in `configs/upstream.toml`; the architectural decision is
-[ADR 0003](decisions/0003-dnssim-smoke-topology.md). Next: native BIND 9.18/9.20 images/adapters,
-effective configuration, cache reset/readiness checks, then the other required resolver families.
+[ADR 0003](decisions/0003-dnssim-smoke-topology.md). Native BIND support is now implemented in
+[ADR 0004](decisions/0004-native-bind-adapters.md). Next: the other required resolver families,
+then the common run engine and calibrated controlled workloads.

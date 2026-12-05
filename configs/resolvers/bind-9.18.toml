@@ -1,0 +1,17 @@
+schema_version = 1
+
+[resolver]
+id = "bind-9.18"
+family = "bind"
+version = "9.18.50"
+image = "internetsystemsconsortium/bind9@sha256:1ffb29c718ee2540c5643c1e8166629a07bbd505f99107baae535e9f86eb7eef"
+platform = "linux/amd64"
+
+# Initial functionality profiles; calibrate values before the research campaign.
+[profiles.default]
+
+[profiles.tightened]
+max-recursion-queries = 25
+
+[profiles.relaxed]
+max-recursion-queries = 200

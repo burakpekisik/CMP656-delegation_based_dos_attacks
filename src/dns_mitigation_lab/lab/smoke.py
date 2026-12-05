@@ -13,7 +13,8 @@ from ipaddress import ip_network
 from pathlib import Path
 from uuid import uuid4
 
-from dns_mitigation_lab.config import ProjectConfig, load_upstream_config
+from dns_mitigation_lab.config import ConfigError, ProjectConfig, load_resolver_config, load_upstream_config
+from dns_mitigation_lab.resolvers.bind import BindAdapter, cache_miss
 
 
 class LabError(RuntimeError):
@@ -47,9 +48,10 @@ def _source(project: ProjectConfig, pins: dict[str, str]) -> Path:
     return source
 
 
-def prepare(project: ProjectConfig) -> dict[str, str]:
+def prepare(project: ProjectConfig, resolver_id: str | None = None) -> dict:
     """Fetch pinned upstream artifacts before entering the internal experiment network."""
     pins = load_upstream_config(project)
+    resolver = load_resolver_config(project, resolver_id) if resolver_id else None
     source = project.root / "external/dnssim"
     if not source.exists():
         source.parent.mkdir(parents=True, exist_ok=True)
@@ -61,6 +63,10 @@ def prepare(project: ProjectConfig) -> dict[str, str]:
     _source(project, pins)
     if _run(["docker", "image", "inspect", pins["image"]]).returncode:
         _checked(["docker", "pull", pins["image"]], timeout=600)
+    if resolver:
+        if _run(["docker", "image", "inspect", resolver.image]).returncode:
+            _checked(["docker", "pull", "--platform", resolver.platform, resolver.image], timeout=600)
+        return {"dnssim": pins, "resolver": {"id": resolver.id, "image": resolver.image}}
     return pins
 
 
@@ -112,11 +118,16 @@ def _render(project: ProjectConfig, source: Path, config_dir: Path) -> dict[str,
     return addresses
 
 
-def smoke(project: ProjectConfig) -> Path:
+def smoke(project: ProjectConfig, resolver_id: str | None = None, profile: str = "default") -> Path:
     """Preserve run evidence and remove only this run's containers/network on every exit."""
     pins = load_upstream_config(project)
+    adapter = BindAdapter(load_resolver_config(project, resolver_id), profile) if resolver_id else None
+    if not adapter and profile != "default":
+        raise ConfigError("A non-default profile requires --resolver")
     source = _source(project, pins)
     _checked(["docker", "image", "inspect", pins["image"]])
+    if adapter:
+        _checked(["docker", "image", "inspect", adapter.config.image])
     network_ids = _checked(["docker", "network", "ls", "-q"]).split()
     networks = json.loads(_checked(["docker", "network", "inspect", *network_ids])) if network_ids else []
     for network in networks:
@@ -132,9 +143,14 @@ def smoke(project: ProjectConfig) -> Path:
     evidence = run_dir / "evidence"
     evidence.mkdir()
     addresses = _render(project, source, config_dir)
+    if adapter:
+        adapter.render(config_dir, addresses["root"])
     name = "cmp656-smoke-" + uuid4().hex[:10]
     env = os.environ | {
         "CMP656_IMAGE": pins["image"],
+        "CMP656_RESOLVER_IMAGE": adapter.config.image if adapter else pins["image"],
+        "CMP656_RESOLVER_PLATFORM": adapter.config.platform if adapter else "linux/amd64",
+        "CMP656_CONTROL_GID": str((config_dir / "control.key").stat().st_gid if adapter else os.getgid()),
         "CMP656_CONFIG": str(config_dir),
         "CMP656_EVIDENCE": str(evidence),
         "CMP656_SUBNET": str(project.lab.subnet),
@@ -151,13 +167,18 @@ def smoke(project: ProjectConfig) -> Path:
         "status": "running",
         "started_at": datetime.now(UTC).isoformat(),
         "upstream": pins,
+        "requested_resolver": {
+            "id": adapter.config.id if adapter else "dnssim-bundled-bind",
+            "image": adapter.config.image if adapter else pins["image"],
+            "profile": profile,
+        },
         "addresses": addresses,
         "compose_project": name,
         "input_sha256": {
             str(path.relative_to(project.root)): hashlib.sha256(path.read_bytes()).hexdigest()
             for path in [
                 *sorted((project.root / "src").rglob("*.py")),
-                *sorted((project.root / "configs").glob("*.toml")),
+                *sorted((project.root / "configs").rglob("*.toml")),
                 project.root / "lab/compose.yaml",
             ]
         },
@@ -177,6 +198,30 @@ def smoke(project: ProjectConfig) -> Path:
         (run_dir / "network.json").write_text(json.dumps(actual_network, indent=2))
         if actual_network["Internal"] is not True:
             raise LabError("The smoke network is not internal")
+        if adapter:
+
+            def execute(command: list[str] | tuple[str, ...]) -> str:
+                return _checked(compose + ["exec", "-T", "resolver", *command], env=env, timeout=10)
+
+            for _ in range(20):
+                try:
+                    status = execute(adapter.control_command("status"))
+                    if "server is up and running" in status:
+                        break
+                except LabError:
+                    pass
+                time.sleep(0.2)
+            else:
+                raise LabError("BIND control channel did not become ready")
+            (run_dir / "resolver-status.txt").write_text(status)
+            version = execute(adapter.version_command)
+            canonical = execute(adapter.canonical_command)
+            defaults = execute(adapter.defaults_command)
+            (run_dir / "resolver-version.txt").write_text(version)
+            (run_dir / "resolver-canonical.conf").write_text(canonical)
+            (run_dir / "resolver-defaults.conf").write_text(defaults)
+            summary["resolver"] = adapter.inspect(version, canonical, defaults)
+            (run_dir / "resolver-settings.json").write_text(json.dumps(summary["resolver"], indent=2) + "\n")
         # Ensure tcpdump is listening before the first recursive query.
         for _ in range(30):
             capture_log = _checked(compose + ["logs", "--no-color", "capture"], env=env)
@@ -211,13 +256,42 @@ def smoke(project: ProjectConfig) -> Path:
         else:
             raise LabError("Recursive lookup did not return the expected benign answer")
         (run_dir / "dig.txt").write_text(output)
-        for tool, args in (
-            ("named", ["named", "-V"]),
-            ("nsd", ["nsd", "-v"]),
-            ("dnsperf", ["dnsperf", "-h"]),
-            ("tcpdump", ["tcpdump", "--version"]),
+        if adapter:
+            query = [
+                "exec",
+                "-T",
+                "client",
+                "dig",
+                "@" + addresses["resolver"],
+                "firewall.home.lan",
+                "A",
+                "+norecurse",
+                "+time=1",
+                "+tries=1",
+            ]
+            warm = _checked(compose + query, env=env)
+            (run_dir / "cache-before.txt").write_text(warm)
+            if not valid_answer(warm):
+                raise LabError("Benign answer was not present in cache before flushing")
+            flush = execute(adapter.control_command("flush"))
+            (run_dir / "cache-flush.txt").write_text(flush)
+            cold = _checked(compose + query, env=env)
+            (run_dir / "cache-after.txt").write_text(cold)
+            if not cache_miss(cold):
+                raise LabError("Nonrecursive lookup did not confirm a cache miss after flushing")
+            query = ["+recurse" if item == "+norecurse" else item for item in query]
+            refill = _checked(compose + query, env=env)
+            (run_dir / "cache-refill.txt").write_text(refill)
+            if not valid_answer(refill):
+                raise LabError("Resolver did not recover the benign answer after flushing")
+            summary["cache_reset"] = "verified-by-cache-only-miss-and-recursive-refill"
+        for tool, service, args in (
+            ("named", "resolver", ["named", "-V"]),
+            ("nsd", "authority", ["nsd", "-v"]),
+            ("dnsperf", "client", ["dnsperf", "-h"]),
+            ("tcpdump", "client", ["tcpdump", "--version"]),
         ):
-            result = _run(compose + ["exec", "-T", "client", *args], env=env)
+            result = _run(compose + ["exec", "-T", service, *args], env=env)
             (run_dir / f"{tool}-version.txt").write_text(result.stdout + result.stderr)
         _checked(compose + ["stop", "-t", "5", "capture"], env=env)
         packets = _checked(
