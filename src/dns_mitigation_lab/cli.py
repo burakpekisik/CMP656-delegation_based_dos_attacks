@@ -21,6 +21,7 @@ from dns_mitigation_lab.config import (
 from dns_mitigation_lab.experiments.planning import build_plan
 from dns_mitigation_lab.lab.smoke import LabError, prepare, smoke
 from dns_mitigation_lab.models import Stage
+from dns_mitigation_lab.workloads.dnssim import WorkloadError, materialize
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -38,6 +39,15 @@ def main(argv: list[str] | None = None) -> int:
     plan.add_argument(
         "--experiment", default="delegation-cost", help="Configuration ID (default: delegation-cost)"
     )
+    workload = commands.add_parser("workload", help="Materialize namespaced original dnssim inputs")
+    workload_actions = workload.add_subparsers(dest="action", required=True)
+    material = workload_actions.add_parser(
+        "materialize", help="Prepare one planned phase without DNS traffic"
+    )
+    material.add_argument("--root", type=Path, default=Path.cwd())
+    material.add_argument("--plan", type=Path, required=True)
+    material.add_argument("--run-id", required=True)
+    material.add_argument("--output", type=Path, help="New bundle directory inside the project")
     lab = commands.add_parser("lab", help="Prepare or check the isolated dnssim lab")
     lab_actions = lab.add_subparsers(dest="action", required=True)
     for action in ("prepare", "smoke"):
@@ -49,6 +59,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         project = load_config(args.root)
+        if args.command == "workload":
+            path = materialize(project, args.plan, args.run_id, args.output)
+            print(json.dumps({"bundle": str(path)}, indent=2))
+            return 0
         if args.command == "experiment":
             result = build_plan(project, load_experiment_config(project, args.experiment))
             print(json.dumps(result, indent=2))
@@ -71,6 +85,9 @@ def main(argv: list[str] | None = None) -> int:
     except LabError as exc:
         print(f"Lab error: {exc}", file=sys.stderr)
         return 1
+    except WorkloadError as exc:
+        print(f"Workload error: {exc}", file=sys.stderr)
+        return 2
     result: dict[str, Any] = {
         "root": str(project.root),
         "study": {

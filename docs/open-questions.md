@@ -32,3 +32,22 @@ retain that identity and assess its suitability before freezing the study versio
 The [draft planner](experiments/planning.md) keeps uncalibrated rates/durations null, unsupported
 profiles visible and execution readiness false. A schedule is not evidence that these questions have
 been resolved or that repetitions, baselines, affinity or workload collection have actually run.
+
+## Q04 — Original wildcard targets, listener behavior and capture coverage
+
+Status: unresolved before recursive attack measurements. The pinned root zone has `* IN A 127.0.0.89`.
+Consequently, out-of-zone NS names in the original referral workload receive that loopback address.
+The materializer preserves the record; it changes names, not the address or target-service behavior.
+
+With separate resolver containers this destination is inside the resolver's own network namespace.
+Whether it reaches a resolver listener, receives a local refusal or times out can depend on that
+resolver's actual bind configuration. These are hypotheses requiring socket/traffic verification,
+not equivalent conditions established by the benign smoke. Existing smoke captures on `eth0` also
+cannot establish coverage of loopback DNS attempts.
+
+Before a campaign, audit the original image and every selected resolver's actual listeners and
+loopback traffic. Establish and document a controlled, comparable destination/transport behavior,
+then choose capture points that include the intended traffic without double counting. If changing
+the original target is needed, retain the historical behavior as a separate reproduction control
+and disclose the intervention. Do not silently redirect the wildcard or claim current packet captures
+measure all attack amplification. [Workload preparation](experiments/workloads.md) preserves this gap.

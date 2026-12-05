@@ -11,17 +11,17 @@ Section references below use the proposal's numbered sections, not repository do
 | Proposal requirement | Current evidence | Status and remaining work |
 | --- | --- | --- |
 | Sections 1/3: mitigation cost to legitimate clients is the main contribution. | [Protocol draft](experiment-protocol-draft.md), paired baseline/load plan. | Research objective preserved; no success/latency/cost measurements yet. |
-| Sections 2/3: extend original dnssim and use its published image. | [Lab smoke](../lab-smoke.md), source/image pins and original NSD zones. | Functional topology verified; original attack/benign generators still need per-run adaptation. |
+| Sections 2/3: extend original dnssim and use its published image. | [Lab smoke](../lab-smoke.md), source/image pins and [original-file materializer](../experiments/workloads.md). | Functional topology and namespaced query/referral preparation verified; measured execution pending. |
 | Sections 2/3: BIND 9.18/9.20, Knot 6, Unbound, PowerDNS. | [BIND](../resolvers/bind.md), [Knot](../resolvers/knot.md), [Unbound](../resolvers/unbound.md), [PowerDNS](../resolvers/powerdns.md). | All five required selections have verified default functional support; patch/build freeze remains pending. |
 | Section 3: default/tightened/relaxed native limits. | BIND/Unbound/PowerDNS profiles and explicit unsupported Knot cells in the plan. | Partial. Knot intervention Q01 is unresolved; no unrelated limit is substituted. |
 | Sections 1/3: contain attack amplification and CPU cost with current protections. | Native settings captured during functional checks; [open questions](../open-questions.md). | No attack or efficacy measurements. Unsigned DNSSEC-off smoke cannot test validated-cache protection (Q02). |
 | Sections 1/3: isolated Docker, separate resolver containers on a shared network. | Internal network, no published ports, explicit lab root/authority packet evidence. | Functional isolation verified. Original loopback addresses were adapted to internal RFC1918 addresses because loopback is container-local; [ADR 0003](../decisions/0003-dnssim-smoke-topology.md). |
 | Section 3: containers pinned to separate CPU cores. | Planner marks core topology/affinity unimplemented. | Pending; worker-count settings are not CPU affinity. |
-| Section 3: concurrent controlled attack and low-rate benign dnsperf streams. | Planned loaded phases preserve separate stream/rate fields; original scripts inspected. | Execution and rate calibration pending. Missing rates remain null. |
+| Section 3: concurrent controlled attack and low-rate benign dnsperf streams. | Distinct namespaced original query files; planned loaded phases preserve separate rate fields. | Concurrent execution and rate calibration pending. Missing rates remain null. |
 | Section 3: success/latency relative to an idle baseline. | Every planned loaded condition has an adjacent baseline with equal benign parameters. | Scheduling verified; neither baseline nor load is executed by the planner. |
-| Section 3: unique query names per run, caches flushed between runs. | Distinct per-phase/stream namespace tokens; native cache proof in adapters. | Partial. Actual query/zone adaptation and per-phase reset/drain orchestration pending. |
+| Section 3: unique query names per run, caches flushed between runs. | Actual phase-specific query files, matching referral owners/NS target TLDs and benign wildcard; native cache proof in adapters. | Name adaptation verified, including direct NSD and bounded recursive benign checks. Per-phase cache reset/drain orchestration still pending. |
 | Section 3: each configuration repeated at least five times. | Config rejects fewer than five; planner preserves all cells/repetitions. | Scheduling verified; no repeated research campaign has run. |
-| Sections 2/3: amplification from tcpdump; CPU/memory from container statistics. | Functional packet captures exist. Planner marks collectors unimplemented. | Research parsers, traffic attribution, capture validity and resource sampling pending. |
+| Sections 2/3: amplification from tcpdump; CPU/memory from container statistics. | Functional packet captures exist. Planner marks collectors unimplemented; Q04 records preserved loopback targets. | Research parsers, loopback-inclusive capture/attribution, validity and resource sampling pending. |
 | Section 3: extended lab offered upstream; optional Hickory/CacheFlush. | Local committed reusable adapters and planner. | Upstream delivery pending. Optional extensions remain outside the required first campaign. |
 
 ## Per-step review rule
@@ -38,7 +38,7 @@ Unit tests establish their specific invariants, not semantic equivalence of reso
 completion of the scientific methodology. Functional smoke runs are not campaign repetitions.
 Recheck the original PDF if its hash changes; do not carry this review forward silently.
 
-## Latest development review: paired planner
+## Earlier development review: paired planner
 
 Compared against section 3's planned technique: minimum five repetitions, matched idle baseline,
 fresh run names and the full required resolver/profile selection. The default draft emits 75 planned
@@ -51,3 +51,21 @@ measurement, DNSSEC, workload and affinity gaps remain open.
 Local validation: 146 tests pass on Python 3.11/3.13; both CLI runtimes produce the same seeded
 condition order with fresh plan identities. Lint, configuration validation, package build and modified
 documentation links pass. The PDF hash above was rechecked after implementation and validation.
+
+## Latest development review: namespaced dnssim workloads
+
+Compared against sections 2/3: consume original pinned reproduction data, preserve its order and
+fan-out, generate distinct names per phase, and keep baseline/load distributions matched. Loaded
+files preserve 10,000 queries per stream, 50 distinct names repeated 200 times and 75,000 NS records
+(1,500 per owner). The baseline has identical referral fan-out and an empty attack query file.
+Both owner and target names are adapted; the original benign wildcard A212 is scoped to its stream.
+
+175 tests pass on Python 3.11/3.13. Four offline native zone checks and two direct authoritative probes
+pass, including complete 1,500-record referrals and old-name rejection. A bounded internal-lab BIND
+check resolves the new benign name and the existing A207 control, then cleans up. One early
+validation-harness timeout is preserved as failed/cleaned evidence; its retry handling was corrected.
+The original PDF was rechecked at preparation, implementation and validation checkpoints.
+
+This is prepared input and functional evidence, not recursive attack/benign load execution or a
+mitigation-cost result. The original root wildcard's loopback target creates a real unresolved
+comparability/capture question Q04. Other methodology and executor gaps in the table remain open.

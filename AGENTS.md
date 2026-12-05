@@ -36,6 +36,10 @@ The [experiment planner](docs/experiments/planning.md) now builds seeded, paired
 schedules with at least five repetitions, disjoint run namespace tokens and explicit missing
 capabilities. It does not execute workloads. Check [proposal compliance](docs/planning/proposal-compliance.md)
 after each meaningful step; the original PDF remains the source of truth.
+The [dnssim materializer](docs/experiments/workloads.md) now prepares one phase's original query and
+zone files with matching namespaces, hashes and no-overwrite protection. It sends no DNS traffic.
+Original root wildcard loopback targets introduce an additional unresolved comparability/capture
+question (Q04); do not run the campaign before resolving it alongside Q01/Q02/Q03.
 No attack workload or resolver comparison campaign has been run.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
@@ -92,6 +96,11 @@ Hickory and CacheFlush are optional extensions, after the main study works.
   readiness replies. Cache dumps have original and remaining TTL columns: require positive remaining
   TTL, complete shard coverage/footer, then no live sentinel and zero packet-cache entries after reset.
   Private upstream ACL removal, IPv4, DNSSEC-off and disabled security polling are explicit lab choices.
+- Workloads adapt pinned reproduction files; never run the original file-overwriting generators
+  in the checkout or replace them with an unrelated workload. Preserve query sequence/multiplicity
+  and 50 x 1500 referral structure. Namespace query owners AND external NS target TLDs. Benign workload
+  wildcard A212 differs from the fixed smoke sentinel A207. Both phase zones retain referral records;
+  only loaded phases receive attack query rows. Scope the wildcard to the benign namespace.
 - Test meaningful behavior: parsing, configuration validation, metric denominators, lifecycle cleanup
   and small lab smoke checks. No full load experiments in ordinary unit-test CI.
 

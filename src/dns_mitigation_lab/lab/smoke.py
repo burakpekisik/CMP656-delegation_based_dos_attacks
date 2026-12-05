@@ -13,7 +13,7 @@ from ipaddress import ip_network
 from pathlib import Path
 from uuid import uuid4
 
-from dns_mitigation_lab.common.dns import valid_answer
+from dns_mitigation_lab.common.dns import remap_zone, valid_answer
 from dns_mitigation_lab.config import ConfigError, ProjectConfig, load_resolver_config, load_upstream_config
 from dns_mitigation_lab.resolvers.factory import create_adapter
 
@@ -69,12 +69,6 @@ def prepare(project: ProjectConfig, resolver_id: str | None = None) -> dict:
             _checked(["docker", "pull", "--platform", resolver.platform, resolver.image], timeout=600)
         return {"dnssim": pins, "resolver": {"id": resolver.id, "image": resolver.image}}
     return pins
-
-
-def remap_zone(text: str, root_ip: str, auth_ip: str) -> str:
-    """Remap exact upstream server addresses without corrupting .200 or .207 answers."""
-    addresses = {"127.0.0.2": root_ip, "127.0.0.200": auth_ip}
-    return re.sub(r"(?<![\d.])127\.0\.0\.(?:200|2)(?![\d.])", lambda match: addresses[match.group()], text)
 
 
 def _render(project: ProjectConfig, source: Path, config_dir: Path, *, legacy: bool = True) -> dict[str, str]:

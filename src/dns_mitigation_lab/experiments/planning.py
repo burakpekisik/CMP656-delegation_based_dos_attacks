@@ -116,9 +116,13 @@ def build_plan(project: ProjectConfig, experiment: ExperimentConfig, *, plan_id:
         "readiness": {
             "unsupported_cells": unsupported,
             "uncalibrated_workload_fields": missing,
-            "pending_methodology": ["Q02: signed DNSSEC baseline", "Q03: pilot and matrix freeze"],
+            "pending_methodology": [
+                "Q02: signed DNSSEC baseline",
+                "Q03: pilot and matrix freeze",
+                "Q04: original loopback wildcard targets and capture coverage",
+            ],
             "unimplemented": [
-                "run-specific dnssim workload/zone adaptation",
+                "materialized bundle verification and native zone checks inside the executor",
                 "separate CPU affinity and observed core topology",
                 "per-phase cache reset, verification and outstanding-work drain",
                 "concurrent dnsperf streams and benign answer/latency validation",

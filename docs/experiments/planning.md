@@ -28,10 +28,10 @@ baseline and loaded phases remain adjacent and in that order. The full emitted s
 for replay; sorting uses canonical JSON and is deterministic across supported Python versions.
 
 Every new plan gets a UUID-based identity. Each phase gets a separate run ID and each stream a
-distinct DNS-label-safe namespace token. These tokens must be incorporated into the future dnssim
-query **and zone** adaptation; they are not yet complete query names. The original reproduction
-scripts reuse fixed `b*.home.lan`/`attack*.home.lan` names, so using those files unchanged would not
-meet the proposal's per-run uniqueness requirement. No alternative testbed or generator is introduced.
+distinct DNS-label-safe namespace token. The [materializer](workloads.md) now incorporates these into
+matching dnssim query and zone files, including external NS targets. The planner itself still emits
+tokens only. The original scripts reuse fixed `b*.home.lan`/`attack*.home.lan` names; consuming their
+files unchanged would not meet per-run uniqueness. No alternative testbed or generator is introduced.
 
 The planner records image/source pins, native profiles and hashes of its source/configuration inputs.
 These are planned inputs, not observed running versions or effective runtime settings. Unsupported
@@ -52,8 +52,9 @@ describes proposed conditions; it does not calibrate them or make the plan execu
 
 `execution_ready` remains false even for a supported resolver with all workload fields supplied.
 Outstanding items include Knot's intervention, the signed DNSSEC baseline, CPU/core topology and
-affinity, workload/zone adaptation, concurrent dnsperf execution, cache verification/drain,
-collectors and measured-run evidence/lifecycle. See [open questions](../open-questions.md).
+affinity, materialized-bundle verification/integration, concurrent dnsperf execution, cache verification/
+drain, collectors and measured-run evidence/lifecycle. Original loopback wildcard targets and capture
+coverage are also unresolved (Q04). See [open questions](../open-questions.md).
 
 The output has `status=planned` throughout. It contains no successful-run claims or metrics.
 Plans printed to stdout are draft schedules; immutable measured-run manifests remain future work.

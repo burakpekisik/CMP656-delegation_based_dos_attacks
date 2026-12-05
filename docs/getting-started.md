@@ -57,6 +57,10 @@ Read [open methodology questions](open-questions.md) before treating functional 
 requested full matrix, paired idle/loaded phases and missing capabilities; it remains non-executable.
 See [experiment planning](experiments/planning.md) and [proposal compliance](planning/proposal-compliance.md).
 
+`dns-lab workload materialize --plan <plan.json> --run-id <phase-run-id>` prepares one phase's
+namespaced original dnssim inputs without starting DNS traffic. See [workload preparation](experiments/workloads.md)
+for source verification, immutable bundle files and the unresolved root-wildcard issue.
+
 ## Project references
 
 - [Project brief](planning/project-brief.md)
