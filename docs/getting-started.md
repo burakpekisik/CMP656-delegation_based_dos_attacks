@@ -76,6 +76,11 @@ fresh attempt names, full served zones, verified task affinity and native cache 
 sufficient distinct cores and cached images. It sends bounded benign control queries only; generators
 and observers stay idle. See [paired preflight](experiments/preflight.md).
 
+`make experiment-exercise PLAN=<plan.json> PAIR_ID=<pair-id>` runs a bounded pilot-only benign
+baseline followed by concurrent attack/benign dnsperf processes. Generate its explicit low-rate plan
+with `make plan EXPERIMENT=delegation-exercise`. See [bounded streams](experiments/streams.md) for
+limits, process evidence and missing measurement validity.
+
 ## Project references
 
 - [Project brief](planning/project-brief.md)

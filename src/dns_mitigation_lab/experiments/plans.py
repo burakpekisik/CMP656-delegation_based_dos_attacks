@@ -79,6 +79,16 @@ def validated_phase(project: ProjectConfig, plan_path: Path, run_id: str) -> tup
         ):
             raise PlanError("Selected phase namespaces do not match its run identity")
         experiment = load_experiment_config(project, plan["experiment"])
+        expected_rate = unit["attack_qps_condition"]
+        if expected_rate not in (experiment.attack_qps or (None,)):
+            raise PlanError("Selected attack condition differs from the hashed experiment")
+        expected_values = {
+            "attack_qps": expected_rate if loaded else 0,
+            "benign_qps": experiment.benign_qps,
+            "duration_seconds": experiment.duration_seconds,
+        }
+        if any(type(phase.get(k)) is not type(v) or phase.get(k) != v for k, v in expected_values.items()):
+            raise PlanError("Phase workload parameters differ from the hashed experiment")
         if (
             type(plan.get("seed")) is not int
             or plan["seed"] != project.study.seed

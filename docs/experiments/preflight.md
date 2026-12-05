@@ -26,7 +26,8 @@ The source/configuration/Compose hashes, native selection, target policy, seed, 
 and selected phase identities must match the checkout. Old plans lacking a Compose hash are rejected.
 The parent file is read without modification. Each invocation allocates fresh attempt identities and
 stream names while preserving the parent's condition order, including when retrying the same pair.
-The retained attempt plan identifies its parent; the outer manifest records the parent's byte hash.
+The retained attempt plan identifies its parent; exact parent bytes are also archived as
+`parent-plan.json`, and the outer manifest records their byte hash.
 It still has `execution_ready=false` and the purpose `paired-preflight-only`.
 
 Baseline and loaded preparation run sequentially in separate Compose projects. Each serves the full
@@ -98,7 +99,7 @@ Seven final functional pairs (14 phase preparations, 108 role-affinity snapshots
 | bind-9.20 | tightened | isolated-sink | `20261205T130022Z-preflight-b1ef08c815` |
 | powerdns | relaxed | original-loopback | `20261205T130118Z-preflight-f8ffd60790` |
 
-All final source/configuration/Compose hashes match the checkout; served bytes match the bundles,
+All final source/configuration/Compose hashes matched the validation checkout; served bytes match the bundles,
 each phase retains 75,000 referral records, observed limits match selected native profiles, every
 role's task/cpuset evidence matches its distinct core and all project containers/networks/helpers
 were removed. The extra tightened/relaxed checks exercise plumbing, not a protection comparison.

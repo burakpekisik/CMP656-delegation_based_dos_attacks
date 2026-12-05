@@ -1,0 +1,26 @@
+"""Execute a short pilot-only pair without treating it as valid scientific measurement."""
+
+from pathlib import Path
+
+from dns_mitigation_lab.config import ProjectConfig
+from dns_mitigation_lab.experiments.plans import PlanError
+from dns_mitigation_lab.experiments.preflight import prepare_pair, read_pair
+from dns_mitigation_lab.experiments.streams import run_streams
+
+
+def validate_exercise(plan: dict, unit: dict) -> None:
+    if plan["stage"] != "pilot" or plan["target_policy"]["mode"] != "isolated-sink":
+        raise PlanError("Bounded exercise requires a pilot plan with an isolated lab sink")
+    for phase in unit["phases"]:
+        for field in ("benign_qps", "duration_seconds"):
+            if type(phase[field]) is not int or not 1 <= phase[field] <= 10:
+                raise PlanError("Bounded exercise requires configured rates/duration between 1 and 10")
+    loaded = unit["phases"][1]
+    if type(loaded["attack_qps"]) is not int or not loaded["benign_qps"] < loaded["attack_qps"] <= 10:
+        raise PlanError("Bounded exercise requires attack QPS above benign QPS and at most 10")
+
+
+def exercise_pair(project: ProjectConfig, path: Path, pair_id: str) -> Path:
+    plan, unit, _ = read_pair(project, path, pair_id)
+    validate_exercise(plan, unit)
+    return prepare_pair(project, path, pair_id, activity=run_streams, purpose="exercise")

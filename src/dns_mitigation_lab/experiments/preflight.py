@@ -117,10 +117,10 @@ def cache_preflight(adapter, execute, client, resolver_ip: str, output: Path) ->
     }
 
 
-def _phase(project, plan_path, unit, phase, directory, placement) -> Path:
+def _phase(project, plan_path, unit, phase, directory, placement, *, activity=None) -> Path:
     directory.mkdir()
     summary = {
-        "kind": "phase-preflight",
+        "kind": "phase-exercise" if activity else "phase-preflight",
         "status": "running",
         "run_id": phase["run_id"],
         "phase": phase["phase"],
@@ -157,7 +157,13 @@ def _phase(project, plan_path, unit, phase, directory, placement) -> Path:
         if served != bundle_data["workload"]["referrals"]["records"]:
             raise LabError("Served referral count differs from the complete materialized workload")
         adapter.render(config, addresses["root"])
-        name = "cmp656-preflight-" + phase["run_id"][1:11] + "-" + phase["run_id"][-1]
+        name = (
+            "cmp656-"
+            + ("exercise-" if activity else "preflight-")
+            + phase["run_id"][1:11]
+            + "-"
+            + phase["run_id"][-1]
+        )
         summary.update(
             compose_project=name,
             target_policy=bundle_data["target_policy"],
@@ -182,6 +188,11 @@ def _phase(project, plan_path, unit, phase, directory, placement) -> Path:
                 "networks": {"lab": {"ipv4_address": str(project.lab.subnet[7])}},
             }
         )
+        if activity:
+            events = directory / "events"
+            events.mkdir()
+            for role in ("client", "attack-client"):
+                services[role]["volumes"].append(f"{events}:/events")
         sink = bundle_data["target_policy"]["sink_address"]
         if sink:
             services["sink"].update(
@@ -278,8 +289,22 @@ def _phase(project, plan_path, unit, phase, directory, placement) -> Path:
         )
         (directory / "tools-version.txt").write_text(tool_versions(by_role["client"]["Id"]))
         summary["cache"] = cache_preflight(adapter, execute, client, addresses["resolver"], directory)
-        # No DNS query follows the final native reset; workload execution is a separate, absent stage.
+        # Preflight ends without further DNS; exercise starts only after the final observing reset.
         verify_bundle(bundle)
+        if activity:
+            summary["execution"] = activity(
+                {
+                    "phase": phase,
+                    "summary": summary,
+                    "directory": directory,
+                    "compose": compose,
+                    "env": env,
+                    "addresses": addresses,
+                    "placement": placement,
+                    "containers": by_role,
+                }
+            )
+            verify_bundle(bundle)
         summary["status"] = "completed"
     except (LabError, WorkloadError, ValueError, OSError, KeyError, KeyboardInterrupt) as exc:
         error = exc
@@ -333,17 +358,21 @@ def _phase(project, plan_path, unit, phase, directory, placement) -> Path:
     return directory
 
 
-def preflight_pair(project: ProjectConfig, parent_path: Path, pair_id: str) -> Path:
+def prepare_pair(
+    project: ProjectConfig, parent_path: Path, pair_id: str, *, activity=None, purpose="preflight"
+) -> Path:
     parent, _, raw = read_pair(project, parent_path, pair_id)
     attempt, unit = rebase_plan(parent, pair_id)
     token = attempt["plan_id"][1:]
-    run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ-preflight-") + token[:10]
-    directory = project.paths_for("smoke").raw / run_id
+    run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ-") + purpose + "-" + token[:10]
+    directory = project.paths_for("pilot" if activity else "smoke").raw / run_id
     directory.mkdir(parents=True)
+    (directory / "parent-plan.json").write_bytes(raw)
+    attempt["purpose"] = "bounded-exercise-only" if activity else "paired-preflight-only"
     attempt_path = directory / "attempt-plan.json"
     attempt_path.write_text(json.dumps(attempt, indent=2) + "\n")
     summary = {
-        "kind": "paired-experiment-preflight",
+        "kind": "paired-bounded-exercise" if activity else "paired-experiment-preflight",
         "status": "running",
         "run_id": run_id,
         "parent_plan_sha256": hashlib.sha256(raw).hexdigest(),
@@ -370,12 +399,16 @@ def preflight_pair(project: ProjectConfig, parent_path: Path, pair_id: str) -> P
         for index, phase in enumerate(unit["phases"]):
             path = directory / phase["phase"]
             try:
-                _phase(project, attempt_path, unit, phase, path, placement)
+                if activity:
+                    _phase(project, attempt_path, unit, phase, path, placement, activity=activity)
+                else:
+                    _phase(project, attempt_path, unit, phase, path, placement)
             finally:
                 if (path / "summary.json").exists():
                     summary["phases"][index].update(
                         json.loads((path / "summary.json").read_text()), evidence=str(path)
                     )
+                    summary["workload_executed"] = any(p.get("workload_executed") for p in summary["phases"])
         summary["status"] = "completed"
     except (LabError, ValueError, OSError, KeyError, KeyboardInterrupt) as exc:
         error = exc
@@ -384,5 +417,9 @@ def preflight_pair(project: ProjectConfig, parent_path: Path, pair_id: str) -> P
         summary["finished_at"] = datetime.now(UTC).isoformat()
         (directory / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     if error:
-        raise LabError(f"{error}; paired preflight evidence: {directory}") from error
+        raise LabError(f"{error}; paired {purpose} evidence: {directory}") from error
     return directory
+
+
+def preflight_pair(project: ProjectConfig, parent_path: Path, pair_id: str) -> Path:
+    return prepare_pair(project, parent_path, pair_id)

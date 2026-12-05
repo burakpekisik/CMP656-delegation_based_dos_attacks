@@ -49,8 +49,10 @@ The [paired preflight](docs/experiments/preflight.md) now joins full hashed zone
 fresh attempt identities, distinct kernel-reported physical cores and live native task affinity,
 plus per-phase native cache warm/reset/miss/refill/final-reset proof. Generators/observers stay idle;
 outstanding-work drain and load-time affinity/headroom remain unverified. ADR0012 records this slice.
-Only bounded functional diagnostics have run; no full attack stream, mitigation-cost measurement
-or resolver comparison campaign has been run.
+The [bounded stream exercise](docs/experiments/streams.md) now adds short native dnsperf execution
+after paired preparation: a benign baseline and synchronized attack/benign processes in separate
+containers. It uses provisional low rates, full referral zones and the original query files; no
+correct-answer/wire/resource/drain measurement validity or calibrated campaign is claimed.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
 Keep the original BIND 9.16 variants as historical reproduction controls. Exact patch releases,
@@ -65,6 +67,9 @@ Hickory and CacheFlush are optional extensions, after the main study works.
   or its requirement to stop after every task.
 - Use a new branch for every independent development. Follow the owner's exact branch conventions
   in CONTRIBUTING.md; do not default to `codex/` or reuse a completed feature branch.
+- The owner authorizes continuing successive independent development steps after concise progress
+  reports; do not stop after each step to request routine continuation. Keep proposal checks and
+  separate feature branches/commits. Campaign readiness still requires actual methodology validation.
 - Commits may be made autonomously: one English Conventional Commit sentence, without AI attribution
   or co-author trailers. `.claude/settings.json` disables Claude commit/PR attribution for this repo.
 - Preserve pre-existing changes. In the initial session, root `CLAUDE.md`, `README.md` and

@@ -17,8 +17,8 @@ Section references below use the proposal's numbered sections, not repository do
 | Sections 1/3: contain attack amplification and CPU cost with current protections. | Native settings captured during functional checks; [open questions](../open-questions.md). | No attack or efficacy measurements. Unsigned DNSSEC-off smoke cannot test validated-cache protection (Q02). |
 | Sections 1/3: isolated Docker, separate resolver containers on a shared network. | Internal network, no published ports, explicit lab root/authority evidence and opt-in closed-DNS sink. | Functional isolation and bounded target path verified. Internal RFC1918 topology and optional wildcard remap are disclosed refinements; original-loopback remains the control/default ([ADR 0003](../decisions/0003-dnssim-smoke-topology.md), [ADR 0011](../decisions/0011-explicit-delegation-target-treatments.md)). |
 | Section 3: containers pinned to separate CPU cores. | [Paired preflight](../experiments/preflight.md): Docker-host topology, distinct physical-core cpusets and all-live-task affinity snapshots. | Functional placement verified; sustained load-time affinity, host exclusivity and generator/authority headroom still need validation. |
-| Section 3: concurrent controlled attack and low-rate benign dnsperf streams. | Distinct namespaced original query files; planned loaded phases preserve separate rate fields. | Concurrent execution and rate calibration pending. Missing rates remain null. |
-| Section 3: success/latency relative to an idle baseline. | Every planned loaded condition has an adjacent baseline with equal benign parameters. | Scheduling verified; neither baseline nor load is executed by the planner. |
+| Section 3: concurrent controlled attack and low-rate benign dnsperf streams. | [Bounded exercise](../experiments/streams.md) uses native dnsperf 2.11.2 in separate pinned generators with a shared start gate. | Short functional process execution implemented. Packet-level delivered rate/overlap, correct-answer validity and high-rate calibration remain pending; draft campaign rates stay null. |
+| Section 3: success/latency relative to an idle baseline. | Every loaded condition has a matched planned baseline; the bounded exercise now executes both with equal benign parameters. | Functional process pairing verified. Correct expected answers, valid-answer timings and calibrated mitigation-cost comparisons remain pending. |
 | Section 3: unique query names per run, caches flushed between runs. | Actual phase/stream namespaces and full bundles; fresh retry identities; per-phase native warm/reset/miss/refill and final reset after observing queries. | Preparation verified. Outstanding-work drain and measured-run lifecycle remain pending; reset acknowledgement alone is not drain evidence. |
 | Section 3: each configuration repeated at least five times. | Config rejects fewer than five; planner preserves all cells/repetitions. | Scheduling verified; no repeated research campaign has run. |
 | Sections 2/3: amplification from tcpdump; CPU/memory from container statistics. | Functional loopback audits and [correlated resolver/sink path captures](../experiments/delegation-targets.md) exist. | Bounded sink path verified; full-fan-out/high-rate capture attribution, target capacity, research parsers and resource sampling remain pending. |
@@ -113,7 +113,7 @@ was rechecked after implementation and validation. No full attack stream, five-r
 CPU/latency campaign or complete outstanding-work drain is claimed. Q01/Q02/Q03 and Q04's
 full-fan-out/high-rate treatment validation remain pending.
 
-## Latest development review: paired preflight, full inputs and CPU placement
+## Earlier development review: paired preflight, full inputs and CPU placement
 
 Compared against sections 2/3: integrate complete original dnssim workloads with the shared Docker
 lab and native resolvers, use separate CPU cores, allocate fresh names and flush caches between
@@ -140,3 +140,26 @@ SIGINT remains failed with cleaned resources; no raw evidence is overwritten. Th
 is unchanged and sections 2/3 were rechecked after implementation, cleanup review and final validation. No mitigation-cost
 result, amplification measurement, completed campaign repetition, concurrent stream or active
 collector is claimed. Q01/Q02/Q03 and Q04's full-load capacity/treatment freeze remain unresolved.
+
+## Latest development review: bounded native concurrent streams
+
+Compared against sections 2/3: use original dnssim inputs and native dnsperf, separate physical-core
+containers, a matched idle baseline and simultaneous controlled attack/benign streams. The new
+[exercise](../experiments/streams.md) consumes short prefixes of the full original query bundles
+and serves all 75,000 referral records. The explicit pilot-only 2/1-QPS three-second condition is a
+functional bound, not calibrated high-rate research. Exact parent bytes and fresh attempt plans
+are retained; workload parameters must match their hashed configuration.
+
+Supervisors verify CPU masks, honor a shared Docker-host monotonic gate, record process start/end
+and terminate/reap on cancellation/deadline. Minimum process overlap and start bounds are checked.
+265 unit tests pass on Python 3.11/3.13, including harmless real child cancellation, timeout and
+nonzero exit, strict phase inputs and forbidden/unknown conditions. Native wire timing and expected
+benign answers still need independent packet evidence; NOERROR alone is insufficient. No packet
+or resource collector, verified outstanding-work drain or valid campaign result is claimed here.
+
+All five required default selections completed final bounded pairs: ten phase executions and
+fifteen native generator processes, each baseline with three benign sends and each loaded phase
+with three benign/six attack sends. Exact parent/source/bundle hashes, native CPU masks, shared
+gates, process overlap and scoped cleanup were audited. The original PDF was freshly re-extracted
+and its hash/section 3 requirements rechecked after validation. Q01/Q02/Q03 and sustained-load Q04
+remain open. Packet/resource collection and correct-answer/wire attribution are the next steps.

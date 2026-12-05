@@ -19,6 +19,7 @@ from dns_mitigation_lab.config import (
     load_resolver_config,
     load_upstream_config,
 )
+from dns_mitigation_lab.experiments.exercise import exercise_pair
 from dns_mitigation_lab.experiments.planning import build_plan
 from dns_mitigation_lab.experiments.plans import PlanError
 from dns_mitigation_lab.experiments.preflight import preflight_pair
@@ -50,6 +51,10 @@ def main(argv: list[str] | None = None) -> int:
     preflight.add_argument("--root", type=Path, default=Path.cwd())
     preflight.add_argument("--plan", type=Path, required=True)
     preflight.add_argument("--pair-id", required=True)
+    exercise = experiment_actions.add_parser("exercise", help="Execute a bounded pilot-only dnsperf pair")
+    exercise.add_argument("--root", type=Path, default=Path.cwd())
+    exercise.add_argument("--plan", type=Path, required=True)
+    exercise.add_argument("--pair-id", required=True)
     workload = commands.add_parser("workload", help="Materialize namespaced original dnssim inputs")
     workload_actions = workload.add_subparsers(dest="action", required=True)
     material = workload_actions.add_parser(
@@ -85,7 +90,13 @@ def main(argv: list[str] | None = None) -> int:
             result = (
                 build_plan(project, load_experiment_config(project, args.experiment))
                 if args.action == "plan"
-                else {"evidence": str(preflight_pair(project, args.plan, args.pair_id))}
+                else {
+                    "evidence": str(
+                        (exercise_pair if args.action == "exercise" else preflight_pair)(
+                            project, args.plan, args.pair_id
+                        )
+                    )
+                }
             )
             print(json.dumps(result, indent=2))
             return 0
@@ -111,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
         }
         experiments = {
             name: asdict(load_experiment_config(project, name))
-            for name in ("delegation-cost", "delegation-sink-pilot")
+            for name in ("delegation-cost", "delegation-sink-pilot", "delegation-exercise")
         }
     except (ConfigError, PlanError) as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)

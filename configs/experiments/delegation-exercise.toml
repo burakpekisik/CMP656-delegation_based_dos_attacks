@@ -1,0 +1,15 @@
+schema_version = 1
+
+[experiment]
+id = "delegation-exercise"
+stage = "pilot"
+resolvers = ["bind-9.18", "bind-9.20", "unbound", "knot-6", "powerdns"]
+profiles = ["default"]
+scenario = "nrdelegation-reproduction"
+target_mode = "isolated-sink"
+
+# Functional execution bounds only; these are not calibrated campaign rates.
+[workload]
+attack_qps = [2]
+benign_qps = 1
+duration_seconds = 3
