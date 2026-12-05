@@ -4,7 +4,7 @@ PROFILE ?= default
 EXPERIMENT ?= delegation-cost
 RESOLVER_ARGS := $(if $(RESOLVER),--resolver $(RESOLVER),)
 
-.PHONY: help setup check lint test build graph lab-prepare lab-smoke plan
+.PHONY: help setup check lint test build graph lab-prepare lab-smoke lab-audit-loopback plan
 
 help: ## Show available commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -37,3 +37,6 @@ lab-prepare: ## Fetch pinned lab artifacts; optionally select RESOLVER (see CLI 
 
 lab-smoke: ## Check benign DNS and cleanup; optionally set RESOLVER and PROFILE
 	$(UV) run --locked dns-lab lab smoke $(RESOLVER_ARGS) --profile $(PROFILE)
+
+lab-audit-loopback: ## Inspect resolver-local sockets and four bounded no-RD probes
+	$(UV) run --locked dns-lab lab audit-loopback $(RESOLVER_ARGS)

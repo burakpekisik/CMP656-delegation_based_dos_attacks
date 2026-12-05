@@ -35,18 +35,25 @@ been resolved or that repetitions, baselines, affinity or workload collection ha
 
 ## Q04 — Original wildcard targets, listener behavior and capture coverage
 
-Status: unresolved before recursive attack measurements. The pinned root zone has `* IN A 127.0.0.89`.
+Status: diagnosed; comparable treatment remains unresolved before recursive attack measurements.
+The pinned root zone has `* IN A 127.0.0.89`.
 Consequently, out-of-zone NS names in the original referral workload receive that loopback address.
 The materializer preserves the record; it changes names, not the address or target-service behavior.
 
-With separate resolver containers this destination is inside the resolver's own network namespace.
-Whether it reaches a resolver listener, receives a local refusal or times out can depend on that
-resolver's actual bind configuration. These are hypotheses requiring socket/traffic verification,
-not equivalent conditions established by the benign smoke. Existing smoke captures on `eth0` also
-cannot establish coverage of loopback DNS attempts.
+The [bounded loopback audit](experiments/loopback-audit.md) now verifies the current default-profile
+listeners and transport in isolated resolver namespaces. BIND binds assigned loopback address
+127.0.0.1 and port .89 is closed. Unbound/Knot bind all IPv4 addresses and reply to the UDP probe from
+127.0.0.1, which the dig client rejects; TCP reaches their listener. PowerDNS replies from .89 on
+both transports. Socket tables, unique UDP requests/replies, ICMP and TCP handshake/reset evidence
+corroborate these distinctions. Eth0-only smoke capture cannot establish loopback coverage.
 
-Before a campaign, audit the original image and every selected resolver's actual listeners and
-loopback traffic. Establish and document a controlled, comparable destination/transport behavior,
+Incoming transport is not the complete resolver-to-upstream path. Unbound's configured and running
+`do-not-query-localhost` are both yes, while the PowerDNS lab deliberately clears `outgoing.dont_query`.
+Other outbound address policies and actual delegation-triggered attempts still need verification.
+Do not interpret client-side timeouts, incoming REFUSED replies or these policy snapshots as an
+amplification measurement or proof of the actual iterative resolver's handling of a referral.
+
+Before a campaign, establish and document a controlled, comparable destination/transport behavior,
 then choose capture points that include the intended traffic without double counting. If changing
 the original target is needed, retain the historical behavior as a separate reproduction control
 and disclose the intervention. Do not silently redirect the wildcard or claim current packet captures

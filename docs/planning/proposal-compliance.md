@@ -21,7 +21,7 @@ Section references below use the proposal's numbered sections, not repository do
 | Section 3: success/latency relative to an idle baseline. | Every planned loaded condition has an adjacent baseline with equal benign parameters. | Scheduling verified; neither baseline nor load is executed by the planner. |
 | Section 3: unique query names per run, caches flushed between runs. | Actual phase-specific query files, matching referral owners/NS target TLDs and benign wildcard; native cache proof in adapters. | Name adaptation verified, including direct NSD and bounded recursive benign checks. Per-phase cache reset/drain orchestration still pending. |
 | Section 3: each configuration repeated at least five times. | Config rejects fewer than five; planner preserves all cells/repetitions. | Scheduling verified; no repeated research campaign has run. |
-| Sections 2/3: amplification from tcpdump; CPU/memory from container statistics. | Functional packet captures exist. Planner marks collectors unimplemented; Q04 records preserved loopback targets. | Research parsers, loopback-inclusive capture/attribution, validity and resource sampling pending. |
+| Sections 2/3: amplification from tcpdump; CPU/memory from container statistics. | Functional captures and [loopback socket/client/wire audits](../experiments/loopback-audit.md) exist; Q04 transport differences are observed. | Comparable target treatment, actual iterative path, research capture/attribution/parser and resource sampling remain pending. |
 | Section 3: extended lab offered upstream; optional Hickory/CacheFlush. | Local committed reusable adapters and planner. | Upstream delivery pending. Optional extensions remain outside the required first campaign. |
 
 ## Per-step review rule
@@ -52,7 +52,7 @@ Local validation: 146 tests pass on Python 3.11/3.13; both CLI runtimes produce 
 condition order with fresh plan identities. Lint, configuration validation, package build and modified
 documentation links pass. The PDF hash above was rechecked after implementation and validation.
 
-## Latest development review: namespaced dnssim workloads
+## Earlier development review: namespaced dnssim workloads
 
 Compared against sections 2/3: consume original pinned reproduction data, preserve its order and
 fan-out, generate distinct names per phase, and keep baseline/load distributions matched. Loaded
@@ -69,3 +69,24 @@ The original PDF was rechecked at preparation, implementation and validation che
 This is prepared input and functional evidence, not recursive attack/benign load execution or a
 mitigation-cost result. The original root wildcard's loopback target creates a real unresolved
 comparability/capture question Q04. Other methodology and executor gaps in the table remain open.
+
+## Latest development review: loopback audit
+
+Compared against sections 1/3: isolation, identical comparison conditions and capture-based
+amplification. Six default-selection audits use network-none resolver containers, inspected shared
+diagnostic/capture namespaces and four unique no-RD probes each. Socket/client/wire evidence confirms
+the original .89 target has different transport behavior across implementations. Unbound's configured
+and running localhost-query guard is also retained and observed. Timeouts are distinguished from
+wire replies rejected for the wrong source; all final captures include each UDP query once and
+corroborate TCP attempts, with zero reported kernel drops and successful scoped cleanup.
+
+This establishes a comparison hazard rather than mitigation efficacy. No authorities, delegation
+workload, parallel dnsperf streams or performance experiment are run by the audit. Incoming no-RD
+responses are not proof of actual outgoing iterative attempts; those and a controlled target
+treatment remain required. The full campaign is still not ready. See the
+[audit report](../experiments/loopback-audit.md) and [ADR 0010](../decisions/0010-bounded-loopback-audit.md).
+
+Validation: 206 tests pass on Python 3.11/3.13; six final pinned-image audits complete with matching
+socket/client/wire/version evidence and cleanup. Version collection retains stderr as well as stdout.
+The original PDF hash is unchanged and the relevant sections were rechecked after implementation
+and validation. Native settings and the original wildcard target were not changed by this audit.

@@ -61,6 +61,10 @@ See [experiment planning](experiments/planning.md) and [proposal compliance](pla
 namespaced original dnssim inputs without starting DNS traffic. See [workload preparation](experiments/workloads.md)
 for source verification, immutable bundle files and the unresolved root-wildcard issue.
 
+`make lab-audit-loopback RESOLVER=unbound` inspects actual DNS sockets and four bounded no-RD probes
+inside an isolated resolver namespace. See [loopback audit](experiments/loopback-audit.md) for all
+six selections, transport differences, packet evidence and the remaining Q04 treatment decision.
+
 ## Project references
 
 - [Project brief](planning/project-brief.md)

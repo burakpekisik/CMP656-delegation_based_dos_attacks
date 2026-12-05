@@ -39,7 +39,10 @@ after each meaningful step; the original PDF remains the source of truth.
 The [dnssim materializer](docs/experiments/workloads.md) now prepares one phase's original query and
 zone files with matching namespaces, hashes and no-overwrite protection. It sends no DNS traffic.
 Original root wildcard loopback targets introduce an additional unresolved comparability/capture
-question (Q04); do not run the campaign before resolving it alongside Q01/Q02/Q03.
+question (Q04). The [loopback audit](docs/experiments/loopback-audit.md) now verifies distinct
+socket/transport outcomes for all six pinned default selections, plus Unbound's outgoing localhost
+restriction. A comparable target treatment and actual iterative-path validation remain pending;
+do not run the campaign before resolving Q04 alongside Q01/Q02/Q03.
 No attack workload or resolver comparison campaign has been run.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
@@ -101,6 +104,11 @@ Hickory and CacheFlush are optional extensions, after the main study works.
   and 50 x 1500 referral structure. Namespace query owners AND external NS target TLDs. Benign workload
   wildcard A212 differs from the fixed smoke sentinel A207. Both phase zones retain referral records;
   only loaded phases receive attack query rows. Scope the wildcard to the benign namespace.
+- Loopback audits use network-none resolver containers, namespace-sharing diagnostics/capture and
+  four unique no-RD probes. A client timeout is not proof of no DNS reply: Unbound/Knot can reply
+  from the wrong source. Require matching socket/client/wire evidence. Capture on any with immediate
+  mode, validate UDP uniqueness, TCP attempts and shutdown/drop counters. This is not a general
+  amplification parser or proof of actual iterative queries; Unbound's localhost egress guard stays on.
 - Test meaningful behavior: parsing, configuration validation, metric denominators, lifecycle cleanup
   and small lab smoke checks. No full load experiments in ordinary unit-test CI.
 

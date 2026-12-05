@@ -57,9 +57,11 @@ Independent later validations do not rewrite that creation manifest. Partial fai
 completed manifest, and subsequent calls refuse to overwrite the directory.
 
 The root wildcard `127.0.0.89` remains unchanged. Its destination is resolver-local after the topology
-split; listener and transport behavior across implementations is not yet established. Existing eth0
+split. The audit confirms different incoming listener/transport outcomes for this address. Existing eth0
 smoke captures do not cover loopback DNS attempts. Resolve [Q04](../open-questions.md#q04--original-wildcard-targets-listener-behavior-and-capture-coverage)
-before recursive attack measurements. Do not silently replace the address or interpret current
+before recursive attack measurements. The [loopback audit](loopback-audit.md) has now confirmed
+different listener/transport outcomes and inspected Unbound's outgoing restriction; it does not yet
+establish a common target treatment. Do not silently replace the address or interpret current
 functional packet captures as complete attack amplification measurements.
 
 The executor must verify bundle hashes, run native zone checks, reset/drain resolver state, apply

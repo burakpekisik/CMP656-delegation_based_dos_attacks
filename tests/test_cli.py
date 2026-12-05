@@ -43,3 +43,16 @@ def test_validate_rejects_an_invalid_draft_matrix(project: Path, capsys):
     path.write_text(path.read_text().replace('stage = "pilot"', 'stage = "smoke"'))
     assert main(["config", "validate", "--root", str(project)]) == 2
     assert "experiment.stage" in capsys.readouterr().err
+
+
+def test_loopback_audit_dispatch_does_not_require_a_smoke_profile(project: Path, monkeypatch, capsys):
+    calls = []
+
+    def audit(config, resolver):
+        calls.append((config.root, resolver))
+        return project / "audit-evidence"
+
+    monkeypatch.setattr("dns_mitigation_lab.cli.audit_loopback", audit)
+    assert main(["lab", "audit-loopback", "--root", str(project), "--resolver", "unbound"]) == 0
+    assert calls == [(project, "unbound")]
+    assert json.loads(capsys.readouterr().out)["evidence"] == str(project / "audit-evidence")

@@ -19,6 +19,7 @@ from dns_mitigation_lab.config import (
     load_upstream_config,
 )
 from dns_mitigation_lab.experiments.planning import build_plan
+from dns_mitigation_lab.lab.loopback import audit_loopback
 from dns_mitigation_lab.lab.smoke import LabError, prepare, smoke
 from dns_mitigation_lab.models import Stage
 from dns_mitigation_lab.workloads.dnssim import WorkloadError, materialize
@@ -50,7 +51,7 @@ def main(argv: list[str] | None = None) -> int:
     material.add_argument("--output", type=Path, help="New bundle directory inside the project")
     lab = commands.add_parser("lab", help="Prepare or check the isolated dnssim lab")
     lab_actions = lab.add_subparsers(dest="action", required=True)
-    for action in ("prepare", "smoke"):
+    for action in ("prepare", "smoke", "audit-loopback"):
         command = lab_actions.add_parser(action)
         command.add_argument("--root", type=Path, default=Path.cwd(), help="Project root (default: cwd)")
         command.add_argument("--resolver", choices=SUPPORTED_RESOLVERS, help="Pinned resolver")
@@ -70,8 +71,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "lab":
             if args.action == "prepare":
                 print(json.dumps(prepare(project, args.resolver), indent=2))
-            else:
+            elif args.action == "smoke":
                 print(json.dumps({"evidence": str(smoke(project, args.resolver, args.profile))}, indent=2))
+            else:
+                print(json.dumps({"evidence": str(audit_loopback(project, args.resolver))}, indent=2))
             return 0
         upstream = load_upstream_config(project)
         resolvers = {
