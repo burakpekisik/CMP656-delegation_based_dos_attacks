@@ -85,6 +85,11 @@ The bounded exercise also collects [raw packets and per-role resources](experime
 Collection integrity is checked; correct-answer/client-timing attribution, drain and campaign
 validity remain separate requirements.
 
+`make experiment-client-check PLAN=<json> PAIR_ID=<pair-id>` validates native benign completion,
+expected answer content and client latency from independent client packets while explicitly omitting
+resource sampling. Full exercise still requires resources. See [client validation](experiments/client-metrics.md);
+both modes remain bounded pilot checks with campaign validity false.
+
 ## Project references
 
 - [Project brief](planning/project-brief.md)

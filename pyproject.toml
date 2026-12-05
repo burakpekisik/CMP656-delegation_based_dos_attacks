@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Reproducible DNS resolver mitigation-cost measurements for CMP656."
 readme = "docs/getting-started.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "dnspython>=2.9,<3",
+]
 
 [project.scripts]
 dns-lab = "dns_mitigation_lab.cli:main"

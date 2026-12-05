@@ -63,7 +63,7 @@ class FakeEngine:
         self.calls = {}
         self.fail = False
 
-    def get(self, path):
+    def get(self, path, **kwargs):
         return {"Version": "fixture"}
 
     def sample(self, identifier):
@@ -98,3 +98,18 @@ def test_background_sample_failure_is_retained_and_never_summarized_as_zero(tmp_
         sampler.stop()
     assert sampler.file.closed
     assert any(json.loads(line).get("kind") == "sample-error" for line in path.read_text().splitlines())
+
+
+def test_failed_metadata_setup_does_not_start_new_statistics_work_during_cleanup(tmp_path):
+    class FailedMetadata(FakeEngine):
+        def get(self, path, **kwargs):
+            assert kwargs["timeout"] == 15
+            raise LabError("Metadata unavailable before load")
+
+    engine = FailedMetadata()
+    sampler = ResourceSampler({"resolver": {"Id": "r"}}, tmp_path / "resources.jsonl", engine=engine)
+    with pytest.raises(LabError, match="Metadata unavailable"):
+        sampler.start()
+    with pytest.raises(LabError, match="initial snapshot"):
+        sampler.stop()
+    assert engine.calls == {} and sampler.file.closed

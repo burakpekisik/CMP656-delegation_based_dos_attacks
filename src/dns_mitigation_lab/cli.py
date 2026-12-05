@@ -19,7 +19,7 @@ from dns_mitigation_lab.config import (
     load_resolver_config,
     load_upstream_config,
 )
-from dns_mitigation_lab.experiments.exercise import exercise_pair
+from dns_mitigation_lab.experiments.exercise import client_check_pair, exercise_pair
 from dns_mitigation_lab.experiments.planning import build_plan
 from dns_mitigation_lab.experiments.plans import PlanError
 from dns_mitigation_lab.experiments.preflight import preflight_pair
@@ -55,6 +55,12 @@ def main(argv: list[str] | None = None) -> int:
     exercise.add_argument("--root", type=Path, default=Path.cwd())
     exercise.add_argument("--plan", type=Path, required=True)
     exercise.add_argument("--pair-id", required=True)
+    client_check = experiment_actions.add_parser(
+        "client-check", help="Validate bounded client answers without resource sampling"
+    )
+    client_check.add_argument("--root", type=Path, default=Path.cwd())
+    client_check.add_argument("--plan", type=Path, required=True)
+    client_check.add_argument("--pair-id", required=True)
     workload = commands.add_parser("workload", help="Materialize namespaced original dnssim inputs")
     workload_actions = workload.add_subparsers(dest="action", required=True)
     material = workload_actions.add_parser(
@@ -92,9 +98,11 @@ def main(argv: list[str] | None = None) -> int:
                 if args.action == "plan"
                 else {
                     "evidence": str(
-                        (exercise_pair if args.action == "exercise" else preflight_pair)(
-                            project, args.plan, args.pair_id
-                        )
+                        {
+                            "exercise": exercise_pair,
+                            "preflight": preflight_pair,
+                            "client-check": client_check_pair,
+                        }[args.action](project, args.plan, args.pair_id)
                     )
                 }
             )

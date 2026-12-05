@@ -133,9 +133,9 @@ def test_real_worker_terminates_children_and_retains_terminal_evidence_without_d
 
     process = subprocess.Popen([sys.executable, "-c", RUNNER, str(tmp_path), "benign"], preexec_fn=pin)
     try:
-        ready = wait(folder / "ready.json")
+        wait(folder / "ready.json")
         assert not (folder / "result.json").exists()
-        (tmp_path / "gate.json").write_text(json.dumps({"start_at": ready["monotonic"] + 0.02}))
+        (tmp_path / "gate.json").write_text(json.dumps({"lead_seconds": 0.02}))
         if failure == "cancel":
             time.sleep(0.08)
             (tmp_path / "cancel").touch()
@@ -151,3 +151,91 @@ def test_real_worker_terminates_children_and_retains_terminal_evidence_without_d
         if process.poll() is None:
             process.kill()
             process.wait(timeout=2)
+
+
+def test_runtime_dependency_lock_is_part_of_plan_staleness_checks(project):
+    (project / "uv.lock").write_text("fixture original dependency pin\n")
+    (project / "pyproject.toml").write_text('[project]\nname="fixture"\n')
+    config = load_config(project)
+    plan = build_plan(config, load_experiment_config(config, "delegation-exercise"))
+    assert {"uv.lock", "pyproject.toml"} <= plan["input_sha256"].keys()
+    path = project / "plan.json"
+    path.write_text(json.dumps(plan))
+    (project / "uv.lock").write_text("changed decoder pin\n")
+    with pytest.raises(PlanError, match="inputs changed"):
+        validated_phase(config, path, plan["schedule"][0]["phases"][0]["run_id"])
+
+
+@pytest.mark.skipif(not hasattr(os, "sched_getaffinity"), reason="Native affinity uses Linux")
+def test_delayed_coordinator_cannot_publish_an_expired_absolute_start_time(tmp_path):
+    folder = tmp_path / "benign"
+    folder.mkdir()
+    cpu = min(os.sched_getaffinity(0))
+    (folder / "command.json").write_text(
+        json.dumps(
+            {
+                "cpu": cpu,
+                "deadline_seconds": 2,
+                "command": [sys.executable, "-c", "import time;time.sleep(.05)"],
+            }
+        )
+    )
+
+    def pin():
+        os.sched_setaffinity(0, {cpu})
+
+    process = subprocess.Popen([sys.executable, "-c", RUNNER, str(tmp_path), "benign"], preexec_fn=pin)
+    try:
+        wait(folder / "ready.json")
+        time.sleep(1.1)  # Longer than the superseded readiness-relative one-second lead.
+        published = time.monotonic()
+        (tmp_path / "gate.json").write_text(json.dumps({"lead_seconds": 0.02}))
+        data = wait(folder / "result.json")
+        process.wait(timeout=2)
+        assert data["status"] == "completed"
+        assert data["scheduled_start_monotonic"] >= published
+        assert 0 <= data["start_monotonic"] - data["scheduled_start_monotonic"] < 0.1
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait(timeout=2)
+
+
+def test_ambiguous_detached_start_is_cancelled_even_before_ready_file_exists(tmp_path, monkeypatch):
+    from dns_mitigation_lab.experiments.streams import run_streams
+
+    monkeypatch.setattr(
+        "dns_mitigation_lab.experiments.streams._run",
+        lambda *a, **k: subprocess.CompletedProcess([], 0, "Version 2.11.2", ""),
+    )
+    commands = []
+
+    def checked(args, **kwargs):
+        commands.append(args)
+        raise LabError("Detached exec response timed out")
+
+    waits = []
+
+    def waiting(paths, seconds):
+        waits.extend(paths)
+        raise LabError("No terminal confirmation")
+
+    monkeypatch.setattr("dns_mitigation_lab.experiments.streams._checked", checked)
+    monkeypatch.setattr("dns_mitigation_lab.experiments.streams._wait", waiting)
+    summary = {}
+    context = {
+        "phase": {"phase": "idle-baseline", "benign_qps": 1, "duration_seconds": 3},
+        "summary": summary,
+        "directory": tmp_path,
+        "env": {},
+        "placement": {"client": {"cpu": 2}},
+        "addresses": {"resolver": "172.30.56.4"},
+        "containers": {"client": {"Id": "inspected-owned-id"}},
+    }
+    with pytest.raises(LabError, match="Detached exec"):
+        run_streams(context)
+    assert commands[0][:4] == ["docker", "exec", "-d", "inspected-owned-id"]
+    assert (tmp_path / "events/cancel").exists()
+    assert waits == [tmp_path / "events/benign/result.json"]
+    assert "confirmation missing" in summary["generator_cleanup"]
+    assert not summary.get("workload_executed")

@@ -29,6 +29,12 @@ treatments. Freeze exact image/build identities, native knob semantics, workload
 baseline pairing and repeat counts after validation. Knot's image contains a suffixed worker build;
 retain that identity and assess its suitability before freezing the study versions.
 
+Bounded client checks now validate expected answers and client latency, but three sends per phase
+cannot support tail claims or calibrated comparisons. Host memory/swap pressure and intermittent
+Docker metadata/statistics failures have been observed; preserve rejected attempts and verify a
+healthy resource-observation environment before accepting campaign evidence. A client-only check
+explicitly omits resources and is not a completed campaign repetition.
+
 The [draft planner](experiments/planning.md) keeps uncalibrated rates/durations null, unsupported
 profiles visible and execution readiness false. A schedule is not evidence that these questions have
 been resolved or that repetitions, baselines, affinity or workload collection have actually run.

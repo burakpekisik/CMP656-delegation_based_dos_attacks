@@ -18,7 +18,7 @@ Section references below use the proposal's numbered sections, not repository do
 | Sections 1/3: isolated Docker, separate resolver containers on a shared network. | Internal network, no published ports, explicit lab root/authority evidence and opt-in closed-DNS sink. | Functional isolation and bounded target path verified. Internal RFC1918 topology and optional wildcard remap are disclosed refinements; original-loopback remains the control/default ([ADR 0003](../decisions/0003-dnssim-smoke-topology.md), [ADR 0011](../decisions/0011-explicit-delegation-target-treatments.md)). |
 | Section 3: containers pinned to separate CPU cores. | [Paired preflight](../experiments/preflight.md): Docker-host topology, distinct physical-core cpusets and all-live-task affinity snapshots. | Functional placement verified; sustained load-time affinity, host exclusivity and generator/authority headroom still need validation. |
 | Section 3: concurrent controlled attack and low-rate benign dnsperf streams. | [Bounded exercise](../experiments/streams.md) uses native dnsperf 2.11.2 in separate pinned generators with a shared start gate. | Short functional process execution implemented. Packet-level delivered rate/overlap, correct-answer validity and high-rate calibration remain pending; draft campaign rates stay null. |
-| Section 3: success/latency relative to an idle baseline. | Every loaded condition has a matched planned baseline; the bounded exercise now executes both with equal benign parameters. | Functional process pairing verified. Correct expected answers, valid-answer timings and calibrated mitigation-cost comparisons remain pending. |
+| Section 3: success/latency relative to an idle baseline. | [Client validation](../experiments/client-metrics.md) joins client packets with native completions and expected A212 content in both matched phases. | Bounded input/answer/client-latency validation verified for five default selections. Tail protocol, calibrated rates, repeated comparisons and mitigation-cost inference remain pending. |
 | Section 3: unique query names per run, caches flushed between runs. | Actual phase/stream namespaces and full bundles; fresh retry identities; per-phase native warm/reset/miss/refill and final reset after observing queries. | Preparation verified. Outstanding-work drain and measured-run lifecycle remain pending; reset acknowledgement alone is not drain evidence. |
 | Section 3: each configuration repeated at least five times. | Config rejects fewer than five; planner preserves all cells/repetitions. | Scheduling verified; no repeated research campaign has run. |
 | Sections 2/3: amplification from tcpdump; CPU/memory from container statistics. | [Raw observation stage](../experiments/observations.md) captures full-zone bounded execution and separately samples native per-role cgroup CPU/memory, alongside earlier path diagnostics. | Raw integrity/counter/window accounting verified. DNS attribution, full amplification, correct client timing, sustained capacity/drain and calibrated comparisons remain pending. |
@@ -164,7 +164,7 @@ gates, process overlap and scoped cleanup were audited. The original PDF was fre
 and its hash/section 3 requirements rechecked after validation. Q01/Q02/Q03 and sustained-load Q04
 remain open. Packet/resource collection and correct-answer/wire attribution are the next steps.
 
-## Latest development review: raw packet and resource observations
+## Earlier development review: raw packet and resource observations
 
 Compared against proposal sections 2/3: native tcpdump captures and container CPU/memory evidence
 must accompany the concurrent streams. The bounded exercise now records separate resolver/sink
@@ -184,3 +184,29 @@ Native BIND logs/defaults independently show a 100-record RRset ceiling rejectin
 1,500-NS referral. Q05 records its intervention implications; native protections and the full original
 workload remain intact. Raw collection is not parsed amplification or correct-answer/client-latency
 validity, a completed drain or a mitigation-cost campaign. Q01/Q02/Q03/Q04/Q05 remain visible.
+
+## Latest development review: expected client answers and native latency
+
+Compared against section 3's main contribution: count valid expected benign answers and their client
+latency while preserving adjacent matched baseline/load conditions. A third low-rate capture in the
+existing benign container supplies the client observation boundary; its CPU/memory overhead is
+explicitly part of that role. Locked dnspython parses wire messages; the original native dnsperf
+generator is retained. Plans now hash dependency configuration/lock as well as source/config/Compose.
+
+Tuple/ID/full-question/deadline/native-completion reconciliation separates wrong NOERROR content,
+RCODE failures, duplicates, malformed/late/unmatched packets and missing/ambiguous evidence. Valid
+samples retain both application and client-wire timing. No valid sample means null latency; tail
+quantiles and campaign validity remain unset/false. A delayed coordinator regression replaces stale
+readiness-relative start timestamps with one atomic release and per-worker local lead.
+
+315 tests pass on Python 3.11/3.13. Five final distinctly labeled client-only pairs complete ten phase
+validations, thirty zero-drop pcaps and thirty expected application-confirmed answers from thirty
+benign sends. Client/resolver datagrams, source/dependency/packet hashes, full workloads, native gates
+and cleanup are audited. Resource omission is explicitly not-requested, never zero. Retained full
+exercise startup/metadata failures remain failures; they are not interpreted as resolver protection.
+The PDF was freshly extracted and sections 2/3 rechecked after implementation and final validation.
+
+This is validated bounded client-observation plumbing, not a calibrated resource-enabled campaign
+or evidence that a protection has no legitimate-client cost. Full DNS amplification, healthy-host
+resource integration/drain, tails and Q01/Q02/Q03/Q04/Q05 remain unresolved. Metadata collection
+before collector activation and complete upstream attribution are the next implementation steps.

@@ -33,7 +33,10 @@ try:
         if time.monotonic() >= deadline: raise RuntimeError('Start gate timed out')
         time.sleep(.01)
     with open(base + '/gate.json') as f: gate = json.load(f)
-    while time.monotonic() < gate['start_at']:
+    seen = time.monotonic()
+    target = seen + gate['lead_seconds']
+    result.update(gate_seen_monotonic=seen, scheduled_start_monotonic=target)
+    while time.monotonic() < target:
         if os.path.exists(base + '/cancel'): raise KeyboardInterrupt()
         time.sleep(.001)
     result.update(command=spec['command'], start_monotonic=time.monotonic(), start_wall=time.time())
@@ -101,7 +104,8 @@ def overlap(results: dict[str, dict], duration: int, *, start_at: float | None =
             raise LabError("Native dnsperf failed; retain stream logs/results")
         if data.get("child_cpus") != data.get("expected_cpus"):
             raise LabError("Native dnsperf affinity does not match the reserved generator core")
-        if start_at is not None and not -0.001 <= data["start_monotonic"] - start_at <= 0.1:
+        target = data.get("scheduled_start_monotonic", start_at)
+        if target is not None and not -0.001 <= data["start_monotonic"] - target <= 0.1:
             raise LabError("Native dnsperf did not honor the shared start gate")
     if len(results) == 1:
         return {"start_skew_seconds": None, "process_overlap_seconds": None}
@@ -135,10 +139,15 @@ def run_streams(context: dict) -> dict:
     if phase["phase"] == "loaded":
         streams["attack"] = ("attack-client", phase["attack_qps"])
     duration = phase["duration_seconds"]
-    compose, env = context["compose"], context["env"]
+    env = context["env"]
     results = {}
+    issued = set()
     try:
-        version = _run(compose + ["exec", "-T", "client", "dnsperf", "-h"], env=env, timeout=10)
+        version = _run(
+            ["docker", "exec", context["containers"]["client"]["Id"], "dnsperf", "-h"],
+            env=env,
+            timeout=15,
+        )
         help_text = version.stdout + version.stderr
         (directory / "dnsperf-help.txt").write_text(help_text)
         if version.returncode or "Version 2.11.2" not in help_text:
@@ -152,14 +161,24 @@ def run_streams(context: dict) -> dict:
                 "deadline_seconds": duration + 7,
             }
             (folder / "command.json").write_text(json.dumps(spec, indent=2) + "\n")
+            issued.add(stream)
             _checked(
-                compose + ["exec", "-d", role, "python3", "-c", RUNNER, "/events", stream],
+                [
+                    "docker",
+                    "exec",
+                    "-d",
+                    context["containers"][role]["Id"],
+                    "python3",
+                    "-c",
+                    RUNNER,
+                    "/events",
+                    stream,
+                ],
                 env=env,
-                timeout=10,
+                timeout=15,
             )
         _wait([directory / s / "ready.json" for s in streams], 15)
-        ready = {s: json.loads((directory / s / "ready.json").read_text()) for s in streams}
-        gate = {"start_at": max(r["monotonic"] for r in ready.values()) + 1.0}
+        gate = {"lead_seconds": 0.05, "protocol": "atomic-release-with-local-lead"}
         (directory / "gate.tmp").write_text(json.dumps(gate) + "\n")
         (directory / "gate.tmp").rename(directory / "gate.json")
         summary.update(workload_executed=True, generator_state="bounded native dnsperf execution requested")
@@ -167,8 +186,9 @@ def run_streams(context: dict) -> dict:
         for stream, (role, _) in streams.items():
             results[stream] = json.loads((directory / stream / "result.json").read_text())
             results[stream]["expected_cpus"] = [context["placement"][role]["cpu"]]
-        timing = overlap(results, duration, start_at=gate["start_at"])
-        timing["scheduled_start_monotonic"] = gate["start_at"]
+        timing = overlap(results, duration)
+        timing["scheduled_starts_monotonic"] = {s: r["scheduled_start_monotonic"] for s, r in results.items()}
+        timing["gate_protocol"] = gate["protocol"]
         return {
             "status": "completed",
             "streams": results,
@@ -183,8 +203,6 @@ def run_streams(context: dict) -> dict:
         # Workers observe cancellation without requiring a shell in resolver images. Compose teardown
         # remains the enclosing lifecycle's fallback if a detached worker never reports its terminal state.
         try:
-            _wait(
-                [directory / s / "result.json" for s in streams if (directory / s / "ready.json").exists()], 5
-            )
+            _wait([directory / s / "result.json" for s in issued], 5)
         except LabError:
             summary["generator_cleanup"] = "worker confirmation missing; enclosing Compose teardown required"

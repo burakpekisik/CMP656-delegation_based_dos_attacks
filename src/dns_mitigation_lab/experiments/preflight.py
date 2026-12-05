@@ -193,6 +193,7 @@ def _phase(project, plan_path, unit, phase, directory, placement, *, activity=No
             events.mkdir()
             for role in ("client", "attack-client"):
                 services[role]["volumes"].append(f"{events}:/events")
+            services["client"]["volumes"].append(f"{evidence}:/evidence")
         sink = bundle_data["target_policy"]["sink_address"]
         if sink:
             services["sink"].update(
@@ -369,11 +370,15 @@ def prepare_pair(
     directory = project.paths_for("pilot" if activity else "smoke").raw / run_id
     directory.mkdir(parents=True)
     (directory / "parent-plan.json").write_bytes(raw)
-    attempt["purpose"] = "bounded-exercise-only" if activity else "paired-preflight-only"
+    attempt["purpose"] = "bounded-" + purpose + "-only" if activity else "paired-preflight-only"
     attempt_path = directory / "attempt-plan.json"
     attempt_path.write_text(json.dumps(attempt, indent=2) + "\n")
     summary = {
-        "kind": "paired-bounded-exercise" if activity else "paired-experiment-preflight",
+        "kind": (
+            ("paired-client-check" if purpose == "client-check" else "paired-bounded-exercise")
+            if activity
+            else "paired-experiment-preflight"
+        ),
         "status": "running",
         "run_id": run_id,
         "parent_plan_sha256": hashlib.sha256(raw).hexdigest(),

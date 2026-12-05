@@ -53,8 +53,10 @@ The [bounded stream exercise](docs/experiments/streams.md) now adds short native
 after paired preparation: a benign baseline and synchronized attack/benign processes in separate
 containers. It uses provisional low rates, full referral zones and the original query files.
 The [raw collectors](docs/experiments/observations.md) now add independent resolver/sink pcaps and
-per-role Engine CPU/memory samples with strict integrity checks. Correct-answer/latency/amplification,
-complete drain, high-rate validity and a calibrated campaign remain pending.
+per-role Engine CPU/memory samples with strict integrity checks. [Client validation](docs/experiments/client-metrics.md)
+now joins independent client packets with native completions for expected answers and client latency.
+Client-only checks explicitly omit resources. Full amplification, drain, sustained validity and the
+calibrated campaign remain pending.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
 Keep the original BIND 9.16 variants as historical reproduction controls. Exact patch releases,
@@ -136,6 +138,11 @@ Hickory and CacheFlush are optional extensions, after the main study works.
   cardinality. A structurally valid empty sink is allowed; never weaken native protections to force
   target traffic. CPU deltas cover their recorded observation interval; sampled cgroup memory maxima
   are not true peaks/RSS. Q05 records the observed native BIND RRset-record ceiling.
+- Client validation requires actual A212 content, tuple/ID/question association and native completion;
+  NOERROR alone is insufficient. Preserve legitimate failure categories and reject ambiguous/missing
+  evidence. Client capture shares the benign container CPU; its overhead is not isolated DNSperf cost.
+  Atomic release/local leads avoid stale readiness-relative start times. Resource omission in the
+  distinct client-check mode is not zero CPU/memory or campaign validity. Lockfile changes stale plans.
 - Test meaningful behavior: parsing, configuration validation, metric denominators, lifecycle cleanup
   and small lab smoke checks. No full load experiments in ordinary unit-test CI.
 

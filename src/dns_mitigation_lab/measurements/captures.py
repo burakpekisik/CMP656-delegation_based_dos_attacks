@@ -12,7 +12,8 @@ from dns_mitigation_lab.measurements.pcap import read_pcap
 
 CAPTURE_RUNNER = r"""
 import json, os, signal, subprocess, sys, time
-base, label, cpu = sys.argv[1:]
+base, label, cpu = sys.argv[1:4]
+buffer_kib = sys.argv[4] if len(sys.argv) > 4 else '65536'
 child = None
 result = {'status': 'failed'}
 def save(name, data):
@@ -24,7 +25,7 @@ signal.signal(signal.SIGTERM, interrupt)
 signal.signal(signal.SIGINT, interrupt)
 try:
     if sorted(os.sched_getaffinity(0)) != [int(cpu)]: raise RuntimeError('Observer CPU affinity mismatch')
-    command = ['tcpdump', '-i', 'any', '--immediate-mode', '-U', '-s', '0', '-B', '65536',
+    command = ['tcpdump', '-i', 'any', '--immediate-mode', '-U', '-s', '0', '-B', buffer_kib,
                '-w', base + '/' + label + '.pcap', 'ip']
     result.update(command=command, start_monotonic=time.monotonic(), start_wall=time.time())
     with open(base + '/' + label + '.log', 'w') as log:
@@ -65,31 +66,39 @@ class Captures:
     def __init__(self, context: dict):
         self.context = context
         self.output = context["directory"] / "evidence"
-        self.roles = {"capture": ("resolver", "resolver"), "sink-capture": ("sink", "sink")}
+        self.roles = {
+            "capture": ("resolver", "resolver"),
+            "sink-capture": ("sink", "sink"),
+            "client": ("client", "benign"),
+        }
         self.started = []
 
     def start(self):
         containers = self.context["containers"]
         for role, (target, label) in self.roles.items():
             observer = containers[role]
-            if observer["HostConfig"]["NetworkMode"] != "container:" + containers[target]["Id"]:
+            if (
+                role != target
+                and observer["HostConfig"]["NetworkMode"] != "container:" + containers[target]["Id"]
+            ):
                 raise LabError("Capture role does not share the declared observation namespace")
             cpu = self.context["placement"][role]["cpu"]
             _checked(
-                self.context["compose"]
-                + [
+                [
+                    "docker",
                     "exec",
                     "-d",
-                    role,
+                    observer["Id"],
                     "python3",
                     "-c",
                     CAPTURE_RUNNER,
                     "/evidence",
                     label,
                     str(cpu),
+                    "8192" if label == "benign" else "65536",
                 ],
                 env=self.context["env"],
-                timeout=10,
+                timeout=15,
             )
             self.started.append(role)
         _wait([self.output / (label + "-ready.json") for _, label in self.roles.values()], 12)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import http.client
 import json
 import os
+import platform
 import re
 import socket
 import threading
@@ -16,9 +17,28 @@ from pathlib import Path
 from dns_mitigation_lab.lab.smoke import LabError, _checked
 
 
+def api_host_snapshot() -> dict:
+    """The API host may differ from the daemon host; preserve the observation boundary explicitly."""
+    try:
+        memory = {}
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            key, value = line.split(":", 1)
+            if key in {"MemTotal", "MemAvailable", "SwapTotal", "SwapFree"}:
+                memory[key] = int(value.split()[0])
+        return {
+            "source": "API host /proc/meminfo and load average; not an exclusivity proof",
+            "kernel": platform.release(),
+            "sampled_wall": time.time(),
+            "load_average": os.getloadavg(),
+            "memory_kib": memory,
+        }
+    except OSError as exc:
+        return {"source": "API host", "status": "unavailable", "error": str(exc)}
+
+
 class UnixConnection(http.client.HTTPConnection):
-    def __init__(self, path: str):
-        super().__init__("localhost", timeout=2)
+    def __init__(self, path: str, *, timeout=2):
+        super().__init__("localhost", timeout=timeout)
         self.path = path
 
     def connect(self):
@@ -38,8 +58,8 @@ class Engine:
             raise LabError("Resource collection currently requires a local Docker Unix socket")
         self.path = endpoint.removeprefix("unix://")
 
-    def get(self, path: str) -> dict:
-        connection = UnixConnection(self.path)
+    def get(self, path: str, *, timeout=2) -> dict:
+        connection = UnixConnection(self.path, timeout=timeout)
         try:
             connection.request("GET", "/v1.54" + path)
             response = connection.getresponse()
@@ -118,6 +138,7 @@ class ResourceSampler:
         self.thread = None
         self.error = None
         self.file = None
+        self.initialized = False
 
     def _sample(self):
         errors = []
@@ -147,11 +168,17 @@ class ResourceSampler:
 
     def start(self):
         self.file = self.output.open("x")
+        info = self.engine.get("/info", timeout=15)
         self.output.with_suffix(".engine.json").write_text(
             json.dumps(
                 {
                     "api_version": "1.54",
-                    "server": self.engine.get("/version"),
+                    "server": self.engine.get("/version", timeout=15),
+                    "api_host_snapshot": api_host_snapshot(),
+                    "accounting_host": {
+                        k: info.get(k)
+                        for k in ("CgroupVersion", "CgroupDriver", "NCPU", "MemTotal", "KernelVersion")
+                    },
                     "containers": {role: c["Id"] for role, c in self.containers.items()},
                 },
                 indent=2,
@@ -159,6 +186,7 @@ class ResourceSampler:
             + "\n"
         )
         self._sample()
+        self.initialized = True
 
         def collect():
             try:
@@ -179,6 +207,8 @@ class ResourceSampler:
                     raise LabError("Resource sampler did not terminate")
             if self.error:
                 raise LabError(f"Resource sampler failed: {self.error}") from self.error
+            if not self.initialized:
+                raise LabError("Resource sampler never completed its initial snapshot")
             if self.file:
                 self._sample()
                 return {

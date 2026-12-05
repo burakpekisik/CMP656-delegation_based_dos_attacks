@@ -10,10 +10,11 @@ Only the isolated-sink pilot is currently accepted for execution.
 
 ## Capture boundaries and integrity
 
-The existing resolver observer shares the resolver's network namespace; the sink observer shares
+Current client validation adds a third [client-boundary capture](client-metrics.md); the two-point
+validation results below precede that addition. The existing resolver observer shares the resolver's network namespace; the sink observer shares
 the sink's. Both retain their own CPU cores and verify native tcpdump task affinity. Supervisors
 start tcpdump on `any` with immediate mode, packet-buffered output, full snapshots, an explicit
-65,536-KiB capture buffer and the `ip` filter. Capturing all IPv4 preserves noninitial fragments and
+65,536-KiB capture buffer for resolver/sink (8,192 KiB for the low-rate client endpoint) and the `ip` filter. Capturing all IPv4 preserves noninitial fragments and
 TCP/ICMP/control packets rather than silently losing them to a port-only filter. It also means raw
 packet totals are not DNS amplification counts. The two observation points are never added together.
 
@@ -41,7 +42,8 @@ high-rate collection capacity.
 ## Resource boundaries and accounting
 
 A local Unix-socket client reads the [Docker Engine API](https://docs.docker.com/reference/api/engine/version/v1.54/)
-stats endpoint with `stream=false&one-shot=true`. The actual engine version and full inspected
+stats endpoint with `stream=false&one-shot=true`. Engine host/cgroup metadata and a labeled API-host pressure snapshot supplement the actual engine
+version and full inspected
 container IDs are archived in `resources.engine.json`. Remote/TLS/SSH engines are not implemented
 for this sampler. Each request uses a fresh bounded-time connection and checks the returned ID.
 

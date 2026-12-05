@@ -38,9 +38,10 @@ reserved cores/IPs. No DNS query from readiness/cache inspection follows the fin
 
 Each container starts a small Python supervisor from the original image. It verifies its inherited
 CPU mask and records the child's mask, announces readiness atomically, then waits for a common gate.
-The coordinator selects a future **Docker-host monotonic** time from the later worker readiness
-record, avoiding an assumption that the API host and Docker daemon share a clock. Both generators
-must start within 100 ms of the gate; their process lifetimes must overlap for at least 80% of the
+The coordinator atomically publishes a release file; each worker records a local 50-ms lead on
+the Docker-host monotonic clock. This avoids a readiness-relative time already expiring during
+coordinator delay or an assumption that API/daemon hosts share a clock. Both generators
+must start within 100 ms of their locally scheduled release; their process lifetimes must overlap for at least 80% of the
 configured send duration, with no more than 100 ms start skew. Native process overlap is recorded;
 packet-level overlap and exact delivered rates require the subsequent capture implementation.
 
@@ -58,7 +59,8 @@ retains the same full zone/hash/native-settings/affinity/cache evidence as prefl
 `stdout.txt`, `stderr.txt` and `result.json`. Failed/interrupted attempts are never overwritten.
 
 `workload_executed=true` means the start gate was issued. It does not guarantee valid DNS answers or
-successful delivery; terminal stream records and later wire evidence determine those outcomes.
+successful delivery; [client validation](client-metrics.md) now checks expected content and native
+application completions separately.
 All exercise records retain `execution_ready=false` for the research campaign. `NOERROR` in dnsperf
 logs alone does not prove the expected benign A212 answer. SERVFAIL attack completions are not
 benign successes. The [observation stage](observations.md) now adds raw packet/resource collection. Amplification,

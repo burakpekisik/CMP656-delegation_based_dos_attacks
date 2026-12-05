@@ -1,0 +1,173 @@
+"""Correct answers require matching native completions and complete client-boundary evidence."""
+
+import struct
+
+import dns.flags
+import dns.message
+import dns.rcode
+import dns.rrset
+import pytest
+
+from dns_mitigation_lab.measurements.client import analyze_client
+from dns_mitigation_lab.measurements.dnsperf import MeasurementError, parse_dnsperf
+
+CLIENT, RESOLVER = "172.30.56.5", "172.30.56.4"
+
+
+def frame(message, stamp, *, reply=False, source=None):
+    payload = message if isinstance(message, bytes) else message.to_wire()
+    a, b = (RESOLVER, CLIENT) if reply else (CLIENT, RESOLVER)
+    a = source or a
+
+    def ip(x):
+        return bytes(int(part) for part in x.split("."))
+
+    udp = struct.pack("!HHHH", 53 if reply else 10000, 10000 if reply else 53, len(payload) + 8, 0) + payload
+    header = struct.pack("!BBHHHBBH4s4s", 0x45, 0, len(udp) + 20, 0, 0, 64, 17, 0, ip(a), ip(b))
+    return stamp, b"\0" * 14 + b"\x08\0" + header + udp
+
+
+def query(name="b0.test.home.lan.", identifier=1):
+    return dns.message.make_query(name, "A", id=identifier)
+
+
+def response(q, *, address="127.0.0.212", rcode="NOERROR"):
+    r = dns.message.make_response(q, recursion_available=True)
+    r.set_rcode(dns.rcode.from_text(rcode))
+    if address is not None:
+        r.answer.append(dns.rrset.from_text(q.question[0].name, 60, "IN", "A", address))
+    return r
+
+
+def evidence(root, queries, frames, events):
+    for path in ("events/benign", "workload", "evidence"):
+        (root / path).mkdir(parents=True, exist_ok=True)
+    (root / "workload/benign.txt").write_text("".join(q.question[0].name.to_text() + " A\n" for q in queries))
+    native = "DNS Performance Testing Tool\nVersion 2.11.2\n"
+    native += "".join(f"> {rcode} {name} A {latency:.6f}\n" for rcode, name, latency in events)
+    native += f"""[Status] Testing complete (time limit)
+Statistics:
+ Queries sent: {len(queries)}
+ Queries completed: {len(events)} (0%)
+ Queries lost: {len(queries) - len(events)} (0%)
+ Run time (s): 3.0
+ Queries per second: 1.0
+"""
+    (root / "events/benign/stdout.txt").write_text(native)
+    raw = b"\xd4\xc3\xb2\xa1" + struct.pack("<HHiiII", 2, 4, 0, 0, 262144, 113)
+    for stamp, data in frames:
+        sec = int(stamp)
+        fraction = round((stamp - sec) * 1e6)
+        raw += struct.pack("<IIII", sec, fraction, len(data), len(data)) + data
+    (root / "evidence/benign.pcap").write_bytes(raw)
+    return root
+
+
+def test_valid_expected_answers_and_native_client_latency_exclude_rcode_wrong_content_and_timeouts(tmp_path):
+    queries = [query(f"b{i}.test.home.lan.", i) for i in range(5)]
+    frames = []
+    events = []
+    for i, q in enumerate(queries):
+        stamp = 10 + i
+        frames.append(frame(q, stamp))
+        if i == 4:
+            continue
+        r = response(
+            q,
+            rcode="SERVFAIL" if i == 2 else "NOERROR",
+            address=None if i == 2 else "127.0.0.213" if i == 3 else "127.0.0.212",
+        )
+        frames.append(frame(r, stamp + 0.005, reply=True))
+        events.append(("SERVFAIL" if i == 2 else "NOERROR", q.question[0].name.to_text(), 0.01 + i * 0.01))
+    result = analyze_client(evidence(tmp_path, queries, frames, events), RESOLVER, CLIENT)
+    assert result["valid_expected_answers"] == 2 and result["valid_answer_success_rate"] == 0.4
+    assert result["failures"] == {"SERVFAIL": 1, "unexpected-answer": 1, "timeout": 1}
+    assert result["median_valid_client_latency_seconds"] == pytest.approx(0.015)
+    assert result["samples"][0]["client_wire_latency_seconds"] == pytest.approx(0.005)
+    assert result["tail_latencies"] is None and not result["campaign_valid"]
+
+
+@pytest.mark.parametrize(
+    "kind", ["wrong-answer", "truncated", "no-ra", "late", "malformed", "wrong-source", "wrong-question"]
+)
+def test_noerror_or_an_observed_packet_alone_never_proves_client_success(tmp_path, kind):
+    q = query()
+    r = response(q)
+    events = [("NOERROR", q.question[0].name.to_text(), 0.01)]
+    stamp = 10.005
+    source = None
+    if kind == "wrong-answer":
+        r = response(q, address="127.0.0.213")
+    elif kind == "truncated":
+        r.flags |= dns.flags.TC
+    elif kind == "no-ra":
+        r.flags &= ~dns.flags.RA
+    elif kind == "late":
+        stamp = 13
+        events = []
+    elif kind == "malformed":
+        r = b"\x00\x01bad"
+        events = []
+    elif kind == "wrong-source":
+        source = "172.30.56.99"
+        events = []
+    else:
+        r = response(query("other.home.lan."))
+        events = []
+    result = analyze_client(
+        evidence(tmp_path, [q], [frame(q, 10), frame(r, stamp, reply=True, source=source)], events),
+        RESOLVER,
+        CLIENT,
+    )
+    assert result["valid_expected_answers"] == 0 and result["valid_answer_success_rate"] == 0
+    assert result["median_valid_client_latency_seconds"] is None
+    assert result["samples"] == []
+
+
+def test_duplicate_reply_is_one_answer_and_file_order_does_not_override_packet_timestamps(tmp_path):
+    q = query()
+    r = response(q)
+    frames = [frame(r, 10.005, reply=True), frame(q, 10), frame(r, 10.006, reply=True)]
+    result = analyze_client(
+        evidence(tmp_path, [q], frames, [("NOERROR", q.question[0].name.to_text(), 0.01)]), RESOLVER, CLIENT
+    )
+    assert result["valid_expected_answers"] == 1 and result["duplicate_response_packets"] == 1
+
+
+@pytest.mark.parametrize(
+    "mutation", ["no-query", "native-lost", "wrong-rcode", "early-native-latency", "active-name"]
+)
+def test_missing_mismatched_or_ambiguous_evidence_fails_instead_of_producing_zeros(tmp_path, mutation):
+    q = query()
+    r = response(q)
+    queries = [q]
+    frames = [frame(q, 10), frame(r, 10.01, reply=True)]
+    events = [("NOERROR", q.question[0].name.to_text(), 0.02)]
+    if mutation == "no-query":
+        frames = []
+    elif mutation == "native-lost":
+        events = []
+    elif mutation == "wrong-rcode":
+        events = [("SERVFAIL", q.question[0].name.to_text(), 0.02)]
+    elif mutation == "early-native-latency":
+        events = [("NOERROR", q.question[0].name.to_text(), 0.001)]
+    else:
+        q2 = query(identifier=2)
+        queries.append(q2)
+        frames.append(frame(q2, 11))
+    evidence(tmp_path, queries, frames, events)
+    with pytest.raises(MeasurementError):
+        analyze_client(tmp_path, RESOLVER, CLIENT)
+
+
+def test_native_parser_rejects_truncated_statistics_and_unaccounted_completions(tmp_path):
+    q = query()
+    evidence(tmp_path, [q], [frame(q, 10)], [])
+    text = (tmp_path / "events/benign/stdout.txt").read_text()
+    for broken in (
+        text.replace("Queries lost: 1", "Queries lost: 0"),
+        text.replace("[Status] Testing complete", "partial"),
+        text + "\n> NOERROR b0.test.home.lan. A .5\n",
+    ):
+        with pytest.raises(MeasurementError):
+            parse_dnsperf(broken)
