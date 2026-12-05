@@ -1,0 +1,62 @@
+# Draft experiment planning
+
+The planner implements the scheduling part of proposal section 3. It does not start containers,
+generate query files, collect measurements or create raw evidence directories.
+
+```bash
+make check
+mkdir -p .tmp
+make plan > .tmp/delegation-cost-plan.json
+# Equivalent direct command, usable from another directory with --root:
+uv run --locked dns-lab experiment plan --experiment delegation-cost
+```
+
+`make plan EXPERIMENT=<id>` selects `configs/experiments/<id>.toml`. IDs cannot contain paths.
+The committed [draft](../../configs/experiments/delegation-cost.toml) covers the five required
+resolver/version selections and default/tightened/relaxed profiles. It inherits repetitions (at least
+five) and the ordering seed from `configs/study.toml`. The initial matrix has 75 planned pairs and
+150 planned phases, including the ten Knot pairs whose non-default profiles remain unsupported.
+No rate or duration has been calibrated, so this is one **unresolved rate condition**, not a zero-rate
+attack or a frozen experiment matrix.
+
+## Schedule invariants
+
+Each unit is resolver/version, native profile, scenario, attack-rate condition and repetition. It
+contains an idle baseline followed by a loaded phase with identical benign QPS and duration settings.
+Every attack rate receives a fresh matched baseline. Seeded SHA-256 ordering varies unit order;
+baseline and loaded phases remain adjacent and in that order. The full emitted schedule is retained
+for replay; sorting uses canonical JSON and is deterministic across supported Python versions.
+
+Every new plan gets a UUID-based identity. Each phase gets a separate run ID and each stream a
+distinct DNS-label-safe namespace token. These tokens must be incorporated into the future dnssim
+query **and zone** adaptation; they are not yet complete query names. The original reproduction
+scripts reuse fixed `b*.home.lan`/`attack*.home.lan` names, so using those files unchanged would not
+meet the proposal's per-run uniqueness requirement. No alternative testbed or generator is introduced.
+
+The planner records image/source pins, native profiles and hashes of its source/configuration inputs.
+These are planned inputs, not observed running versions or effective runtime settings. Unsupported
+profiles are retained with `profile_supported=false`; they are never silently omitted or translated
+into unrelated controls. A selected resolver/profile subset also reports missing proposal coverage.
+
+## Calibration and readiness
+
+The optional workload fields are absent in the committed draft:
+
+- `attack_qps`: a nonempty list of distinct positive integer conditions when supplied.
+- `benign_qps`: a positive integer below every supplied attack rate.
+- `duration_seconds`: a positive integer shared by the baseline and loaded phase.
+
+Absent values become JSON `null`, with explicit readiness gaps. The idle baseline's attack QPS is
+zero by definition; a loaded phase's unknown attack QPS stays null. Supplying these fields only
+describes proposed conditions; it does not calibrate them or make the plan executable.
+
+`execution_ready` remains false even for a supported resolver with all workload fields supplied.
+Outstanding items include Knot's intervention, the signed DNSSEC baseline, CPU/core topology and
+affinity, workload/zone adaptation, concurrent dnsperf execution, cache verification/drain,
+collectors and measured-run evidence/lifecycle. See [open questions](../open-questions.md).
+
+The output has `status=planned` throughout. It contains no successful-run claims or metrics.
+Plans printed to stdout are draft schedules; immutable measured-run manifests remain future work.
+The [compliance map](../planning/proposal-compliance.md) distinguishes these planning guarantees from
+functional support and pending measurement requirements. [ADR 0008](../decisions/0008-paired-experiment-planning.md)
+records the implementation decision.

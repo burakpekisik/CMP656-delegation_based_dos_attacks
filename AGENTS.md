@@ -32,6 +32,10 @@ track that proposal gap and the required DNSSEC baseline decision. PowerDNS Recu
 three native profiles are validated: [PowerDNS support](docs/resolvers/powerdns.md),
 [ADR 0007](docs/decisions/0007-powerdns-native-evidence.md). Next resolve protocol gaps and build
 the common run engine before controlled workload measurements.
+The [experiment planner](docs/experiments/planning.md) now builds seeded, paired baseline/load
+schedules with at least five repetitions, disjoint run namespace tokens and explicit missing
+capabilities. It does not execute workloads. Check [proposal compliance](docs/planning/proposal-compliance.md)
+after each meaningful step; the original PDF remains the source of truth.
 No attack workload or resolver comparison campaign has been run.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
@@ -57,6 +61,10 @@ Hickory and CacheFlush are optional extensions, after the main study works.
 
 ## Research and execution rules
 
+- After each meaningful development step, compare the result with the original proposal PDF, not
+  only this summary. Record the relevant section, validation evidence and remaining gaps in the
+  proposal compliance document and local session/check log. A passing test is not proof that the
+  whole proposal is fulfilled. Preserve this owner instruction in future continuations.
 - All experiments belong to the isolated local Docker lab in the proposal, with only lab-owned DNS
   servers and root hints. Account for per-container loopback when splitting dnssim across containers.
 - Pin source revisions and image digests. Record actual binary versions, effective configuration,

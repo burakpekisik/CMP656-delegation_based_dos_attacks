@@ -6,8 +6,8 @@ benign-only dnssim/BIND compatibility check, including pinned BIND 9.18/9.20 ada
 cache reset under three native profiles, plus Unbound 1.26.2 with its own limits/cache semantics.
 Knot Resolver 6 has a verified default adapter; its tight/relaxed query-budget profiles remain open.
 PowerDNS Recursor 5.4.9 has three verified native query-budget profiles and cache-reset evidence.
-The research run engine and resolver comparison
-campaign are not implemented yet.
+An experiment planner produces draft paired schedules; the research run engine and resolver
+comparison campaign are not implemented yet.
 
 ## Setup and checks
 
@@ -52,6 +52,10 @@ The shared adapter contract preserves resolver-native startup, control and evide
 Use `make lab-prepare lab-smoke RESOLVER=knot-6` for [Knot's default profile](resolvers/knot.md).
 Use `make lab-prepare lab-smoke RESOLVER=powerdns PROFILE=default` for [PowerDNS](resolvers/powerdns.md).
 Read [open methodology questions](open-questions.md) before treating functional checks as study data.
+
+`make plan` prints a draft JSON schedule without Docker or workload execution. It includes the
+requested full matrix, paired idle/loaded phases and missing capabilities; it remains non-executable.
+See [experiment planning](experiments/planning.md) and [proposal compliance](planning/proposal-compliance.md).
 
 ## Project references
 

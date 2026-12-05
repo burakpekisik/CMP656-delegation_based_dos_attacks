@@ -50,6 +50,18 @@ class ResolverConfig:
 
 
 @dataclass(frozen=True)
+class ExperimentConfig:
+    id: str
+    stage: Stage
+    resolvers: tuple[str, ...]
+    profiles: tuple[str, ...]
+    scenario: str
+    attack_qps: tuple[int, ...]
+    benign_qps: int | None
+    duration_seconds: int | None
+
+
+@dataclass(frozen=True)
 class ProjectConfig:
     root: Path
     study: StudyConfig
@@ -183,3 +195,58 @@ def load_resolver_config(project: ProjectConfig, resolver_id: str) -> ResolverCo
     if profiles["tightened"][knob] >= profiles["relaxed"][knob]:
         raise ConfigError("profiles: tightened must be below relaxed; compare to binary default at runtime")
     return ResolverConfig(**resolver, profiles=profiles)
+
+
+def _selection(value: Any, allowed: tuple[str, ...], name: str) -> tuple[str, ...]:
+    if (
+        not isinstance(value, list)
+        or not value
+        or any(not isinstance(item, str) or item not in allowed for item in value)
+        or len(value) != len(set(value))
+    ):
+        raise ConfigError(f"{name}: expected a nonempty unique selection from {', '.join(allowed)}")
+    return tuple(value)
+
+
+def load_experiment_config(project: ProjectConfig, experiment_id: str) -> ExperimentConfig:
+    """Load a draft campaign selection; missing calibration stays explicitly unknown."""
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", experiment_id):
+        raise ConfigError("experiment: expected a lowercase hyphenated ID")
+    doc = _read(project.root / "configs/experiments" / f"{experiment_id}.toml", {"experiment", "workload"})
+    exp = _table(doc["experiment"], {"id", "stage", "resolvers", "profiles", "scenario"}, "experiment")
+    if exp["id"] != experiment_id:
+        raise ConfigError("experiment.id: must match the selected configuration")
+    if exp["stage"] not in ("pilot", "study"):
+        raise ConfigError("experiment.stage: expected pilot or study; smoke is not a campaign")
+    if exp["scenario"] != "nrdelegation-reproduction":
+        raise ConfigError("experiment.scenario: only nrdelegation-reproduction is currently planned")
+    workload = doc["workload"]
+    if not isinstance(workload, dict):
+        raise ConfigError("workload: expected a TOML table")
+    if unknown := workload.keys() - {"attack_qps", "benign_qps", "duration_seconds"}:
+        raise ConfigError(f"workload: unknown keys: {', '.join(sorted(unknown))}")
+    attack = workload.get("attack_qps", [])
+    if not isinstance(attack, list) or ("attack_qps" in workload and not attack):
+        raise ConfigError("workload.attack_qps: expected a nonempty list when supplied")
+    for rate in attack:
+        _integer(rate, 1, "workload.attack_qps")
+    if len(attack) != len(set(attack)):
+        raise ConfigError("workload.attack_qps: rates must be unique")
+    benign = workload.get("benign_qps")
+    duration = workload.get("duration_seconds")
+    if benign is not None:
+        _integer(benign, 1, "workload.benign_qps")
+        if any(rate <= benign for rate in attack):
+            raise ConfigError("workload: every attack rate must exceed the benign rate")
+    if duration is not None:
+        _integer(duration, 1, "workload.duration_seconds")
+    return ExperimentConfig(
+        experiment_id,
+        Stage(exp["stage"]),
+        _selection(exp["resolvers"], SUPPORTED_RESOLVERS, "experiment.resolvers"),
+        _selection(exp["profiles"], ("default", "tightened", "relaxed"), "experiment.profiles"),
+        exp["scenario"],
+        tuple(attack),
+        benign,
+        duration,
+    )

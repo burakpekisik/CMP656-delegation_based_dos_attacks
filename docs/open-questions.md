@@ -24,7 +24,11 @@ baseline arms, or limit claims explicitly; never call the current setup full fac
 
 ## Q03 — Campaign freeze and pilot calibration
 
-Status: pending pilot. BIND 25/200 and Unbound 16/128 are functionality settings, not final research
+Status: pending pilot. BIND/PowerDNS 25/200 and Unbound 16/128 are functionality settings, not final research
 treatments. Freeze exact image/build identities, native knob semantics, workload rates, CPU affinity,
 baseline pairing and repeat counts after validation. Knot's image contains a suffixed worker build;
 retain that identity and assess its suitability before freezing the study versions.
+
+The [draft planner](experiments/planning.md) keeps uncalibrated rates/durations null, unsupported
+profiles visible and execution readiness false. A schedule is not evidence that these questions have
+been resolved or that repetitions, baselines, affinity or workload collection have actually run.

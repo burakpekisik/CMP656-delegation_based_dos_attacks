@@ -36,3 +36,10 @@ def test_validate_rejects_a_broken_resolver_pin(project: Path, capsys):
     path.unlink()
     assert main(["config", "validate", "--root", str(project)]) == 2
     assert "bind-9.18.toml" in capsys.readouterr().err
+
+
+def test_validate_rejects_an_invalid_draft_matrix(project: Path, capsys):
+    path = project / "configs/experiments/delegation-cost.toml"
+    path.write_text(path.read_text().replace('stage = "pilot"', 'stage = "smoke"'))
+    assert main(["config", "validate", "--root", str(project)]) == 2
+    assert "experiment.stage" in capsys.readouterr().err

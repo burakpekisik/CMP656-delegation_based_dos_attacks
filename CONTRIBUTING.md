@@ -46,3 +46,10 @@ graphify cluster-only . --no-label
 Run `make lint test check` before committing Python changes; `make build` checks packaging.
 See [getting started](docs/getting-started.md) for setup. Unit CI must not start load campaigns.
 Record every experiment's source/image pins, effective settings, raw evidence and run status.
+
+After every meaningful development step, reread the relevant requirement in the owner's original
+proposal `.tmp/N26120408_AliBurakPekisik.pdf` and compare it with the actual implementation and checks.
+Use [proposal compliance](docs/planning/proposal-compliance.md) to track coverage and open gaps;
+record local checkpoints in `.tmp/proposal-checks.jsonl` and session notes. Update the compliance
+document whenever coverage changes. Do not infer full methodology compliance from passing unit tests
+or functional DNS checks, and do not modify the proposal to make an implementation appear compliant.

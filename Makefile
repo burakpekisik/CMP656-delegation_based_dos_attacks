@@ -1,9 +1,10 @@
 UV := uv
 RESOLVER ?=
 PROFILE ?= default
+EXPERIMENT ?= delegation-cost
 RESOLVER_ARGS := $(if $(RESOLVER),--resolver $(RESOLVER),)
 
-.PHONY: help setup check lint test build graph lab-prepare lab-smoke
+.PHONY: help setup check lint test build graph lab-prepare lab-smoke plan
 
 help: ## Show available commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -27,6 +28,9 @@ build: ## Build wheel and source distribution into ignored local storage
 graph: ## Refresh the local project graph without semantic LLM labeling
 	graphify update . --no-cluster
 	graphify cluster-only . --no-label
+
+plan: ## Print a draft paired experiment schedule without running workloads
+	@$(UV) run --locked dns-lab experiment plan --experiment $(EXPERIMENT)
 
 lab-prepare: ## Fetch pinned lab artifacts; optionally select RESOLVER (see CLI --help)
 	$(UV) run --locked dns-lab lab prepare $(RESOLVER_ARGS)
