@@ -19,7 +19,7 @@ Section references below use the proposal's numbered sections, not repository do
 | Section 3: containers pinned to separate CPU cores. | [Paired preflight](../experiments/preflight.md): Docker-host topology, distinct physical-core cpusets and all-live-task affinity snapshots. | Functional placement verified; sustained load-time affinity, host exclusivity and generator/authority headroom still need validation. |
 | Section 3: concurrent controlled attack and low-rate benign dnsperf streams. | [Bounded exercise](../experiments/streams.md) and [wire delivery](../experiments/delivery.md) join native dnsperf clocks/commands with packet input counts, pacing and common windows. | Low-rate bounded delivery verified. High-rate calibration, sustained headroom and campaign rates remain pending; draft rates stay null. |
 | Section 3: success/latency relative to an idle baseline. | [Client validation](../experiments/client-metrics.md) joins client packets with native completions and expected A212 content in both matched phases. | Bounded input/answer/client-latency validation verified for five default selections. Tail protocol, calibrated rates, repeated comparisons and mitigation-cost inference remain pending. |
-| Section 3: unique query names per run, caches flushed between runs. | Actual phase/stream namespaces and full bundles; fresh retry identities; per-phase native warm/reset/miss/refill and final reset after observing queries. | Preparation verified. Outstanding-work drain and measured-run lifecycle remain pending; reset acknowledgement alone is not drain evidence. |
+| Section 3: unique query names per run, caches flushed between runs. | Actual namespaces/full bundles, fresh retry identities, native cache lifecycle and [activity snapshots](../experiments/native-activity.md) before/after observation. | Preparation and native sampled state verified. Complete outstanding-work drain remains pending; reset acknowledgement or zero snapshots alone are insufficient. |
 | Section 3: each configuration repeated at least five times. | Config rejects fewer than five; planner preserves all cells/repetitions. | Scheduling verified; no repeated research campaign has run. |
 | Sections 2/3: amplification from tcpdump; CPU/memory from container statistics. | [Raw observations](../experiments/observations.md), [client validation](../experiments/client-metrics.md) and [offline analysis](../experiments/amplification.md). | Raw accounting, expected client answers/latency and tagged UDP/TCP windowed query/capture factors verified. Full amplification/drain, physical-wire interpretation, sustained capacity and calibrated comparisons remain pending. |
 | Section 3: extended lab offered upstream; optional Hickory/CacheFlush. | Local committed reusable adapters and planner. | Upstream delivery pending. Optional extensions remain outside the required first campaign. |
@@ -262,3 +262,26 @@ bounded pacing checks (14 phases/42 pcaps); actual benign bins are 1/1/1 and loa
 values are identical. Cross-runtime reports agree. The original PDF was freshly extracted and its
 unchanged sections 2/3 checked. Provisional low-rate thresholds do not freeze high-rate calibration,
 prove sustained affinity/headroom or native drain, or resolve Q01/Q02/Q03/Q04/Q05.
+
+## Latest follow-up: native activity before and after observation
+
+Compared directly with sections 2/3's isolated reusable resolver lab and cache-separated paired
+measurements, native control snapshots now record actual client/fetch/request/task gauges after
+the final observing reset and after collectors stop. Native version/field semantics remain explicit;
+BIND views are covered separately and Knot worker identity uses its actual control socket and peer
+PID. Control overhead stays outside capture/resource windows. Missing evidence fails preparation
+or the phase with raw attempted commands and enclosing cleanup retained.
+
+383 tests pass on Python 3.11/3.13 with lint/config/build/docs checks. Five new default client-only
+pairs complete ten phases, twenty native snapshots, forty-four commands, thirty zero-drop pcaps and
+thirty expected benign answers. Current source/input/served hashes, raw native reparsing, snapshot
+command digests, pre/post collector ordering, Knot PID association and cleanup are audited. Packet
+analysis also passes bounded pacing; resources are explicitly not requested. Earlier socket/view
+preparation failures are preserved with cleaned resources and unstarted loaded phases. The original
+PDF was freshly rechecked and its hash/sections 2/3 remain unchanged.
+
+All sampled gauges are zero, but complete outstanding-work drain remains unverified. A stable state
+interval, queued/background work coverage and capture endpoint proof are still needed. Reference
+source tags do not establish an exact source match for Knot's suffixed worker binary. Sustained
+placement/headroom, high-rate calibration, physical-wire semantics, mitigation-cost comparisons and
+Q01/Q02/Q03/Q04/Q05 remain open. These component checks are not campaign repetitions.

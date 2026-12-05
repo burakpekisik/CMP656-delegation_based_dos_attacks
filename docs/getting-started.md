@@ -96,6 +96,9 @@ processed artifacts with separate parser provenance; raw files remain unchanged.
 [windowed analysis](experiments/amplification.md) for definitions, validation and coverage limitations.
 It also reports [bounded wire pacing and overlap](experiments/delivery.md), separately from analysis
 completion and campaign validity; native reply waits are not the send-duration denominator.
+Paired preparation and stream checks also retain [native activity snapshots](experiments/native-activity.md)
+outside capture/resource windows. These native gauges advance lifecycle evidence; complete drain
+remains unverified.
 
 ## Project references
 

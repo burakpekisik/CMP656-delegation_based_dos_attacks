@@ -65,6 +65,10 @@ The [wire delivery check](docs/experiments/delivery.md) also verifies bounded in
 native wall/monotonic clock consistency and common send windows from immutable archives. Analysis
 completion, bounded-delivery validity and campaign validity are separate. Native reply waits,
 packet spans and nominal send duration remain distinct; high-rate calibration is still pending.
+The [native activity snapshots](docs/experiments/native-activity.md) now add strict per-family pending
+work gauges outside measurement windows, before streams and after collector shutdown. Native names
+and BIND format differences remain explicit; sampled zeros still do not prove full drain. Knot uses
+its actual single numeric worker socket/PID with native binary framing and peer credential checks.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
 Keep the original BIND 9.16 variants as historical reproduction controls. Exact patch releases,
@@ -162,6 +166,9 @@ Hickory and CacheFlush are optional extensions, after the main study works.
 - Bounded delivery uses actual input timestamps and explicit provisional pacing/clock bounds.
   Average QPS and process overlap alone are insufficient. Keep invalid pacing visible; a passed
   low-rate check is not high-rate capacity, sustained affinity, drain or campaign proof.
+- Native activity snapshots preserve exact counter semantics, raw commands/hashes and RPC brackets.
+  Control helpers consume resolver-container CPU, so current snapshots stay outside measured windows.
+  Never turn sampled zero gauges into complete drain proof or omit missing native worker evidence.
 
 ## Graphify workflow
 

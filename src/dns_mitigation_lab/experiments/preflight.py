@@ -25,6 +25,7 @@ from dns_mitigation_lab.lab.smoke import (
     _render,
     _run,
 )
+from dns_mitigation_lab.resolvers.activity import snapshot_activity
 from dns_mitigation_lab.resolvers.factory import create_adapter
 from dns_mitigation_lab.workloads.bundles import verify_bundle
 from dns_mitigation_lab.workloads.dnssim import WorkloadError, materialize
@@ -277,6 +278,7 @@ def _phase(project, plan_path, unit, phase, directory, placement, *, activity=No
         )
         (directory / "tools-version.txt").write_text(tool_versions(by_role["client"]["Id"]))
         summary["cache"] = cache_preflight(adapter, execute, client, addresses["resolver"], directory)
+        summary["native_activity_before"] = snapshot_activity(adapter, execute, directory / "activity-before")
         # Preflight ends without further DNS; exercise starts only after the final observing reset.
         verify_bundle(bundle)
         if activity:
@@ -293,6 +295,9 @@ def _phase(project, plan_path, unit, phase, directory, placement, *, activity=No
                 }
             )
             verify_bundle(bundle)
+            summary["native_activity_after"] = snapshot_activity(
+                adapter, execute, directory / "activity-after"
+            )
         summary["status"] = "completed"
     except (LabError, WorkloadError, ValueError, OSError, KeyError, KeyboardInterrupt) as exc:
         error = exc
