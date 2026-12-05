@@ -1,0 +1,26 @@
+UV := uv
+
+.PHONY: help setup check lint test build graph
+
+help: ## Show available commands
+	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+setup: ## Install the locked development environment
+	$(UV) sync --locked
+
+check: ## Validate project configuration without starting containers
+	$(UV) run --locked dns-lab config validate
+
+lint: ## Check Python lint and formatting
+	$(UV) run --locked ruff check src tests
+	$(UV) run --locked ruff format --check src tests
+
+test: ## Run unit tests without Docker or experiment traffic
+	$(UV) run --locked pytest -q
+
+build: ## Build wheel and source distribution into ignored local storage
+	$(UV) build --out-dir .tmp/dist
+
+graph: ## Refresh the local project graph without semantic LLM labeling
+	graphify update . --no-cluster
+	graphify cluster-only . --no-label

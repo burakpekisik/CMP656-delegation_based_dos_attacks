@@ -43,6 +43,6 @@ graphify update . --no-cluster
 graphify cluster-only . --no-label
 ```
 
-After the Python foundation is implemented, its planned checks are `make lint` and `make test`.
-These targets do not exist during the current planning phase. Unit CI must not start load campaigns.
+Run `make lint test check` before committing Python changes; `make build` checks packaging.
+See [getting started](docs/getting-started.md) for setup. Unit CI must not start load campaigns.
 Record every experiment's source/image pins, effective settings, raw evidence and run status.

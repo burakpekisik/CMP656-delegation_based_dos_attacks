@@ -1,6 +1,8 @@
 # Proposed repository and code layout
 
-Status: proposed, pending discussion with the owner. This tree is a design, not existing code.
+Status: initial organization accepted in [ADR 0002](../decisions/0002-python-foundation.md) following
+the owner's instruction to continue on 2026-12-05. The complete tree remains a target design;
+modules are created only as their tasks are implemented. Measurement details are still in draft.
 
 ## Organization
 
@@ -53,7 +55,7 @@ graphify-out/                    generated project graph; ignored
 ```
 
 Create modules when a task needs them, rather than adding empty scaffolding. Package name
-`dns_mitigation_lab` is a proposal. Initial stages are `smoke`, `pilot` and `study`; one engine handles
+`dns_mitigation_lab` is accepted. Initial stages are `smoke`, `pilot` and `study`; one engine will handle
 all three so pilot and final metrics cannot drift. Data lives by stage/run, not inside source folders.
 Raw/processed/generated outputs are initially ignored; agree a compact evidence bundle or archive
 policy before final delivery so results remain available beyond a single machine.

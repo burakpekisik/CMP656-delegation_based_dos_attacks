@@ -16,10 +16,11 @@ Recursive Resolvers: A 2026 Cross-Version and Cross-Implementation Measurement S
 The main contribution is the cost of resolver mitigations to legitimate clients, measured alongside
 amplification and resolver resource usage. Extend dnssim rather than replace the original testbed.
 
-Current phase: planning. The owner wants architecture and code organization clarified before
-implementation. The layout and protocol documents are proposals, not accepted decisions.
-No experiment harness or resolver configuration has been implemented yet. Do not interpret the
-roadmap alone as authorization to run the complete experimental campaign.
+Current phase: initial implementation, authorized by the owner's "devam et" after the preparation
+summary. [ADR 0002](docs/decisions/0002-python-foundation.md) accepts the initial package/tooling
+organization. Read [getting started](docs/getting-started.md) for commands that exist now.
+The measurement protocol and full campaign parameters remain drafts. No experiment harness or
+resolver comparison campaign exists yet; build and validate the first benign-only lab slice next.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
 Keep the original BIND 9.16 variants as historical reproduction controls. Exact patch releases,
@@ -68,5 +69,5 @@ Hickory and CacheFlush are optional extensions, after the main study works.
   Generated data, external code and local planning files are excluded via `.graphifyignore`.
 - Local Git hooks are installed with `graphify hook install`; verify with `graphify hook status`.
   A fresh checkout needs hook installation again. Explicitly refresh after uncommitted edits too.
-- During planning the graph represents real document structure and links, not unimplemented modules.
+- The graph represents real source/document structure and links, not unimplemented modules.
   AST/document-structure extraction does not establish semantic correctness.

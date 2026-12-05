@@ -1,0 +1,5 @@
+schema_version = 1
+
+[network]
+subnet = "172.30.56.0/24"
+internal = true

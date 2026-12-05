@@ -1,0 +1,28 @@
+[project]
+name = "dns-mitigation-lab"
+version = "0.1.0"
+description = "Reproducible DNS resolver mitigation-cost measurements for CMP656."
+readme = "docs/getting-started.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+dns-lab = "dns_mitigation_lab.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=9.2,<10", "ruff>=0.14,<1"]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
