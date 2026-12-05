@@ -69,6 +69,11 @@ The [native activity snapshots](docs/experiments/native-activity.md) now add str
 work gauges outside measurement windows, before streams and after collector shutdown. Native names
 and BIND format differences remain explicit; sampled zeros still do not prove full drain. Knot uses
 its actual single numeric worker socket/PID with native binary framing and peer credential checks.
+The [bounded quiescence check](docs/experiments/quiescence.md) now closes main resources before repeated
+native/kernel queue polling while retaining all three captures. It requires consecutive idle samples,
+a conservative span/guard and independent DNS data/setup/error silence. Empty TCP ACK/FIN records
+remain explicit transport bookkeeping. This is sampled bounded quiescence; full future/background
+drain and campaign validity remain unverified. Old archives keep missing quiescence missing.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
 Keep the original BIND 9.16 variants as historical reproduction controls. Exact patch releases,
@@ -169,6 +174,10 @@ Hickory and CacheFlush are optional extensions, after the main study works.
 - Native activity snapshots preserve exact counter semantics, raw commands/hashes and RPC brackets.
   Control helpers consume resolver-container CPU, so current snapshots stay outside measured windows.
   Never turn sampled zero gauges into complete drain proof or omit missing native worker evidence.
+- Quiescence controls run after the main resource cutoff, with captures still active. Reparse raw
+  native/kernel samples and clock/namespace/CPU identities, verify conservative sample/guard spans
+  and capture endpoints. Retain TCP closure bookkeeping separately; never label the shorter CPU
+  interval as total resource cost through the longer capture window or declare full future drain.
 
 ## Graphify workflow
 

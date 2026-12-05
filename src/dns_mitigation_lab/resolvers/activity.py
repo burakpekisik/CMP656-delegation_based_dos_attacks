@@ -144,7 +144,13 @@ def knot_activity(output: str, control_dir: str = "/run/knot-resolver/control") 
     }
 
 
-def snapshot_activity(adapter: ResolverAdapter, execute: Execute, output: Path) -> dict:
+def snapshot_activity(
+    adapter: ResolverAdapter,
+    execute: Execute,
+    output: Path,
+    *,
+    measurement_window="outside workload/capture/resource observation",
+) -> dict:
     output.mkdir(exist_ok=False)
     commands = []
 
@@ -173,8 +179,9 @@ def snapshot_activity(adapter: ResolverAdapter, execute: Execute, output: Path) 
         "status": "running",
         "resolver": adapter.config.id,
         "version": adapter.config.version,
+        "family": adapter.config.family,
         "outstanding_work_drain": "not-verified",
-        "measurement_window": "outside workload/capture/resource observation",
+        "measurement_window": measurement_window,
         "clock_scope": "coordinator RPC brackets; native gauge sampled within each command interval",
     }
     try:
@@ -212,3 +219,43 @@ def snapshot_activity(adapter: ResolverAdapter, execute: Execute, output: Path) 
     finally:
         result["commands"] = commands
         (output / "manifest.json").write_text(json.dumps(result, indent=2) + "\n")
+
+
+def read_activity(output: Path) -> dict:
+    """Reparse archived native replies without executing their recorded commands."""
+    result = json.loads((output / "manifest.json").read_text())
+    if result["status"] != "completed":
+        raise ValueError("Incomplete native activity sample")
+    texts = []
+    for index, command in enumerate(result["commands"]):
+        if command["status"] != "completed" or command["output"] != f"{index}.txt":
+            raise ValueError("Incomplete/ambiguous native activity command")
+        data = (output / command["output"]).read_bytes()
+        if hashlib.sha256(data).hexdigest() != command["sha256"]:
+            raise ValueError("Native activity command hash mismatch")
+        texts.append(data.decode())
+    family = result["family"]
+    expected = {"bind": 3, "unbound": 1, "knot": 2, "powerdns": 2}
+    if len(texts) != expected.get(family):
+        raise ValueError("Incomplete native activity command coverage")
+    if family == "bind":
+        parsed = bind_activity(texts[0], texts[2], result["version"])
+    elif family == "unbound":
+        parsed = unbound_activity(texts[0])
+    elif family == "knot":
+        live = json.loads(texts[0])
+        if live.get("workers") != 1:
+            raise ValueError("Unexpected native worker count")
+        parsed = knot_activity(texts[1], str(Path(live.get("rundir", "/run/knot-resolver")) / "control"))
+    else:
+        parsed = {
+            "gauges": {
+                name: unsigned(text)
+                for name, text in zip(("concurrent-queries", "taskqueue-size"), texts, strict=True)
+            }
+        }
+    if any(result.get(k) != v for k, v in parsed.items()):
+        raise ValueError("Native activity summary differs from its actual replies")
+    if result["observed_all_gauges_zero"] != all(v == 0 for v in parsed["gauges"].values()):
+        raise ValueError("Native activity idle classification mismatch")
+    return result

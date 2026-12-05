@@ -20,7 +20,7 @@ from dns_mitigation_lab.config import (
     load_upstream_config,
 )
 from dns_mitigation_lab.experiments.analysis import AnalysisError, analyze_pair
-from dns_mitigation_lab.experiments.exercise import client_check_pair, exercise_pair
+from dns_mitigation_lab.experiments.exercise import client_check_pair, exercise_pair, quiescence_check_pair
 from dns_mitigation_lab.experiments.planning import build_plan
 from dns_mitigation_lab.experiments.plans import PlanError
 from dns_mitigation_lab.experiments.preflight import preflight_pair
@@ -62,6 +62,12 @@ def main(argv: list[str] | None = None) -> int:
     client_check.add_argument("--root", type=Path, default=Path.cwd())
     client_check.add_argument("--plan", type=Path, required=True)
     client_check.add_argument("--pair-id", required=True)
+    quiescence = experiment_actions.add_parser(
+        "quiescence-check", help="Check bounded native/queue/capture quiescence"
+    )
+    quiescence.add_argument("--root", type=Path, default=Path.cwd())
+    quiescence.add_argument("--plan", type=Path, required=True)
+    quiescence.add_argument("--pair-id", required=True)
     analyze = experiment_actions.add_parser("analyze", help="Analyze a completed bounded pair without Docker")
     analyze.add_argument("--root", type=Path, default=Path.cwd())
     analyze.add_argument("--evidence", type=Path, required=True)
@@ -112,6 +118,7 @@ def main(argv: list[str] | None = None) -> int:
                             "exercise": exercise_pair,
                             "preflight": preflight_pair,
                             "client-check": client_check_pair,
+                            "quiescence-check": quiescence_check_pair,
                         }[args.action](project, args.plan, args.pair_id)
                     )
                 }

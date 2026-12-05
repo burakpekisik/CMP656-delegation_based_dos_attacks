@@ -148,3 +148,74 @@ def test_client_only_check_records_resource_omission_without_constructing_a_samp
     assert result["resources"]["status"] == "not-requested"
     assert "roles" not in result["resources"]
     assert not context["summary"]["client_validation"]["campaign_valid"]
+
+
+@pytest.mark.parametrize("failure", [None, "resource", "poll", "quiet"])
+def test_quiescence_closes_resources_once_and_keeps_capture_through_validation(
+    tmp_path, monkeypatch, failure
+):
+    (tmp_path / "evidence").mkdir()
+    ops = []
+
+    class Captures:
+        def __init__(self, *a):
+            pass
+
+        def start(self):
+            ops.append("capture-start")
+
+        def stop(self):
+            ops.append("capture-stop")
+            return {"fixture": "capture"}
+
+    class Resources:
+        def __init__(self, *a):
+            pass
+
+        def prepare(self):
+            pass
+
+        def start(self):
+            ops.append("resource-start")
+
+        def stop(self):
+            ops.append("resource-stop")
+            if failure == "resource":
+                raise LabError("resource failed")
+            return {"fixture": "resources"}
+
+    def poll(*a):
+        ops.append("poll")
+        if failure == "poll":
+            raise LabError("poll deadline")
+        return {"fixture": "quiescence"}
+
+    def verify(*a):
+        ops.append("quiet-verify")
+        return {"status": "invalid" if failure == "quiet" else "passed"}
+
+    prefix = "dns_mitigation_lab.experiments.observations."
+    monkeypatch.setattr(prefix + "Captures", Captures)
+    monkeypatch.setattr(prefix + "ResourceSampler", Resources)
+    monkeypatch.setattr(prefix + "observe_quiescence", poll)
+    monkeypatch.setattr(prefix + "verify_quiet_capture", verify)
+    monkeypatch.setattr(prefix + "run_streams", lambda _: {"status": "completed"})
+    monkeypatch.setattr(prefix + "time.sleep", lambda _: None)
+    monkeypatch.setattr(prefix + "analyze_client", lambda *a: {"campaign_valid": False})
+    context = {
+        "summary": {},
+        "directory": tmp_path,
+        "containers": {},
+        "addresses": {"resolver": "r", "client": "c"},
+    }
+    if failure:
+        with pytest.raises(LabError):
+            observe_streams(context, check_quiescence=True)
+    else:
+        observe_streams(context, check_quiescence=True)
+    assert ops.count("resource-stop") == 1 and ops.count("capture-stop") == 1
+    assert ops.index("resource-stop") < ops.index("capture-stop")
+    if failure != "resource":
+        assert ops.index("resource-stop") < ops.index("poll") < ops.index("capture-stop")
+    if failure not in ("resource", "poll"):
+        assert ops.index("capture-stop") < ops.index("quiet-verify")

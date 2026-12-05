@@ -270,7 +270,10 @@ def _phase(project, plan_path, unit, phase, directory, placement, *, activity=No
         for role, row in placement.items():
             observe_affinity(pins["image"], by_role[role], row["cpu"], affinity / (role + ".json"))
         native.update(
-            cpu_pinning=True, cpu_pinning_evidence="affinity/resolver.json", cpu=placement["resolver"]["cpu"]
+            cpu_pinning=True,
+            cpu_pinning_evidence="affinity/resolver.json",
+            cpu=placement["resolver"]["cpu"],
+            family=adapter.config.family,
         )
         (directory / "resolver-settings.json").write_text(json.dumps(native, indent=2) + "\n")
         (directory / "resolver-image.json").write_text(
@@ -292,6 +295,7 @@ def _phase(project, plan_path, unit, phase, directory, placement, *, activity=No
                     "addresses": addresses,
                     "placement": placement,
                     "containers": by_role,
+                    "adapter": adapter,
                 }
             )
             verify_bundle(bundle)
@@ -366,7 +370,9 @@ def prepare_pair(
     attempt_path.write_text(json.dumps(attempt, indent=2) + "\n")
     summary = {
         "kind": (
-            ("paired-client-check" if purpose == "client-check" else "paired-bounded-exercise")
+            {"client-check": "paired-client-check", "quiescence-check": "paired-quiescence-check"}.get(
+                purpose, "paired-bounded-exercise"
+            )
             if activity
             else "paired-experiment-preflight"
         ),

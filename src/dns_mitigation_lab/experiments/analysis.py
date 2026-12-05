@@ -15,6 +15,7 @@ from uuid import uuid4
 import dns
 
 from dns_mitigation_lab.config import ProjectConfig
+from dns_mitigation_lab.experiments.quiescence import verify_quiet_capture
 from dns_mitigation_lab.lab.loopback import capture_stats
 from dns_mitigation_lab.measurements.amplification import analyze_amplification
 from dns_mitigation_lab.measurements.client import analyze_client
@@ -103,7 +104,8 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
 
     original = read(root / "summary.json")
     if (
-        original.get("kind") not in {"paired-bounded-exercise", "paired-client-check"}
+        original.get("kind")
+        not in {"paired-bounded-exercise", "paired-client-check", "paired-quiescence-check"}
         or original.get("status") != "completed"
     ):
         raise AnalysisError("Select a completed bounded exercise/client-check pair")
@@ -196,8 +198,20 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
             raise AnalysisError("Independent client/resolver input datagrams differ")
         amplification = analyze_amplification(directory, bundle, addresses)
         delivery = analyze_delivery(directory, unit["phases"][index], addresses)
+        quiescence = {"status": "not-recorded", "outstanding_work_drain": "not-verified"}
+        if original["kind"] == "paired-quiescence-check":
+            quiescence = verify_quiet_capture(directory, observations["quiescence"], observations["captures"])
+            if quiescence["status"] != "passed" or quiescence != observations["quiescence_validation"]:
+                raise AnalysisError("Quiescence validation differs from independent reconstruction")
+            if read(directory / "evidence/quiescence-validation.json") != quiescence:
+                raise AnalysisError("Archived quiescence validation summary mismatch")
+            cutoff = observations["resource_window_closed_monotonic_ns"]
+            if cutoff > observations["quiescence"]["rounds"][0]["start_monotonic_ns"]:
+                raise AnalysisError("Resource window overlaps native quiescence controls")
         raw_resources = observations["resources"]
         if raw_resources.get("status") == "not-requested":
+            if original["kind"] == "paired-quiescence-check":
+                raise AnalysisError("Quiescence check requires its distinct resource window")
             resources = dict(raw_resources)
         else:
             path = record(directory / "evidence/resources.jsonl")
@@ -207,6 +221,11 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
                 raise AnalysisError("Resource metadata/role identities differ")
             for line in path.read_text().splitlines():
                 sample = json.loads(line)
+                if (
+                    original["kind"] == "paired-quiescence-check"
+                    and sample["request_end_monotonic"] * 1e9 > cutoff
+                ):
+                    raise AnalysisError("Raw resource samples overlap quiescence controls")
                 if sample.get("raw", {}).get("id") != ids.get(sample.get("role")):
                     raise AnalysisError("Resource sample container identity mismatch")
             roles = summarize(path, set(ids))
@@ -225,6 +244,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
                 "amplification": amplification,
                 "delivery": delivery,
                 "resources": resources,
+                "quiescence": quiescence,
             }
         )
     # A newer parser deliberately does not compare old experiment code/config hashes to today's

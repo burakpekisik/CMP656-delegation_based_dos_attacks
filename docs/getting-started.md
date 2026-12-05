@@ -100,6 +100,11 @@ Paired preparation and stream checks also retain [native activity snapshots](exp
 outside capture/resource windows. These native gauges advance lifecycle evidence; complete drain
 remains unverified.
 
+`make experiment-quiescence-check PLAN=<json> PAIR_ID=<pair-id>` adds bounded native/kernel queue
+polling and captured endpoint checks after closing the main resource window. It uses the same
+low-rate isolated-sink plan and requires resource collection. See [quiescence](experiments/quiescence.md)
+for its separate windows, TCP closure diagnostics and remaining complete-drain limitations.
+
 ## Project references
 
 - [Project brief](planning/project-brief.md)

@@ -285,3 +285,31 @@ interval, queued/background work coverage and capture endpoint proof are still n
 source tags do not establish an exact source match for Knot's suffixed worker binary. Sustained
 placement/headroom, high-rate calibration, physical-wire semantics, mitigation-cost comparisons and
 Q01/Q02/Q03/Q04/Q05 remain open. These component checks are not campaign repetitions.
+
+## Latest follow-up: bounded quiescence and capture endpoint
+
+Compared directly with sections 2/3's reproducible packet/resource observations and cache-separated
+paired conditions, a distinct resource-enabled check now combines consecutive native/kernel idle
+samples, a conservative span and fresh guard sample, plus an independently validated capture endpoint.
+Main resource collection closes before control polling while all three captures remain active.
+Coordinator monotonic time proves the resource cutoff; native Docker clocks anchor packet endpoints.
+The main CPU interval is not relabeled as total cost through the later capture end.
+
+The first BIND strict-transport attempt remains failed and cleaned. Three empty FIN/ACK/ACK records
+occurred despite zero gauges/queues; the refined rule records closure bookkeeping separately from
+blocking DNS data, new connections/reset activity, ICMP and fragments. Unknown or missing evidence
+still fails. This distinguishes DNS work from connection teardown without declaring complete drain.
+
+420 tests pass on Python 3.11/3.13 with lint/config/build/docs checks. Five full resource-enabled
+default pairs complete ten phases, 68 polling rounds, 146 native polling commands, thirty zero-drop
+pcaps and thirty valid expected benign answers. All eight roles retain main resource samples before
+polling. Original full 75,000-NS served bytes, current source/config/lock pins, raw/native/kernel
+reconstruction, collector/clock/namespace/CPU/PID boundaries, processed output hashes and cleanup
+are audited. The PowerDNS baseline's actual nonzero concurrent-query sample resets its candidate.
+Python 3.11/3.13 derived results agree; raw evidence remains unchanged. The original PDF was freshly
+rechecked and its unchanged sections 2/3 compared after implementation and final validation.
+
+This establishes bounded sampled quiescence and a DNS-work capture endpoint. Continuous internal
+idleness, future/background timers and complete physical transport cost remain outside that claim.
+Full campaign cost/profile/tail comparisons, sustained affinity/headroom, high-rate calibration and
+Q01/Q02/Q03/Q04/Q05 remain pending; these checks are not repeated scientific campaign runs.

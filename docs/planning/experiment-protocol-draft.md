@@ -29,6 +29,12 @@ concurrently; stop load; allow a bounded drain interval; stop collectors; valida
 Make the baseline and loaded workload distribution comparable. Explicitly decide whether cached
 benign behavior needs a separate arm; do not mix cold and warm-cache observations silently.
 
+The current [bounded quiescence component](../experiments/quiescence.md) closes the main CPU/memory
+window before native control polling, retains capture, and validates consecutive native/kernel idle
+samples with a guarded captured DNS-work endpoint. Empty TCP ACK/FIN bookkeeping remains separate.
+This explicit interim observation boundary is not complete future/background drain or a frozen
+campaign CPU integration interval; later control/drain cost is not silently included in main CPU.
+
 Keep submitted rate and observed rate distinct. Record stream start/end times, sent/completed/timed
 out counts and unexpected DNS responses. Preserve output on interruption; mark incomplete runs
 invalid or failed. An absent result is not a zero. Reruns receive new identities and reference the

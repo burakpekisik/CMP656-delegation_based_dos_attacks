@@ -3,7 +3,11 @@
 from pathlib import Path
 
 from dns_mitigation_lab.config import ProjectConfig
-from dns_mitigation_lab.experiments.observations import observe_client_streams, observe_streams
+from dns_mitigation_lab.experiments.observations import (
+    observe_client_streams,
+    observe_quiescent_streams,
+    observe_streams,
+)
 from dns_mitigation_lab.experiments.plans import PlanError
 from dns_mitigation_lab.experiments.preflight import prepare_pair, read_pair
 
@@ -30,3 +34,11 @@ def client_check_pair(project: ProjectConfig, path: Path, pair_id: str) -> Path:
     plan, unit, _ = read_pair(project, path, pair_id)
     validate_exercise(plan, unit)
     return prepare_pair(project, path, pair_id, activity=observe_client_streams, purpose="client-check")
+
+
+def quiescence_check_pair(project: ProjectConfig, path: Path, pair_id: str) -> Path:
+    plan, unit, _ = read_pair(project, path, pair_id)
+    validate_exercise(plan, unit)
+    return prepare_pair(
+        project, path, pair_id, activity=observe_quiescent_streams, purpose="quiescence-check"
+    )

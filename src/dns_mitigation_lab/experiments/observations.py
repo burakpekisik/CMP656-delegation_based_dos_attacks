@@ -3,6 +3,7 @@
 import json
 import time
 
+from dns_mitigation_lab.experiments.quiescence import observe_quiescence, verify_quiet_capture
 from dns_mitigation_lab.experiments.streams import run_streams
 from dns_mitigation_lab.lab.smoke import LabError
 from dns_mitigation_lab.measurements.captures import Captures
@@ -11,7 +12,7 @@ from dns_mitigation_lab.measurements.dnsperf import MeasurementError
 from dns_mitigation_lab.measurements.resources import ResourceSampler
 
 
-def observe_streams(context: dict, *, collect_resources: bool = True) -> dict:
+def observe_streams(context: dict, *, collect_resources: bool = True, check_quiescence: bool = False) -> dict:
     summary = context["summary"]
     evidence = context["directory"] / "evidence"
     captures = Captures(context)
@@ -29,6 +30,7 @@ def observe_streams(context: dict, *, collect_resources: bool = True) -> dict:
         observation["resources"] = {"status": "not-requested", "purpose": "client-only functional validation"}
     error = None
     execution = None
+    resource_stop_attempted = False
     try:
         if resources:
             resources.prepare()
@@ -41,18 +43,39 @@ def observe_streams(context: dict, *, collect_resources: bool = True) -> dict:
         summary["execution"] = execution
         # A fixed observation interval is not proof that resolver work or retries have drained.
         time.sleep(2)
-    except (LabError, OSError, ValueError, KeyboardInterrupt) as exc:
+        if check_quiescence:
+            if resources:
+                resource_stop_attempted = True
+                observation["resources"] = resources.stop()
+            observation["resource_window_closed_wall_ns"] = time.time_ns()
+            observation["resource_window_closed_monotonic_ns"] = time.monotonic_ns()
+            observation["quiescence"] = observe_quiescence(context)
+    except (LabError, OSError, ValueError, KeyError, TypeError, KeyboardInterrupt) as exc:
         error = exc
         observation.update(status="failed", error=str(exc) or "Interrupted")
     finally:
         for name, collector in (("resources", resources), ("captures", captures)):
             if collector is None:
                 continue
+            if name == "resources" and resource_stop_attempted:
+                continue
             try:
                 observation[name] = collector.stop()
-            except (LabError, OSError, ValueError) as exc:
+            except (LabError, OSError, ValueError, KeyError, TypeError) as exc:
                 error = error or exc
                 observation.update(status="failed", **{name + "_error": str(exc)})
+        if not error and check_quiescence:
+            try:
+                checked = verify_quiet_capture(
+                    context["directory"], observation["quiescence"], observation["captures"]
+                )
+                observation["quiescence_validation"] = checked
+                (evidence / "quiescence-validation.json").write_text(json.dumps(checked, indent=2) + "\n")
+                if checked["status"] != "passed":
+                    raise LabError("DNS traffic occurred during the candidate quiescence interval")
+            except (LabError, OSError, ValueError) as exc:
+                error = exc
+                observation.update(status="failed", quiescence_error=str(exc))
         if not error:
             observation["status"] = "completed"
         (evidence / "observations.json").write_text(json.dumps(observation, indent=2) + "\n")
@@ -74,3 +97,7 @@ def observe_streams(context: dict, *, collect_resources: bool = True) -> dict:
 
 def observe_client_streams(context: dict) -> dict:
     return observe_streams(context, collect_resources=False)
+
+
+def observe_quiescent_streams(context: dict) -> dict:
+    return observe_streams(context, check_quiescence=True)
