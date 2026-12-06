@@ -177,6 +177,24 @@ def analyze_amplification(directory: Path, manifest: dict, addresses: dict) -> d
     tagged_bytes = sum(v["attack"]["ipv4_bytes"] for v in transport.values())
     return {
         "scope": "namespace-tagged counts within the recorded resolver observation window",
+        **(
+            {
+                "native_timeouts": {
+                    stream: {
+                        "reported_lost": data["lost"],
+                        "observed_records": len(data["timeout_events"]),
+                        "question_counts": dict(
+                            sorted(Counter(event["qname"] for event in data["timeout_events"]).items())
+                        ),
+                        "scope": "native verbose timeout questions; no per-ID association or latency",
+                    }
+                    for stream, data in native.items()
+                    if "timeout_events" in data
+                }
+            }
+            if any("timeout_events" in data for data in native.values())
+            else {}
+        ),
         "campaign_valid": False,
         "outstanding_work_drain": "not-verified",
         "incoming": {

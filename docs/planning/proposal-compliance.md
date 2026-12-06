@@ -6,6 +6,21 @@ directly on 2026-12-05. SHA-256:
 The PDF is local/ignored; this map records its requirements without replacing or modifying it.
 Section references below use the proposal's numbered sections, not repository document headings.
 
+## Native timeout/feedback correction (2026-12-06)
+
+The unchanged original PDF section3 requires retaining legitimate failures and observed input
+denominators. The native2.11.2 timeout format is now separate from completions/latency; observed
+timeout rows reconcile with reported loss, and benign questions join unanswered client packets.
+Matched ICMP type3/code3 feedback quoting captured resolver UDP packets remains transport evidence
+outside DNS input counts. Unknown/foreign/truncated feedback stays rejected; quiescence still
+blocks post-candidate ICMP. Missing historical timeout detail stays missing.
+
+592tests pass on Python3.11/3.13 with lint/config/package checks in the profile worktree. Fresh
+analysis of the unchanged signed Knot1000QPS pair71b84eee33 accepts108native timeouts and6matched
+feedback records alongside10000attackinputs/100expectedbenignanswers; delivery/headroom pass,
+335rawfiles stay unchanged and the earlier rejected analysis is retained. This does not establish
+campaign repetitions or mitigation causality. See [native records](../experiments/native-timeouts.md).
+
 ## Coverage
 
 | Proposal requirement | Current evidence | Status and remaining work |

@@ -14,6 +14,23 @@ from dns_mitigation_lab.measurements.dnsperf import MeasurementError, parse_dnsp
 CLIENT, RESOLVER = "172.30.56.5", "172.30.56.4"
 
 
+@pytest.mark.parametrize("foreign", [False, True])
+def test_native_verbose_timeout_rows_match_unanswered_client_questions(tmp_path, foreign):
+    queries = [query("b0.test.home.lan.", 1), query("b1.test.home.lan.", 2)]
+    frames = [frame(queries[0], 10), frame(response(queries[0]), 10.005, reply=True), frame(queries[1], 11)]
+    root = evidence(tmp_path, queries, frames, [("NOERROR", "b0.test.home.lan.", 0.01)])
+    path = root / "events/benign/stdout.txt"
+    name = "foreign.test.home.lan." if foreign else "b1.test.home.lan."
+    path.write_text(path.read_text().replace("[Status]", "> T " + name + " A\n[Status]"))
+    if foreign:
+        with pytest.raises(MeasurementError, match="timeout questions"):
+            analyze_client(root, RESOLVER, CLIENT)
+    else:
+        result = analyze_client(root, RESOLVER, CLIENT)
+        assert result["native_timeout_records"] == result["failures"]["timeout"] == 1
+        assert len(result["samples"]) == 1 and result["valid_expected_answers"] == 1
+
+
 def frame(message, stamp, *, reply=False, source=None):
     payload = message if isinstance(message, bytes) else message.to_wire()
     a, b = (RESOLVER, CLIENT) if reply else (CLIENT, RESOLVER)

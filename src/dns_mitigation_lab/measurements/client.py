@@ -138,6 +138,10 @@ def analyze_client(directory: Path, resolver_ip: str, client_ip: str, *, timeout
             responses[(item["qname"], item["response"]["rcode"])].append(item)
     if sum(len(q) for q in responses.values()) != native["completed"]:
         raise MeasurementError("On-time client wire responses/native completions differ")
+    if "timeout_events" in native and Counter(e["qname"] for e in native["timeout_events"]) != Counter(
+        r["qname"] for r in requests if r["response"] is None
+    ):
+        raise MeasurementError("Native timeout questions differ from unanswered client-wire questions")
     samples, failures = [], Counter()
     for event in native["events"]:
         queue = responses[(event["qname"], event["rcode"])]
@@ -174,6 +178,14 @@ def analyze_client(directory: Path, resolver_ip: str, client_ip: str, *, timeout
         "sent": native["sent"],
         "native_completed": native["completed"],
         "native_lost": native["lost"],
+        **(
+            {
+                "native_timeout_records": len(native["timeout_events"]),
+                "native_timeout_association": "matched unanswered questions; no timeout latency",
+            }
+            if "timeout_events" in native
+            else {}
+        ),
         "valid_expected_answers": len(samples),
         "valid_answer_success_rate": len(samples) / native["sent"],
         "failures": dict(failures),
