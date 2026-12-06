@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from dns_mitigation_lab.measurements import runtime as module
-from dns_mitigation_lab.measurements.runtime import census, validate_runtime
+from dns_mitigation_lab.measurements.runtime import census, validate_runtime, validate_runtime_completion
 
 
 def frame(cpu=0, stamp=1001):
@@ -163,6 +163,38 @@ def test_archived_runtime_coverage_requires_actual_processes_in_common_send_wind
         assert set(result["in_common_send_window_samples"].values()) == {2}
         assert result["native_dnsperf_samples"] == {"benign": 2, "attack": 2}
         assert not result["campaign_valid"]
+
+
+@pytest.mark.parametrize(
+    "change", [None, "missing", "failed", "error", "records", "rounds", "duplicate", "missing-round"]
+)
+def test_runtime_terminal_proof_requires_successful_shutdown_and_complete_rounds(tmp_path, change):
+    root = tmp_path / "evidence/runtime-affinity"
+    root.mkdir(parents=True)
+    roles = {"resolver": "r", "client": "c"}
+    (root / "metadata.json").write_text(json.dumps({"containers": roles}))
+    samples = [{"stdout": f"{i:04d}-{role}.stdout"} for i in range(2) for role in roles]
+    terminal = {"status": "completed", "rounds": 2, "records": 4}
+    if change == "failed":
+        terminal["status"] = "failed"
+    elif change == "error":
+        terminal["error"] = "collector did not terminate"
+    elif change == "records":
+        terminal["records"] = 3
+    elif change == "rounds":
+        terminal["rounds"] = True
+    elif change == "duplicate":
+        samples[-1] = samples[0]
+    elif change == "missing-round":
+        samples[-1]["stdout"] = "0002-client.stdout"
+    if change != "missing":
+        (root / "manifest.json").write_text(json.dumps(terminal))
+    (root / "samples.jsonl").write_text("".join(json.dumps(s) + "\n" for s in samples))
+    if change:
+        with pytest.raises((ValueError, FileNotFoundError)):
+            validate_runtime_completion(tmp_path)
+    else:
+        assert validate_runtime_completion(tmp_path) is None
 
 
 @pytest.mark.skipif(

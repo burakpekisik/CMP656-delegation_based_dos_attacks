@@ -28,6 +28,8 @@ it makes a plan stale. Compilation caches verified completed builds without over
 attempts. Each phase copies its actual artifacts into `evidence/` and mounts the exact binary
 read-only at `/opt/cmp656/task-affinity` in every role. Offline analysis verifies those mounts and
 the archived toolchain/source/binary evidence rather than compiling or executing recorded code.
+It also requires a completed collector terminal manifest with exact sample counts and every role
+once in every contiguous round; valid samples alone do not establish successful collector shutdown.
 
 The probe observes its caller's existing PID namespace. It records native PID/TID, name and kernel
 `Cpus_allowed_list` for all observed tasks, plus its own PID/mask and CPU time. It excludes its own

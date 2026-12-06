@@ -154,6 +154,28 @@ class RuntimeAffinity:
             (self.root / "manifest.json").write_text(json.dumps(state, indent=2) + "\n")
 
 
+def validate_runtime_completion(directory: Path) -> None:
+    """Require a successful collector shutdown and every role in every archived round."""
+    root = directory / "evidence/runtime-affinity"
+    terminal = json.loads((root / "manifest.json").read_text())
+    roles = json.loads((root / "metadata.json").read_text())["containers"]
+    samples = [json.loads(line) for line in (root / "samples.jsonl").read_text().splitlines()]
+    if (
+        terminal.get("status") != "completed"
+        or "error" in terminal
+        or type(terminal.get("rounds")) is not int
+        or terminal["rounds"] < 1
+        or type(terminal.get("records")) is not int
+        or terminal["records"] != len(samples)
+        or not roles
+        or terminal["rounds"] * len(roles) != len(samples)
+    ):
+        raise ValueError("Runtime collector terminal status/counts are incomplete")
+    expected = {f"{number:04d}-{role}.stdout" for number in range(terminal["rounds"]) for role in roles}
+    if {sample["stdout"] for sample in samples} != expected:
+        raise ValueError("Runtime collector has missing or duplicated round/role evidence")
+
+
 def validate_runtime(directory: Path) -> dict:
     root = directory / "evidence/runtime-affinity"
     metadata = json.loads((root / "metadata.json").read_text())

@@ -343,3 +343,13 @@ Observer CPU is material and explicitly included in role totals; reported proces
 only partial overhead and is not silently subtracted. This is placement instrumentation, not clean
 mitigation-cost or headroom calibration, continuous affinity or exclusive bare-metal proof. The
 campaign, rates/profile/tail comparisons and Q01/Q02/Q03/Q04/Q05 still require their own validation.
+
+## Follow-up: terminal runtime collector integrity
+
+Freshly compared with original PDF sections 2/3's traceable container/packet observations, offline
+runtime analysis now requires the collector's completed terminal manifest and exact record/round
+cardinality, including every role once in every contiguous round. Missing, failed or contradictory
+shutdown evidence cannot be promoted into a completed analysis merely because some samples pass.
+450 tests pass on Python 3.11/3.13 with lint/config/package checks. All five immutable runtime pairs
+produce byte-identical reports under the stricter check; all 2,908 raw files remain unchanged. No
+new DNS traffic or campaign validity claim is introduced. High-rate calibration and Q01–Q05 remain.

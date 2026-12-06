@@ -23,7 +23,7 @@ from dns_mitigation_lab.measurements.delivery import analyze_delivery
 from dns_mitigation_lab.measurements.network import ipv4, udp
 from dns_mitigation_lab.measurements.pcap import read_pcap
 from dns_mitigation_lab.measurements.resources import summarize
-from dns_mitigation_lab.measurements.runtime import validate_runtime
+from dns_mitigation_lab.measurements.runtime import validate_runtime, validate_runtime_completion
 from dns_mitigation_lab.models import Stage
 from dns_mitigation_lab.workloads.bundles import verify_bundle
 
@@ -240,6 +240,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
             resources = {**raw_resources, "roles": roles}
         runtime = {"status": "not-recorded"}
         if original["kind"] == "paired-runtime-check":
+            validate_runtime_completion(directory)
             runtime = validate_runtime(directory)
             if runtime != observations["runtime_affinity"]:
                 raise AnalysisError("Runtime task assessment differs from its archived proof")
