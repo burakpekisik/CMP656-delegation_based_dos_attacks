@@ -483,3 +483,16 @@ Q03/Q04/Q05. Native-profile/arm calibration, frozen interpretation of dominant R
 versions/targets and actual repeated mitigation-cost measurements remain. See
 [ADR 0024](../decisions/0024-clean-signed-rate-pilots.md) and
 [signed measurements](../experiments/signed-measurements.md).
+
+
+## Follow-up: explicit native profile/arm pilot matrix
+
+The original unchanged PDF sections 2/3 were freshly reread. Two candidate pilot configurations now
+retain all required native profile requests across unsigned/clean signed arms. Each arm plans 300
+pairs:260 supported and40 unavailable Knot repetitions across four rates. Every supported cell
+retains five planned repetitions and matched baseline/load phases.576 tests pass with lint/config/
+package checks. These are preparation/capability assertions, not measured capacity or campaign
+repetitions. Native safeguards, original inputs and explicit signed validation treatment remain.
+No new measurement is claimed by this configuration step. Full profile/arm capacity evidence,
+Q03/Q04/Q05 freeze and actual repeated costs remain. See
+[profile calibration](../experiments/profile-calibration.md).

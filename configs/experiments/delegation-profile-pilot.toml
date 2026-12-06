@@ -1,0 +1,16 @@
+schema_version = 1
+
+[experiment]
+id = "delegation-profile-pilot"
+stage = "pilot"
+resolvers = ["bind-9.18", "bind-9.20", "unbound", "knot-6", "powerdns"]
+profiles = ["default", "tightened", "relaxed"]
+scenario = "nrdelegation-reproduction"
+target_mode = "isolated-sink"
+dnssec_mode = "unsigned"
+
+# Capability/pacing/headroom candidates; unsupported Knot profiles remain unavailable.
+[workload]
+attack_qps = [25, 100, 500, 1000]
+benign_qps = 5
+duration_seconds = 10
