@@ -381,16 +381,30 @@ def _write_protocol(project: ProjectConfig, analyses: list[Path], output: Path |
     return directory
 
 
+def read_protocol_snapshot(directory: Path, *, require_frozen: bool = True) -> dict:
+    """Read an archived contract without relabeling its original sources as today's execution code."""
+    manifest = json.loads((directory / "manifest.json").read_text())
+    result = json.loads((directory / "protocol.json").read_text())
+    if (
+        manifest["schema_version"] != 1
+        or manifest["kind"] != "protocol-publication"
+        or manifest["status"] != "completed"
+        or manifest["protocol_sha256"] != digest(directory / "protocol.json")
+        or result["schema_version"] != 1
+        or result["kind"] != "mitigation-cost-protocol"
+    ):
+        raise ProtocolError("Protocol publication is incomplete or changed")
+    identity = {k: v for k, v in result.items() if k != "protocol_id"}
+    if result["protocol_id"] != "protocol-" + hashlib.sha256(encoded(identity)).hexdigest()[:24]:
+        raise ProtocolError("Protocol content identity differs from its archived bytes")
+    if require_frozen and (result["status"] != "frozen" or result["execution_ready"] is not True):
+        raise ProtocolError("Protocol snapshot is draft and cannot authorize a study")
+    return result
+
+
 def load_frozen_protocol(project: ProjectConfig, directory: Path) -> dict:
     try:
-        manifest = json.loads((directory / "manifest.json").read_text())
-        result = json.loads((directory / "protocol.json").read_text())
-        if (
-            manifest["kind"] != "protocol-publication"
-            or manifest["status"] != "completed"
-            or manifest["protocol_sha256"] != digest(directory / "protocol.json")
-        ):
-            raise ProtocolError("Protocol publication is incomplete or changed")
+        result = read_protocol_snapshot(directory)
         current = build_protocol(project, [Path(e["analysis"]) for e in result["capacity_evidence"]])
         if encoded(current) != encoded(result) or result["execution_ready"] is not True:
             raise ProtocolError("Protocol is draft, stale or inconsistent with current immutable evidence")

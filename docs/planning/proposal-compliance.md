@@ -23,6 +23,19 @@ campaign repetitions or mitigation causality. See [native records](../experiment
 
 ## Coverage
 
+### Registered native study dispatch (2026-12-06)
+
+Original PDF sections1–3 were reread from the unchanged source PDF. The registered study path now
+uses the existing paired native engine, full reproduction records, clean optional signed zones,
+cache preparation, concurrent streams and independent raw observations. Explicit study identities,
+frozen protocol copies and per-campaign actual sink settings are checked before valid journal
+credit. Legitimate failures remain measurements; invalid infrastructure conditions remain invalid.
+Synthetic tests cover archived classification, setup failures, fresh registered identities, stop
+boundaries and cleanup guards. Native capacity remains in progress; no study repetitions are
+claimed. Scoped interrupted-attempt recovery, final current-source capacity reanalysis, frozen
+protocol publication, five actual pairs per supported cell and aggregate mitigation-cost plots
+remain pending. See [ADR0028](../decisions/0028-native-study-dispatch-and-archived-validity.md).
+
 | Proposal requirement | Current evidence | Status and remaining work |
 | --- | --- | --- |
 | Sections 1/3: mitigation cost to legitimate clients is the main contribution. | [Protocol draft](experiment-protocol-draft.md), paired baseline/load plan and validated bounded expected-answer/client-latency observations. | Research objective preserved; calibrated repeated mitigation-cost inference remains pending. |

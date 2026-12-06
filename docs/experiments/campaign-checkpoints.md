@@ -7,13 +7,15 @@ two hashed study plans and a combined schedule. It starts no Docker container or
 ```bash
 uv run --locked dns-lab campaign register --protocol <frozen-protocol-directory>
 uv run --locked dns-lab campaign status --campaign <campaign-control-directory>
+uv run --locked dns-lab campaign run --campaign <campaign-control-directory> --max-attempts 1
 ```
 
 The supported matrix has130 planned paired observations at five repetitions:13 native cells in
 each of two DNSSEC arms.20 unsupported planned Knot pairs remain explicit. A recorded seed hashes
 cell/profile/repetition/rate and DNSSEC arm into a combined interleaved order. Random plan IDs do
 not determine condition order. Each unit still executes its baseline immediately before its load;
-this registration step does not execute either phase. A completion manifest binds the copied
+registration alone does not execute either phase. The explicit `run` command dispatches whole
+pairs through the existing native measurement pipeline. A completion manifest binds the copied
 protocol, plans, schedule and current source inventory. Changed registration/source/evidence is
 rejected, and existing output directories are not overwritten.
 
@@ -35,8 +37,9 @@ original planned pair reference before a future native dispatch. This makes an i
 identifiable even if the controller stops before it records an outcome. Resume keeps that planned
 pair first. A new retry gets a new namespace/raw directory; it does not overwrite or continue inside
 the earlier attempt. An unresolved active attempt requires recovery, and unverified cleanup blocks
-another dispatch. Native cleanup/recovery is the next integration step, not an assumption that a
-released process lock proves all Docker children stopped.
+another dispatch. Native pair cleanup and independently scoped Docker object absence checks
+are required. Explicit orphan recovery remains a subsequent integration step; a released process
+lock does not prove all Docker children stopped.
 
 Rejected attempts retain `invalid`/`failed` classifications and explicit reasons. At most three
 attempts may serve one planned pair; exhausting the budget requires diagnosis and never fabricates
@@ -47,13 +50,23 @@ repetitions. Legitimate-client failures will remain measured outcomes inside oth
 
 Status is journal progress, including interrupted attempts and unpublished files. Final aggregation
 still needs to revalidate actual measurement archives. Registration/checkpoints alone neither
-complete the campaign nor produce mitigation-cost results. Native dispatch, scoped recovery and
-campaign-wide kernel equality remain a separate integration; no `campaign run` command is claimed
-yet. See [ADR0027](../decisions/0027-immutable-study-registration-and-checkpoints.md).
+complete the campaign nor produce mitigation-cost results. Native dispatch and
+campaign-wide kernel equality are described in
+[ADR0028](../decisions/0028-native-study-dispatch-and-archived-validity.md).
+The first actual prepared sink read binds the campaign's kernel settings before observers start;
+every phase must match it and the frozen host/native environment. A raw archive retains the
+binding event, protocol snapshot and separate producer/parser identities. Archived classification
+does not compare yesterday's experimental recipe to today's configuration.
+
+Use `--stop-file <path>` to request a stop between complete pairs; the default is `STOP` in the
+campaign control directory. `--max-attempts` bounds dispatches, including rejected attempts.
+Neither mechanism truncates an active baseline/load pair. Source changes still stale a prospective
+registration. Legitimate failures are retained; failed pacing/headroom/treatment checks cannot
+be silently credited. See [ADR0027](../decisions/0027-immutable-study-registration-and-checkpoints.md).
 
 ## Validation
 
-649 tests pass on Python3.11/3.13 with lint/config/package checks. Synthetic control fixtures test
+680 tests pass on Python3.11/3.13 with lint/config/package checks. Synthetic control fixtures test
 the130-pair/20-unavailable matrix, seed/arm interleaving, fresh retries, interrupted active attempts,
 cleanup guards, duplicate controllers, cross-worktree lab locking, three-attempt exhaustion,
 partial publication, changed registration/event bytes, stale parser evidence and pilot rejection.

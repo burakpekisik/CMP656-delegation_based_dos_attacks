@@ -33,6 +33,7 @@ from dns_mitigation_lab.experiments.planning import build_plan
 from dns_mitigation_lab.experiments.plans import PlanError
 from dns_mitigation_lab.experiments.preflight import preflight_pair
 from dns_mitigation_lab.experiments.protocol import ProtocolError, write_protocol
+from dns_mitigation_lab.experiments.study import run_campaign
 from dns_mitigation_lab.lab.delegation import verify_delegation
 from dns_mitigation_lab.lab.loopback import audit_loopback
 from dns_mitigation_lab.lab.smoke import LabError, prepare, smoke
@@ -48,7 +49,7 @@ def main(argv: list[str] | None = None) -> int:
     actions = config.add_subparsers(dest="action", required=True)
     validate = actions.add_parser("validate", help="Validate configuration without starting the lab")
     validate.add_argument("--root", type=Path, default=Path.cwd(), help="Project root (default: cwd)")
-    campaign = commands.add_parser("campaign", help="Register or inspect source-bound study checkpoints")
+    campaign = commands.add_parser("campaign", help="Register, inspect or execute source-bound study pairs")
     campaign_actions = campaign.add_subparsers(dest="action", required=True)
     registration = campaign_actions.add_parser(
         "register", help="Register a frozen protocol without running DNS"
@@ -59,6 +60,13 @@ def main(argv: list[str] | None = None) -> int:
     status = campaign_actions.add_parser("status", help="Inspect immutable schedule and attempt journal")
     status.add_argument("--root", type=Path, default=Path.cwd())
     status.add_argument("--campaign", type=Path, required=True)
+    run = campaign_actions.add_parser(
+        "run", help="Execute complete registered study pairs with checkpointed outcomes"
+    )
+    run.add_argument("--root", type=Path, default=Path.cwd())
+    run.add_argument("--campaign", type=Path, required=True)
+    run.add_argument("--max-attempts", type=int)
+    run.add_argument("--stop-file", type=Path)
     experiment = commands.add_parser("experiment", help="Plan paired mitigation-cost experiments")
     experiment_actions = experiment.add_subparsers(dest="action", required=True)
     plan = experiment_actions.add_parser("plan", help="Print a draft schedule without executing workloads")
@@ -144,6 +152,16 @@ def main(argv: list[str] | None = None) -> int:
     try:
         project = load_config(args.root)
         if args.command == "campaign":
+            if args.action == "run":
+                print(
+                    json.dumps(
+                        run_campaign(
+                            project, args.campaign, max_attempts=args.max_attempts, stop_file=args.stop_file
+                        ),
+                        indent=2,
+                    )
+                )
+                return 0
             result = (
                 {"campaign": str(register_campaign(project, args.protocol, args.output))}
                 if args.action == "register"

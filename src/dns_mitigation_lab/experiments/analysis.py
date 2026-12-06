@@ -29,6 +29,7 @@ from dns_mitigation_lab.measurements.pcap import read_pcap
 from dns_mitigation_lab.measurements.resources import summarize
 from dns_mitigation_lab.measurements.runtime import PROBE, validate_runtime, validate_runtime_completion
 from dns_mitigation_lab.measurements.signed import analyze_signed
+from dns_mitigation_lab.measurements.study import validate_study
 from dns_mitigation_lab.models import Stage
 from dns_mitigation_lab.provenance import checked_source_inventory
 from dns_mitigation_lab.resolvers.dnssec import verify_snapshot
@@ -121,6 +122,8 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
             "paired-runtime-check",
             "paired-rate-calibration",
             "paired-signed-rate-calibration",
+            "paired-campaign",
+            "paired-signed-campaign",
         }
         or original.get("status") != "completed"
     ):
@@ -129,8 +132,9 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
         if path.is_file():
             record(path)
     plan = read(root / "attempt-plan.json")
-    if plan["stage"] != "pilot":
-        raise AnalysisError("Only bounded pilot archives are currently supported")
+    study = original["kind"] in {"paired-campaign", "paired-signed-campaign"}
+    if plan["stage"] != ("study" if study else "pilot"):
+        raise AnalysisError("Archive kind differs from its declared execution stage")
     record(root / "parent-plan.json")
     if inputs["parent-plan.json"] != original["parent_plan_sha256"]:
         raise AnalysisError("Archived parent plan hash mismatch")
@@ -138,8 +142,8 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
     if len(selected) != 1:
         raise AnalysisError("Ambiguous archived planned pair")
     unit = selected[0]
-    signed = original["kind"] == "paired-signed-rate-calibration"
-    calibration = original["kind"] in {"paired-rate-calibration", "paired-signed-rate-calibration"}
+    signed = original["kind"] in {"paired-signed-rate-calibration", "paired-signed-campaign"}
+    calibration = study or original["kind"] in {"paired-rate-calibration", "paired-signed-rate-calibration"}
     policy = plan.get("dnssec_policy")
     if policy is not None:
         if policy != dnssec_policy(policy["mode"]) or signed != (policy["mode"] == "owned-signed"):
@@ -151,9 +155,11 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
         "paired-runtime-check",
         "paired-rate-calibration",
         "paired-signed-rate-calibration",
+        "paired-campaign",
+        "paired-signed-campaign",
     }
     if calibration:
-        validate_calibration(plan, unit)
+        validate_calibration(plan, unit, expected_stage="study" if study else "pilot")
     if [p["phase"] for p in original["phases"]] != ["idle-baseline", "loaded"]:
         raise AnalysisError("Archive lacks one ordered matched baseline/load pair")
     if len(unit["phases"]) != 2:
@@ -337,12 +343,26 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
         raise AnalysisError("Raw evidence inventory changed during analysis")
     baseline, loaded = (p["client"] for p in phases)
     kernel_pair = paired_sink_settings(phases)
+    contract = validate_study(root, original, plan, unit, phases) if study else None
     a, b = baseline["median_valid_client_latency_seconds"], loaded["median_valid_client_latency_seconds"]
     report = {
         "schema_version": 1,
-        "kind": "rate-pilot-pair-analysis" if calibration else "bounded-windowed-pair-analysis",
+        "kind": "study-pair-analysis"
+        if study
+        else "rate-pilot-pair-analysis"
+        if calibration
+        else "bounded-windowed-pair-analysis",
         "status": "completed",
-        "campaign_valid": False,
+        "campaign_valid": contract["status"] == "passed" if study else False,
+        **(
+            {
+                "study_validity": contract,
+                "campaign_id": contract["campaign_id"],
+                "protocol_id": contract["protocol_id"],
+            }
+            if study
+            else {}
+        ),
         "bounded_delivery_valid": all(p["delivery"]["status"] == "passed" for p in phases),
         "raw_run_id": original["run_id"],
         **({"dnssec_policy": policy} if policy is not None else {}),
@@ -353,16 +373,20 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
             "valid_success_rate_difference": loaded["valid_answer_success_rate"]
             - baseline["valid_answer_success_rate"],
             "median_valid_latency_difference_seconds": b - a if a is not None and b is not None else None,
-            "interpretation": "descriptive bounded pair only; no calibrated mitigation-cost inference",
+            "interpretation": "paired study observation; repeated-cell aggregation remains required"
+            if study
+            else "descriptive bounded pair only; no calibrated mitigation-cost inference",
         },
         "limitations": [
             "native outstanding-work drain not verified",
             "tagged attributable observation-window subset",
             "capture packets are not established physical-wire packets",
-            "short pilot samples; no campaign/tail inference",
+            "short observation windows; no robust tail inference"
+            if study
+            else "short pilot samples; no campaign/tail inference",
         ],
     }
-    processed = project.paths_for(Stage.PILOT).processed.resolve()
+    processed = project.paths_for(Stage.STUDY if study else Stage.PILOT).processed.resolve()
     destination = (output or processed / (root.name + "-analysis-" + uuid4().hex[:10])).resolve()
     if (
         not processed.is_relative_to(project.root)

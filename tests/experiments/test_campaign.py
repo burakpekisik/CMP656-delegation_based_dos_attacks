@@ -42,7 +42,7 @@ def valid_outcome(session, spec, directory):
         "analysis_source_sha256": session.protocol["source_sha256"],
     }
     (directory / "manifest.json").write_text(json.dumps(manifest))
-    return {"status": "valid", "analysis": str(directory)}
+    return {"status": "valid", "analysis": str(directory), "cleanup_verified": True}
 
 
 def test_registration_keeps_seeded_interleaved_arms_repetitions_and_unsupported_gaps(registered):
@@ -56,6 +56,16 @@ def test_registration_keeps_seeded_interleaved_arms_repetitions_and_unsupported_
     state = module.campaign_state(project, directory)
     assert state["journal_valid_pairs"] == 0 and not state["recorded_complete"]
     assert manifest["campaign_complete"] is False
+
+
+def test_valid_credit_does_not_override_a_failed_cleanup(registered, tmp_path):
+    project, directory = registered
+    with module.CampaignSession(project, directory) as session:
+        spec = session.begin_next()
+        outcome = valid_outcome(session, spec, tmp_path / "synthetic-analysis")
+        outcome["cleanup_verified"] = False
+        with pytest.raises(module.CampaignError, match="cleanup"):
+            session.finish(spec, outcome)
 
 
 def test_order_does_not_depend_on_random_registration_plan_ids(registered):

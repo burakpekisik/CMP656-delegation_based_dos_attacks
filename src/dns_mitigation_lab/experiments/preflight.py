@@ -124,15 +124,16 @@ def _phase(
     activity=None,
     affinity_probe=None,
     zone_preparer=None,
+    prepared_callback=None,
 ) -> Path:
     directory.mkdir()
     summary = {
-        "kind": "phase-exercise" if activity else "phase-preflight",
+        "kind": "phase-study" if prepared_callback else "phase-exercise" if activity else "phase-preflight",
         "status": "running",
         "run_id": phase["run_id"],
         "phase": phase["phase"],
         "workload_executed": False,
-        "execution_ready": False,
+        "execution_ready": prepared_callback is not None,
         "started_at": datetime.now(UTC).isoformat(),
     }
     manifest = directory / "summary.json"
@@ -351,19 +352,20 @@ def _phase(
         # Preflight ends without further DNS; exercise starts only after the final observing reset.
         verify_bundle(bundle)
         if activity:
-            summary["execution"] = activity(
-                {
-                    "phase": phase,
-                    "summary": summary,
-                    "directory": directory,
-                    "compose": compose,
-                    "env": env,
-                    "addresses": addresses,
-                    "placement": placement,
-                    "containers": by_role,
-                    "adapter": adapter,
-                }
-            )
+            context = {
+                "phase": phase,
+                "summary": summary,
+                "directory": directory,
+                "compose": compose,
+                "env": env,
+                "addresses": addresses,
+                "placement": placement,
+                "containers": by_role,
+                "adapter": adapter,
+            }
+            if prepared_callback:
+                summary["study_preparation"] = prepared_callback(context)
+            summary["execution"] = activity(context)
             verify_bundle(bundle)
             summary["native_activity_after"] = snapshot_activity(
                 adapter, execute, directory / "activity-after"
@@ -429,18 +431,58 @@ def prepare_pair(
     activity=None,
     purpose="preflight",
     zone_preparer=None,
+    attempt_id=None,
+    run_name=None,
+    campaign=None,
+    protocol_directory=None,
+    prepared_callback=None,
 ) -> Path:
     parent, _, raw = read_pair(project, parent_path, pair_id)
+    study = parent["stage"] == "study"
+    frozen = None
+    if study:
+        from dns_mitigation_lab.experiments.protocol import load_frozen_protocol
+
+        if (
+            not activity
+            or purpose not in {"campaign", "signed-campaign"}
+            or not campaign
+            or not protocol_directory
+            or not attempt_id
+            or not run_name
+            or not prepared_callback
+        ):
+            raise PlanError(
+                "Study execution requires registered identity, frozen protocol and preparation gates"
+            )
+        frozen = load_frozen_protocol(project, protocol_directory)
+        if (
+            campaign["protocol_id"] != frozen["protocol_id"]
+            or campaign["attempt_id"] != attempt_id
+            or campaign["planned_pair_id"] != pair_id
+        ):
+            raise PlanError("Study registration/protocol/attempt identities differ")
+    elif any(
+        value is not None for value in (attempt_id, run_name, campaign, protocol_directory, prepared_callback)
+    ):
+        raise PlanError("Study execution metadata cannot relabel a pilot")
     signed = parent["dnssec_policy"]["mode"] == "owned-signed"
-    signed_purposes = {"dnssec-check", "signed-rate-calibration"}
+    signed_purposes = {"dnssec-check", "signed-rate-calibration", "signed-campaign"}
     if signed != (purpose in signed_purposes) or signed != (zone_preparer is not None):
         raise PlanError("Signed execution requires its explicit treatment, purpose and zone derivation")
-    attempt, unit = rebase_plan(parent, pair_id)
+    attempt, unit = rebase_plan(parent, pair_id, fresh_id=attempt_id)
     token = attempt["plan_id"][1:]
-    run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ-") + purpose + "-" + token[:10]
-    directory = project.paths_for("pilot" if activity else "smoke").raw / run_id
+    run_id = run_name or datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ-") + purpose + "-" + token[:10]
+    if not re.fullmatch(r"[0-9]{8}T[0-9]{6}Z-" + re.escape(purpose) + "-" + token[:10], run_id):
+        raise PlanError("Attempt raw directory differs from its allocated native namespace")
+    directory = project.paths_for("study" if study else "pilot" if activity else "smoke").raw / run_id
     directory.mkdir(parents=True)
     (directory / "parent-plan.json").write_bytes(raw)
+    if study:
+        (directory / "protocol").mkdir()
+        for filename in ("protocol.json", "manifest.json"):
+            shutil.copyfile(protocol_directory / filename, directory / "protocol" / filename)
+        attempt["campaign"] = campaign
     attempt["purpose"] = "bounded-" + purpose + "-only" if activity else "paired-preflight-only"
     if purpose == "dnssec-check":
         attempt["dnssec_treatment"] = {
@@ -458,6 +500,8 @@ def prepare_pair(
                 "rate-calibration": "paired-rate-calibration",
                 "signed-rate-calibration": "paired-signed-rate-calibration",
                 "dnssec-check": "paired-dnssec-check",
+                "campaign": "paired-campaign",
+                "signed-campaign": "paired-signed-campaign",
             }.get(purpose, "paired-bounded-exercise")
             if activity
             else "paired-experiment-preflight"
@@ -467,8 +511,9 @@ def prepare_pair(
         "parent_plan_sha256": hashlib.sha256(raw).hexdigest(),
         "parent_pair_id": pair_id,
         "dnssec_policy": parent["dnssec_policy"],
+        **({"campaign": campaign} if study else {}),
         "attempt_pair_id": unit["pair_id"],
-        "execution_ready": False,
+        "execution_ready": study,
         "workload_executed": False,
         "started_at": datetime.now(UTC).isoformat(),
         "phases": [
@@ -496,6 +541,8 @@ def prepare_pair(
                         options["affinity_probe"] = affinity_probe
                     if zone_preparer:
                         options["zone_preparer"] = zone_preparer
+                    if prepared_callback:
+                        options["prepared_callback"] = prepared_callback
                     _phase(project, attempt_path, unit, phase, path, placement, **options)
                 else:
                     _phase(project, attempt_path, unit, phase, path, placement)

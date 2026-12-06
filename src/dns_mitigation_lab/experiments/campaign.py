@@ -6,6 +6,7 @@ import fcntl
 import hashlib
 import json
 import os
+import time
 from datetime import UTC, datetime
 from functools import wraps
 from pathlib import Path
@@ -201,6 +202,8 @@ def campaign_state(project: ProjectConfig, directory: Path) -> dict:
     manifest, schedule, _ = load_campaign(project, directory)
     rows = [{"sequence": r["sequence"], "status": "planned", "attempts": []} for r in schedule["units"]]
     active = None
+    kernel_reference = None
+    kernel_binding_event = None
     events = read_events(directory)
     for event in events:
         if event["campaign_id"] != manifest["campaign_id"]:
@@ -229,6 +232,11 @@ def campaign_state(project: ProjectConfig, directory: Path) -> dict:
             row["status"] = outcome["status"]
             row["attempts"][-1].update(outcome)
             active = None
+        elif event["type"] == "kernel-bound":
+            reference = event["reference"]
+            if not active or kernel_reference or reference["origin_attempt_id"] != active["attempt_id"]:
+                raise CampaignError("Kernel binding lacks its first active prepared attempt")
+            kernel_reference, kernel_binding_event = reference, event
         elif event["type"] != "checkpoint":
             raise CampaignError("Unknown campaign journal event")
     valid = sum(row["status"] == "valid" for row in rows)
@@ -239,6 +247,8 @@ def campaign_state(project: ProjectConfig, directory: Path) -> dict:
         "journal_valid_pairs": valid,
         "recorded_complete": valid == len(rows),
         "active_attempt": active,
+        "kernel_reference": kernel_reference,
+        "kernel_binding_event": kernel_binding_event,
         "units": rows,
         "events": len(events),
         "unpublished_journal_parts": [p.name for p in sorted((directory / "journal").glob("*.part"))],
@@ -333,6 +343,50 @@ class CampaignSession:
         return spec
 
     @_campaign_errors
+    def bind_kernel(self, spec: dict, prepared: dict) -> dict:
+        state = campaign_state(self.project, self.directory)
+        if state["active_attempt"] != spec or not prepared["phase"]["run_id"].startswith(
+            spec["attempt_id"] + "-u"
+        ):
+            raise CampaignError("Prepared kernel observation belongs to a different active attempt")
+        record = prepared["summary"]["sink_kernel"]
+        observed = record["observation"]
+        expected = self.protocol["environment"]
+        topology = json.loads((Path(spec["raw"]) / "docker-host-topology.json").read_text())
+        if (
+            record["status"] != "completed"
+            or observed["status"] != "passed"
+            or record["image"] != self.protocol["upstream"]["image"]
+            or record["container_id"] != prepared["containers"]["sink"]["Id"]
+            or observed["kernel"] != expected["host"]["accounting_host"]["KernelVersion"]
+            or prepared["placement"] != expected["placement"]
+            or topology != expected["topology"]
+            or set(observed["values"]) != set(self.protocol["validity_policy"]["sink_kernel"]["keys"])
+        ):
+            raise CampaignError("Prepared native kernel/topology differs from frozen study conditions")
+        reference = state["kernel_reference"]
+        if reference is None:
+            reference = {
+                "values": dict(observed["values"]),
+                "kernel": observed["kernel"],
+                "origin_attempt_id": spec["attempt_id"],
+                "origin_phase_run_id": prepared["phase"]["run_id"],
+                "bound_monotonic_ns": time.monotonic_ns(),
+                "native_stdout_sha256": record["stdout_sha256"],
+            }
+            event = self._event("kernel-bound", reference=reference)
+        else:
+            if observed["values"] != reference["values"] or observed["kernel"] != reference["kernel"]:
+                raise CampaignError("Actual sink ICMP settings changed within this campaign")
+            event = state["kernel_binding_event"]
+        return {
+            "campaign_id": self.manifest["campaign_id"],
+            "protocol_id": self.protocol["protocol_id"],
+            "kernel_reference": reference,
+            "binding_event": event,
+        }
+
+    @_campaign_errors
     def finish(self, spec: dict, outcome: dict) -> None:
         state = campaign_state(self.project, self.directory)
         if state["active_attempt"] != spec:
@@ -340,6 +394,8 @@ class CampaignSession:
         if outcome.get("status") not in {"valid", "invalid", "failed"}:
             raise CampaignError("Outcome must retain valid, invalid or failed classification")
         if outcome["status"] == "valid":
+            if outcome.get("cleanup_verified") is not True:
+                raise CampaignError("Valid measurement credit requires verified native cleanup")
             path = Path(outcome["analysis"])
             manifest = json.loads((path / "manifest.json").read_text())
             report = json.loads((path / "analysis.json").read_text())
@@ -367,7 +423,6 @@ class CampaignSession:
             outcome = {
                 **outcome,
                 "analysis_manifest_sha256": digest(path / "manifest.json"),
-                "cleanup_verified": True,
             }
         elif not outcome.get("error"):
             raise CampaignError("Rejected attempts must retain their error/invalidity reason")

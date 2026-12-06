@@ -10,9 +10,13 @@ from dns_mitigation_lab.workloads.dnssec import sign_workload_zones
 from dns_mitigation_lab.workloads.pacing import stream_limit
 
 
-def validate_calibration(plan: dict, unit: dict) -> None:
-    if plan["stage"] != "pilot" or plan["target_policy"]["mode"] != "isolated-sink":
-        raise PlanError("Rate calibration requires a pilot plan with the isolated lab sink")
+def validate_calibration(plan: dict, unit: dict, *, expected_stage="pilot") -> None:
+    if (
+        expected_stage not in {"pilot", "study"}
+        or plan["stage"] != expected_stage
+        or plan["target_policy"]["mode"] != "isolated-sink"
+    ):
+        raise PlanError("Controlled rate execution requires its explicit stage and isolated lab sink")
     baseline, loaded = unit["phases"]
     if (
         baseline["phase"] != "idle-baseline"
