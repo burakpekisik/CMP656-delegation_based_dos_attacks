@@ -29,6 +29,8 @@ def test_derived_analysis_is_separate_immutable_and_uses_observed_inputs(pair_ar
         report["phases"][1]["amplification"]["expansion"]["tagged_upstream_dns_queries_per_attack_input"] == 3
     )
     assert report["phases"][0]["resources"] == {"status": "not-requested"}
+    assert "dnssec_policy" not in report
+    assert all("dnssec" not in phase for phase in report["phases"])
     assert not report["campaign_valid"]
     # This fixture deliberately has only one input per stream, rather than the nominal 3/6.
     assert report["bounded_delivery_valid"] is False
@@ -42,6 +44,33 @@ def test_derived_analysis_is_separate_immutable_and_uses_observed_inputs(pair_ar
     with pytest.raises(AnalysisError):
         analyze_pair(project, root, output)
     assert snapshot(output) == saved and snapshot(root) == before
+
+
+@pytest.mark.parametrize(
+    "kind,policy",
+    [
+        ("paired-client-check", {"mode": "owned-signed"}),
+        ("paired-signed-rate-calibration", None),
+        ("paired-client-check", {"mode": "automatic"}),
+    ],
+)
+def test_archived_dnssec_arm_cannot_be_invented_or_relabeled(pair_archive, kind, policy):
+    project, root = pair_archive()
+    summary = json.loads((root / "summary.json").read_text())
+    summary["kind"] = kind
+    (root / "summary.json").write_text(json.dumps(summary))
+    for name in ("parent-plan.json", "attempt-plan.json"):
+        data = json.loads((root / name).read_text())
+        if policy is not None:
+            data["dnssec_policy"] = policy
+        (root / name).write_text(json.dumps(data))
+    summary["parent_plan_sha256"] = hashlib.sha256((root / "parent-plan.json").read_bytes()).hexdigest()
+    (root / "summary.json").write_text(json.dumps(summary))
+    before = snapshot(root)
+    with pytest.raises(AnalysisError, match="DNSSEC|signed"):
+        analyze_pair(project, root)
+    assert snapshot(root) == before
+    assert not project.paths_for("pilot").processed.exists()
 
 
 def test_changed_checkout_configuration_does_not_invalidate_archived_experiment(pair_archive):

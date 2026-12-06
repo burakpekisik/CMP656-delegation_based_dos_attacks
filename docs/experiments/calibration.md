@@ -10,7 +10,9 @@ make experiment-analyze EVIDENCE=<completed-rate-pair-directory>
 ```
 
 The supplied candidate ladder is 25/100/500/1,000 attack QPS, five benign QPS and ten seconds, with
-all five default selections. The planner retains at least five repetitions, but executing individual
+all five default selections. An explicit [owned signed arm](signed-measurements.md) uses
+`delegation-signed-rate-pilot` with clean signed original zones and native validation controls.
+The planner retains at least five repetitions, but executing individual
 pilot cells does not complete those repetitions or freeze campaign parameters. The runner accepts
 only pilot/isolated-sink plans, matched baseline/load pairs, 10–30 seconds, benign rates at most ten
 and attack rates at most 1,000, with at most 10,000 nominal inputs per stream. Other profiles may be

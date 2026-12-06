@@ -7,6 +7,7 @@ import hashlib
 import json
 import re
 import shutil
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
@@ -18,6 +19,7 @@ from dns_mitigation_lab.experiments.plans import PlanError, validated_phase
 from dns_mitigation_lab.experiments.probes import build_task_probe
 from dns_mitigation_lab.lab.delegation import wait_benign
 from dns_mitigation_lab.lab.loopback import tool_versions
+from dns_mitigation_lab.lab.query import positive_probe
 from dns_mitigation_lab.lab.smoke import (
     LabError,
     _check_network_available,
@@ -27,6 +29,7 @@ from dns_mitigation_lab.lab.smoke import (
     _run,
 )
 from dns_mitigation_lab.resolvers.activity import snapshot_activity
+from dns_mitigation_lab.resolvers.dnssec import snapshot_dnssec
 from dns_mitigation_lab.resolvers.factory import create_adapter
 from dns_mitigation_lab.workloads.bundles import verify_bundle
 from dns_mitigation_lab.workloads.dnssim import WorkloadError, materialize
@@ -96,12 +99,16 @@ def cache_preflight(adapter, execute, client, resolver_ip: str, output: Path) ->
     (output / "cache-refill.txt").write_text(refill)
     if not valid_answer(refill):
         raise LabError("Native cache refill did not recover the expected answer")
-    (output / "cache-final-reset.txt").write_text(adapter.reset_cache(execute))
+    reset_start = time.monotonic_ns()
+    reset_text = adapter.reset_cache(execute)
+    reset_end = time.monotonic_ns()
+    (output / "cache-final-reset.txt").write_text(reset_text)
     return {
         "proof": adapter.cache_proof,
         "final_reset_after_observing_queries": True,
         "final_reset": "native-acknowledged; no later DNS probe",
         "outstanding_work_drain": "not-verified",
+        "final_reset_coordinator_monotonic_ns": {"start": reset_start, "end": reset_end},
     }
 
 
@@ -157,6 +164,11 @@ def _phase(
             raise LabError("Served referral count differs from the complete materialized workload")
         if zone_preparer:
             signing = zone_preparer(config, bundle_data, pins["image"], directory)
+            diagnostic = json.loads(plan_path.read_text())["purpose"] == "bounded-dnssec-check-only"
+            if signing["diagnostic_control"] is not diagnostic or (
+                not diagnostic and signing["bogus_control"] is not None
+            ):
+                raise LabError("Signed workload must not contain the corrupted diagnostic control")
             summary["dnssec_signing"] = signing
             adapter.render(config, addresses["root"], dnssec_anchor=signing["root_ds"])
         else:
@@ -171,6 +183,7 @@ def _phase(
         summary.update(
             compose_project=name,
             target_policy=bundle_data["target_policy"],
+            dnssec_policy=bundle_data["dnssec_policy"],
             workload=bundle_data["workload"],
             placement=placement,
             generator_state="both containers idle; no dnsperf execution",
@@ -312,6 +325,22 @@ def _phase(
             _checked(["docker", "image", "inspect", adapter.config.image])
         )
         (directory / "tools-version.txt").write_text(tool_versions(by_role["client"]["Id"]))
+        summary["native_dnssec"] = snapshot_dnssec(
+            adapter, execute, directory / "dnssec-native", adapter.dnssec_anchor
+        )
+        if adapter.dnssec_anchor:
+            positive_start = time.monotonic_ns()
+            summary["dnssec_positive"] = positive_probe(
+                client,
+                addresses["resolver"],
+                addresses["client"],
+                placement["client"]["cpu"],
+                directory / "dnssec-positive.json",
+            )
+            summary["dnssec_positive_rpc_monotonic_ns"] = {
+                "start": positive_start,
+                "end": time.monotonic_ns(),
+            }
         summary["cache"] = cache_preflight(adapter, execute, client, addresses["resolver"], directory)
         summary["native_activity_before"] = snapshot_activity(adapter, execute, directory / "activity-before")
         # Preflight ends without further DNS; exercise starts only after the final observing reset.
@@ -396,9 +425,11 @@ def prepare_pair(
     purpose="preflight",
     zone_preparer=None,
 ) -> Path:
-    if zone_preparer and purpose != "dnssec-check":
-        raise PlanError("Signed zone preparation requires the explicit DNSSEC diagnostic purpose")
     parent, _, raw = read_pair(project, parent_path, pair_id)
+    signed = parent["dnssec_policy"]["mode"] == "owned-signed"
+    signed_purposes = {"dnssec-check", "signed-rate-calibration"}
+    if signed != (purpose in signed_purposes) or signed != (zone_preparer is not None):
+        raise PlanError("Signed execution requires its explicit treatment, purpose and zone derivation")
     attempt, unit = rebase_plan(parent, pair_id)
     token = attempt["plan_id"][1:]
     run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ-") + purpose + "-" + token[:10]
@@ -420,6 +451,7 @@ def prepare_pair(
                 "quiescence-check": "paired-quiescence-check",
                 "runtime-check": "paired-runtime-check",
                 "rate-calibration": "paired-rate-calibration",
+                "signed-rate-calibration": "paired-signed-rate-calibration",
                 "dnssec-check": "paired-dnssec-check",
             }.get(purpose, "paired-bounded-exercise")
             if activity
@@ -429,6 +461,7 @@ def prepare_pair(
         "run_id": run_id,
         "parent_plan_sha256": hashlib.sha256(raw).hexdigest(),
         "parent_pair_id": pair_id,
+        "dnssec_policy": parent["dnssec_policy"],
         "attempt_pair_id": unit["pair_id"],
         "execution_ready": False,
         "workload_executed": False,

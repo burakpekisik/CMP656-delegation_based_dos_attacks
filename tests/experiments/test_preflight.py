@@ -255,6 +255,7 @@ def test_partial_startup_always_attempts_teardown_and_reports_cleanup(planned, m
             for name in ("root.zone", "authority.zone", "benign.txt", "attack.txt")
         },
         "target_policy": {"sink_address": "172.30.56.6"},
+        "dnssec_policy": {"mode": "unsigned"},
         "workload": {"referrals": {"records": 1}},
     }
     (bundle / "manifest.json").write_text(json.dumps(manifest))

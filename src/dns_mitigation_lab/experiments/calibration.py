@@ -6,6 +6,7 @@ from dns_mitigation_lab.config import ProjectConfig
 from dns_mitigation_lab.experiments.observations import observe_streams
 from dns_mitigation_lab.experiments.plans import PlanError
 from dns_mitigation_lab.experiments.preflight import prepare_pair, read_pair
+from dns_mitigation_lab.workloads.dnssec import sign_workload_zones
 from dns_mitigation_lab.workloads.pacing import stream_limit
 
 
@@ -38,4 +39,13 @@ def observe_calibration(context: dict) -> dict:
 def calibration_pair(project: ProjectConfig, path: Path, pair_id: str) -> Path:
     plan, unit, _ = read_pair(project, path, pair_id)
     validate_calibration(plan, unit)
+    if plan["dnssec_policy"]["mode"] == "owned-signed":
+        return prepare_pair(
+            project,
+            path,
+            pair_id,
+            activity=observe_calibration,
+            purpose="signed-rate-calibration",
+            zone_preparer=sign_workload_zones,
+        )
     return prepare_pair(project, path, pair_id, activity=observe_calibration, purpose="rate-calibration")

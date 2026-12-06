@@ -187,6 +187,7 @@ def materialize(project: ProjectConfig, plan_path: Path, run_id: str, output: Pa
             "upstream": plan["upstream"],
             "network": plan["network"],
             "target_policy": policy,
+            "dnssec_policy": plan["dnssec_policy"],
             "plan_sha256": hashlib.sha256(plan_bytes).hexdigest(),
             "source_sha256": {name: hashlib.sha256(data).hexdigest() for name, data in inputs.items()},
             "files_sha256": {name: hashlib.sha256(text.encode()).hexdigest() for name, text in files.items()},

@@ -94,6 +94,8 @@ def pair_archive(project):
     def build(*, shared=False, missing_target=False, wrong_attack_type=False):
         config = load_config(project)
         plan = build_plan(config, load_experiment_config(config, "delegation-exercise"))
+        # Keep these synthetic archives as historical, pre-DNSSEC-policy evidence.
+        plan.pop("dnssec_policy")
         unit = next(u for u in plan["schedule"] if u["resolver"] == "bind-9.20")
         root = project / "data/pilot/raw/fixture-pair"
         root.mkdir(parents=True)

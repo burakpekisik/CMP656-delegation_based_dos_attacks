@@ -13,6 +13,7 @@ from dns_mitigation_lab.config import (
     ConfigError,
     ExperimentConfig,
     ProjectConfig,
+    dnssec_policy,
     load_resolver_config,
     load_upstream_config,
     target_policy,
@@ -106,6 +107,7 @@ def build_plan(project: ProjectConfig, experiment: ExperimentConfig, *, plan_id:
         "repetitions": project.study.repetitions,
         "upstream": upstream,
         "target_policy": target_policy(project, experiment.target_mode),
+        "dnssec_policy": dnssec_policy(experiment.dnssec_mode),
         "network": {"subnet": str(project.lab.subnet), "internal": project.lab.internal},
         "resolvers": {name: asdict(config) for name, config in resolvers.items()},
         "input_sha256": {

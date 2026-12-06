@@ -13,8 +13,9 @@ from pathlib import Path
 from uuid import uuid4
 
 import dns
+import dns.exception
 
-from dns_mitigation_lab.config import ProjectConfig
+from dns_mitigation_lab.config import ProjectConfig, dnssec_policy
 from dns_mitigation_lab.experiments.calibration import validate_calibration
 from dns_mitigation_lab.experiments.quiescence import verify_quiet_capture
 from dns_mitigation_lab.lab.loopback import capture_stats
@@ -26,8 +27,10 @@ from dns_mitigation_lab.measurements.network import ipv4, udp
 from dns_mitigation_lab.measurements.pcap import read_pcap
 from dns_mitigation_lab.measurements.resources import summarize
 from dns_mitigation_lab.measurements.runtime import PROBE, validate_runtime, validate_runtime_completion
+from dns_mitigation_lab.measurements.signed import analyze_signed
 from dns_mitigation_lab.models import Stage
 from dns_mitigation_lab.provenance import checked_source_inventory
+from dns_mitigation_lab.resolvers.dnssec import verify_snapshot
 from dns_mitigation_lab.workloads.bundles import verify_bundle
 
 
@@ -86,7 +89,7 @@ def analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None = N
         return _analyze_pair(project, evidence, output)
     except AnalysisError:
         raise
-    except (ValueError, OSError, KeyError, TypeError) as exc:
+    except (ValueError, OSError, KeyError, TypeError, dns.exception.DNSException) as exc:
         raise AnalysisError(f"Cannot analyze paired evidence: {exc}") from exc
 
 
@@ -116,6 +119,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
             "paired-quiescence-check",
             "paired-runtime-check",
             "paired-rate-calibration",
+            "paired-signed-rate-calibration",
         }
         or original.get("status") != "completed"
     ):
@@ -133,11 +137,19 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
     if len(selected) != 1:
         raise AnalysisError("Ambiguous archived planned pair")
     unit = selected[0]
-    calibration = original["kind"] == "paired-rate-calibration"
+    signed = original["kind"] == "paired-signed-rate-calibration"
+    calibration = original["kind"] in {"paired-rate-calibration", "paired-signed-rate-calibration"}
+    policy = plan.get("dnssec_policy")
+    if policy is not None:
+        if policy != dnssec_policy(policy["mode"]) or signed != (policy["mode"] == "owned-signed"):
+            raise AnalysisError("Archive kind differs from its declared DNSSEC treatment")
+    elif signed:
+        raise AnalysisError("Signed measurement lacks its explicit archived DNSSEC treatment")
     quiescent = original["kind"] in {
         "paired-quiescence-check",
         "paired-runtime-check",
         "paired-rate-calibration",
+        "paired-signed-rate-calibration",
     }
     if calibration:
         validate_calibration(plan, unit)
@@ -179,6 +191,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
             or bundle["network"] != plan["network"]
             or bundle["target_policy"] != plan["target_policy"]
             or bundle["target_policy"] != phase["target_policy"]
+            or bundle.get("dnssec_policy") != policy
         ):
             raise AnalysisError("Workload provenance differs from the archived attempt")
         network = read(directory / "network.json")
@@ -197,6 +210,25 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
         pinned = plan["resolvers"][unit["resolver"]]
         if any(native[k] != pinned[k] for k in ("version", "image", "platform")):
             raise AnalysisError("Archived native build differs from the pinned selection")
+        dnssec = None
+        if policy is not None:
+            if phase["dnssec_policy"] != policy or original["dnssec_policy"] != policy:
+                raise AnalysisError("Paired/phase DNSSEC treatment declarations differ")
+            if signed:
+                dnssec = analyze_signed(directory, bundle, phase, native, addresses, containers)
+            else:
+                if (directory / "signing-manifest.json").exists() or native["dnssec"] is not False:
+                    raise AnalysisError("Unsigned phase unexpectedly contains a signed/validating treatment")
+                for role in ("root", "authority"):
+                    if (
+                        sha256(directory / "config" / (role + ".zone"))
+                        != bundle["files_sha256"][role + ".zone"]
+                    ):
+                        raise AnalysisError("Unsigned served zones differ from their original bundle")
+                observed = verify_snapshot(directory / "dnssec-native", native["family"], None)
+                if observed != phase["native_dnssec"]:
+                    raise AnalysisError("Unsigned native DNSSEC configuration evidence differs")
+                dnssec = {"status": "passed", "policy": policy, "native": observed["native"]}
         observations = read(directory / "evidence/observations.json")
         if observations != phase["observations"] or observations["status"] != "completed":
             raise AnalysisError("Incomplete or inconsistent observation evidence")
@@ -279,6 +311,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
                 "resources": resources,
                 "quiescence": quiescence,
                 "runtime_affinity": runtime,
+                **({"dnssec": dnssec} if policy is not None else {}),
                 **({"calibration": assess_calibration(directory, delivery, set(ids))} if calibration else {}),
             }
         )
@@ -298,6 +331,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
         "campaign_valid": False,
         "bounded_delivery_valid": all(p["delivery"]["status"] == "passed" for p in phases),
         "raw_run_id": original["run_id"],
+        **({"dnssec_policy": policy} if policy is not None else {}),
         "selection": {k: unit[k] for k in ("resolver", "profile", "repetition", "scenario")},
         "phases": phases,
         "paired_benign": {

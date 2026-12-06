@@ -182,6 +182,7 @@ def main(argv: list[str] | None = None) -> int:
                 "delegation-runtime-check",
                 "delegation-rate-pilot",
                 "delegation-dnssec-check",
+                "delegation-signed-rate-pilot",
             )
         }
     except (ConfigError, PlanError) as exc:

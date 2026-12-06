@@ -30,8 +30,9 @@ validated too: [Knot support](docs/resolvers/knot.md), [ADR 0006](docs/decisions
 Its tight/relaxed query-budget profiles remain unsupported; [open questions](docs/open-questions.md)
 track that proposal gap and the required DNSSEC baseline decision. PowerDNS Recursor 5.4.9 and its
 three native profiles are validated: [PowerDNS support](docs/resolvers/powerdns.md),
-[ADR 0007](docs/decisions/0007-powerdns-native-evidence.md). The bounded common run engine is implemented below; next resolve protocol gaps and integrate
-validated signed workloads before the repeated measurement campaign.
+[ADR 0007](docs/decisions/0007-powerdns-native-evidence.md). The bounded common run engine and
+clean signed measurement arm are implemented below; next calibrate arms/profiles and freeze the
+remaining protocol conditions before the repeated measurement campaign.
 The [experiment planner](docs/experiments/planning.md) now builds seeded, paired baseline/load
 schedules with at least five repetitions, disjoint run namespace tokens and explicit missing
 capabilities. It does not execute workloads. Check [proposal compliance](docs/planning/proposal-compliance.md)
@@ -92,7 +93,15 @@ The [owned-root DNSSEC diagnostic](docs/experiments/dnssec.md) signs original re
 pinned native NSD interpretation and original BIND tools, then checks AD/content, bogus/CD and
 distinct-negative NSEC behavior with independent packets. It runs no workload or resource-cost
 measurement; its deliberately corrupted additional RRset is confined to the diagnostic. Signed
-measured-run integration and per-arm calibration remain separate work. ADR0022 records this choice.
+per-arm/profile calibration and campaign interpretation remain separate work. ADR0022 records this choice.
+The [clean signed measurement pilot](docs/experiments/signed-measurements.md) now binds explicit
+hashed DNSSEC policy, original record/TTL preservation, native mode/owned-anchor evidence and an
+authenticated observing probe before the final cache reset. Offline analysis verifies the clean
+derivation, actual version outputs, KSK-derived DS and native clock/identity ordering. Five default
+signed 25-QPS pairs pass delivery/headroom/quiescence; 574 tests pass on Python 3.11/3.13 and
+1,764 raw files remain unchanged. These are individual pilot cells, not five scientific repetitions.
+PowerDNS returns nested YAML; Knot may promote DS to a validated root DNSKEY, which must rederive
+the owned SHA-256 DS. Retain the two initial failed format checks. ADR0024 records this integration.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
 Keep the original BIND 9.16 variants as historical reproduction controls. Exact patch releases,

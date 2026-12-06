@@ -10,6 +10,7 @@ from pathlib import Path
 
 from dns_mitigation_lab.config import (
     ProjectConfig,
+    dnssec_policy,
     load_experiment_config,
     load_resolver_config,
     load_upstream_config,
@@ -81,6 +82,8 @@ def validated_phase(project: ProjectConfig, plan_path: Path, run_id: str) -> tup
         ):
             raise PlanError("Selected phase namespaces do not match its run identity")
         experiment = load_experiment_config(project, plan["experiment"])
+        if plan.get("dnssec_policy") != dnssec_policy(experiment.dnssec_mode):
+            raise PlanError("Plan DNSSEC treatment differs from its hashed experiment")
         expected_rate = unit["attack_qps_condition"]
         if expected_rate not in (experiment.attack_qps or (None,)):
             raise PlanError("Selected attack condition differs from the hashed experiment")

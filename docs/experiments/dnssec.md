@@ -38,8 +38,9 @@ original-source provenance.
 An additional `bogus` owner inside the phase's benign namespace is signed with A213, then only its A
 RDATA is changed to A214 while its RRSIG remains. The pristine signed zone still passes the native
 cryptographic verifier. Signed/served/canonical/original hashes remain separate. This deliberately
-corrupted control is confined to this diagnostic; a signed-zone preparation hook is rejected for
-other execution purposes. It must not silently enter a measured workload.
+corrupted control is confined to this diagnostic. The separate
+[signed measurement pilot](signed-measurements.md) requires a clean derivation with no additional
+bogus owner; its served records must equal the pristine verified signed set.
 
 ## Native validation treatment
 
@@ -92,8 +93,8 @@ root/authority, including transport bookkeeping. Missing first-path or common-NS
 `not-established`; it is not forced into cache success or a resolver failure.
 
 This is a bounded validating/cache capability check. It does not measure attack protection,
-mitigation cost, profile trade-offs or a calibrated campaign. Signed measured-run integration,
-uncorrupted measurement zones, per-arm calibration and protocol/target/version freeze remain work.
+mitigation cost, profile trade-offs or a calibrated campaign. Clean signed measured-run integration
+now has its own pilot path; per-arm/profile calibration and protocol/target/version freeze remain work.
 The ordinary offline measured-run analyzer does not accept this diagnostic archive kind or pretend
 that derived signed served zones equal their original unsigned bundle bytes.
 

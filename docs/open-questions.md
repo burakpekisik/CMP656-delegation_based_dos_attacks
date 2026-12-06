@@ -18,13 +18,15 @@ variants. Record the scope decision before collecting study data. Preserve curre
 
 ## Q02 — DNSSEC and default protection claims
 
-Status: bounded validating capability established; signed campaign integration remains unresolved.
+Status: bounded validating capability and clean signed measurement integration implemented;
+per-arm/profile calibration and campaign claims remain unresolved.
 The [owned-root DNSSEC diagnostic](experiments/dnssec.md) now signs full original zones, configures
 owned root anchors and verifies actual AD/content plus rejection of a deliberately corrupted
 additional RRset. Distinct authenticated negative owners and shared NSEC/capture evidence establish
 bounded cache reuse. The ordinary reproduction remains unsigned/DNSSEC-off. A diagnostic is not
-an attack-protection measurement: integrate uncorrupted signed measured zones, bind the treatment
-to hashed experiment configuration, calibrate each arm/profile and freeze claims before a campaign.
+an attack-protection measurement. The [clean signed pilot](experiments/signed-measurements.md) now
+binds uncorrupted signed zones and native validation evidence to hashed experiment configuration;
+calibrate each arm/profile and freeze claims before a campaign.
 In particular PowerDNS validate mode is an explicit lab choice, not its process factory mode.
 Never call all of these controlled configurations full factory defaults.
 

@@ -19,8 +19,11 @@ Record host load and resource headroom; run measured configurations sequentially
 ## Experimental unit and sequence
 
 One unit is resolver/version × attack scenario × native mitigation profile × attack-rate condition
-× repetition. Required profiles: default, tightened and relaxed. Run at least five repetitions per
-configuration. Schedule their order with a recorded seed to limit ordering effects.
+× explicit DNSSEC/target treatment × repetition. Required profiles: default, tightened and relaxed,
+with default-only Knot as the disclosed [scope refinement](../decisions/0023-default-only-knot-intervention.md).
+Run at least five repetitions per configuration. Schedule their order with a recorded seed to limit
+ordering effects. Separate hashed experiment configurations currently represent DNSSEC arms;
+[clean signed pilots](../experiments/signed-measurements.md) do not include diagnostic corruption.
 
 For each unit: materialize config and run manifest; start services; verify topology/readiness; reset
 and verify cache; measure a matched benign-only idle baseline; reset cache again with a fresh query

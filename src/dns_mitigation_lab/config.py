@@ -25,6 +25,7 @@ _RESOLVERS = {
 }
 SUPPORTED_RESOLVERS = tuple(_RESOLVERS)
 TARGET_MODES = ("original-loopback", "isolated-sink")
+DNSSEC_MODES = ("unsigned", "owned-signed")
 
 
 @dataclass(frozen=True)
@@ -61,6 +62,7 @@ class ExperimentConfig:
     benign_qps: int | None
     duration_seconds: int | None
     target_mode: str = "original-loopback"
+    dnssec_mode: str = "unsigned"
 
 
 @dataclass(frozen=True)
@@ -219,10 +221,12 @@ def load_experiment_config(project: ProjectConfig, experiment_id: str) -> Experi
         doc["experiment"],
         {"id", "stage", "resolvers", "profiles", "scenario"},
         "experiment",
-        optional={"target_mode"},
+        optional={"target_mode", "dnssec_mode"},
     )
     mode = exp.get("target_mode", "original-loopback")
     target_policy(project, mode)
+    dnssec = exp.get("dnssec_mode", "unsigned")
+    dnssec_policy(dnssec)
     if exp["id"] != experiment_id:
         raise ConfigError("experiment.id: must match the selected configuration")
     if exp["stage"] not in ("pilot", "study"):
@@ -259,7 +263,14 @@ def load_experiment_config(project: ProjectConfig, experiment_id: str) -> Experi
         benign,
         duration,
         mode,
+        dnssec,
     )
+
+
+def dnssec_policy(mode: str) -> dict:
+    if mode not in DNSSEC_MODES:
+        raise ConfigError("experiment.dnssec_mode: expected unsigned or owned-signed")
+    return {"mode": mode}
 
 
 def target_policy(project: ProjectConfig, mode: str) -> dict:

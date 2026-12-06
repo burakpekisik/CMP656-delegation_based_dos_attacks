@@ -446,3 +446,40 @@ three-profile gap remains disclosed. The unchanged planner verifies75 planned pa
 pairs and10 unsupported Knot repetitions per one-rate/one-treatment matrix, minimum5 repetitions
 and execution_ready=false. No new traffic or campaign result is introduced. The509-test code
 baseline is unchanged; signed measured-run integration/calibration/repeated costs remain pending.
+
+
+## Follow-up: clean signed measurement pilots
+
+The unchanged original PDF sections 1/2/3 were freshly reread, including the validated-cache
+motivation and the central controlled legitimate-client cost comparison. Explicit `unsigned` and
+`owned-signed` policies now bind hashed experiment configuration, plans, bundles and native phases.
+The signed measurement path preserves native original records/TTLs, all 75,000 delegation records
+and original query sequence/multiplicity. It adds only DNSSEC material and child DS, with no corrupted
+diagnostic owner. Native pristine verification, served/pristine logical equality, KSK-derived DS,
+complete signing output/image inventories and actual version outputs are reconstructed offline.
+
+Every new phase records native validation mode; signed phases also verify the owned native anchor
+and an authenticated A207 preflight with retained wire/socket/CPU/clocks. Monotonic brackets place
+all observing DNSSEC controls before the final native cache reset and pre-stream activity check.
+PowerDNS's actual mode output is nested YAML; Knot can promote the configured DS to a validated
+root DNSKEY, whose SHA-256 DS is recomputed. Initial format assumptions failed before streams and
+remain failed attempts. No native guard/default budget was weakened to force target traffic.
+
+574 tests pass on Python 3.11/3.13 with lint/config/package checks and refreshed Graphify. Five
+completed signed default pairs provide ten phases, thirty zero-drop pcaps, 500 expected benign
+answers and 1,250 observed attack inputs at 25 QPS. All phases pass bounded delivery, provisional
+sampled infrastructure headroom and captured bounded quiescence. Independent inventory checks
+leave all 1,764 raw files unchanged. Historical unsigned archives retain missing DNSSEC evidence
+as missing rather than receiving retroactive validating claims.
+
+Five fresh unsigned default regression pairs also pass explicit native mode/policy evidence,
+delivery/headroom/quiescence and original served-zone hashes: ten phases, thirty pcaps, another
+500 expected benign answers and 1,250 attack inputs, with all 1,163 raw files unchanged.
+
+This resolves clean measured signed integration and default low-rate functional coverage. It does
+not complete five campaign repetitions per configuration, establish long-duration/exclusive capacity,
+prove all future/background drain, show attack protection from aggressive caching, or settle
+Q03/Q04/Q05. Native-profile/arm calibration, frozen interpretation of dominant RRset guards,
+versions/targets and actual repeated mitigation-cost measurements remain. See
+[ADR 0024](../decisions/0024-clean-signed-rate-pilots.md) and
+[signed measurements](../experiments/signed-measurements.md).
