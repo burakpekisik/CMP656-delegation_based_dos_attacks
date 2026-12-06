@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+from collections import Counter
 from itertools import pairwise
 from pathlib import Path
 
@@ -12,7 +13,7 @@ import dns.flags
 from dns_mitigation_lab.measurements.client import decode
 from dns_mitigation_lab.measurements.dnsperf import MeasurementError
 from dns_mitigation_lab.measurements.network import ipv4, udp
-from dns_mitigation_lab.measurements.pcap import read_pcap
+from dns_mitigation_lab.measurements.pcap import Packet, read_pcap
 from dns_mitigation_lab.workloads.pacing import QUERY_TIMEOUT_SECONDS, stream_limit
 
 CLOCK_TOLERANCE_SECONDS = 0.005
@@ -101,14 +102,46 @@ def delivery(
     }
 
 
+def match_client_feedback(packet, resolver: str, replies: Counter) -> None:
+    """Accept only type3/code3 quoting a complete previously captured resolver UDP response."""
+    if (
+        packet.protocol != 1
+        or packet.fragmented
+        or len(packet.payload) < 28
+        or packet.payload[:2] != b"\x03\x03"
+    ):
+        raise MeasurementError("Unsupported client delivery transport")
+    quote = ipv4(Packet(packet.timestamp_ns, 1, b"\0" * 12 + b"\x08\x00" + packet.payload[8:]))
+    source, destination, payload = udp(quote)
+    key = (quote.source, quote.destination, source, destination, payload)
+    if quote.source != resolver or quote.destination != packet.source or source != 53 or not replies[key]:
+        raise MeasurementError("Client ICMP does not quote a captured resolver DNS response")
+    replies[key] -= 1
+
+
 def analyze_delivery(directory: Path, phase: dict, addresses: dict, *, calibration=False) -> dict:
     streams = {"benign": addresses["client"]}
     if phase["phase"] == "loaded":
         streams["attack"] = addresses["attack-client"]
     observed = {s: [] for s in streams}
-    for frame in read_pcap(directory / "evidence/resolver.pcap"):
-        p = ipv4(frame)
+    packets = [ipv4(frame) for frame in read_pcap(directory / "evidence/resolver.pcap")]
+    replies, feedback = Counter(), Counter()
+    for p in packets:
+        if (
+            p.source == addresses["resolver"]
+            and p.destination in streams.values()
+            and p.protocol == 17
+            and not p.fragmented
+        ):
+            source, destination, payload = udp(p)
+            # Feedback association is transport evidence; DNS content validity is a separate metric.
+            if source == 53:
+                replies[(p.source, p.destination, source, destination, payload)] += 1
         if p.destination != addresses["resolver"] or p.source not in streams.values():
+            continue
+        if p.protocol == 1:
+            match_client_feedback(p, addresses["resolver"], replies)
+            feedback[next(s for s, address in streams.items() if address == p.source)] += 1
             continue
         if p.protocol != 17 or p.fragmented:
             raise MeasurementError("Unsupported client delivery transport")
@@ -207,6 +240,16 @@ def analyze_delivery(directory: Path, phase: dict, addresses: dict, *, calibrati
         "status": "passed" if not violations else "invalid",
         "violations": violations,
         "streams": results,
+        **(
+            {
+                "client_icmp_feedback": {
+                    "records": dict(feedback),
+                    "scope": "matched type3/code3 feedback; excluded from DNS input counts",
+                }
+            }
+            if feedback
+            else {}
+        ),
         "overlap": overlap,
         "thresholds": {
             "clock_tolerance_seconds": CLOCK_TOLERANCE_SECONDS,

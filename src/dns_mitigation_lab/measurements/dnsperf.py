@@ -24,8 +24,15 @@ def parse_dnsperf(text: str) -> dict:
     if not counts["sent"] or counts["completed"] + counts["lost"] != counts["sent"]:
         raise MeasurementError("Native dnsperf sent/completed/lost totals do not reconcile")
     events = []
+    timeouts = []
     for line in text.splitlines():
         if not line.startswith("> "):
+            continue
+        if line.startswith("> T "):
+            timeout = re.fullmatch(r"> T ([a-zA-Z0-9_.-]+) A", line)
+            if not timeout:
+                raise MeasurementError("Unrecognized native dnsperf timeout record")
+            timeouts.append({"qname": timeout[1].lower(), "qtype": "A"})
             continue
         match = re.fullmatch(r"> ([A-Z0-9]+) ([a-zA-Z0-9_.-]+) A ([0-9]+(?:\.[0-9]+)?)", line)
         if not match:
@@ -37,9 +44,12 @@ def parse_dnsperf(text: str) -> dict:
         events.append({"rcode": rcode, "qname": qname.lower(), "client_latency_seconds": latency})
     if len(events) != counts["completed"]:
         raise MeasurementError("Verbose completions do not match native completed count")
+    if timeouts and len(timeouts) != counts["lost"]:
+        raise MeasurementError("Native timeout rows do not reconcile with the reported loss count")
     return {
         **counts,
         "events": events,
+        **({"timeout_events": timeouts} if timeouts else {}),
         "completion_window_seconds": float(one(r"^\s*Run time \(s\):\s+([0-9.]+)")),
         "reported_completion_throughput": float(one(r"^\s*Queries per second:\s+([0-9.]+)")),
     }
