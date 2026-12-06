@@ -30,8 +30,8 @@ validated too: [Knot support](docs/resolvers/knot.md), [ADR 0006](docs/decisions
 Its tight/relaxed query-budget profiles remain unsupported; [open questions](docs/open-questions.md)
 track that proposal gap and the required DNSSEC baseline decision. PowerDNS Recursor 5.4.9 and its
 three native profiles are validated: [PowerDNS support](docs/resolvers/powerdns.md),
-[ADR 0007](docs/decisions/0007-powerdns-native-evidence.md). Next resolve protocol gaps and build
-the common run engine before controlled workload measurements.
+[ADR 0007](docs/decisions/0007-powerdns-native-evidence.md). The bounded common run engine is implemented below; next resolve protocol gaps and integrate
+validated signed workloads before the repeated measurement campaign.
 The [experiment planner](docs/experiments/planning.md) now builds seeded, paired baseline/load
 schedules with at least five repetitions, disjoint run namespace tokens and explicit missing
 capabilities. It does not execute workloads. Check [proposal compliance](docs/planning/proposal-compliance.md)
@@ -87,6 +87,12 @@ matching, native generator queue evidence and clock-aligned in-send infrastructu
 Its provisional headroom and pacing assessments are separate from execution/analysis completion
 and campaign validity. ADR0021 records this boundary; calibration results and methodology gaps
 must be checked before freezing parameters.
+
+The [owned-root DNSSEC diagnostic](docs/experiments/dnssec.md) signs original records using the
+pinned native NSD interpretation and original BIND tools, then checks AD/content, bogus/CD and
+distinct-negative NSEC behavior with independent packets. It runs no workload or resource-cost
+measurement; its deliberately corrupted additional RRset is confined to the diagnostic. Signed
+measured-run integration and per-arm calibration remain separate work. ADR0022 records this choice.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
 Keep the original BIND 9.16 variants as historical reproduction controls. Exact patch releases,
@@ -193,6 +199,12 @@ Hickory and CacheFlush are optional extensions, after the main study works.
   native/kernel samples and clock/namespace/CPU identities, verify conservative sample/guard spans
   and capture endpoints. Retain TCP closure bookkeeping separately; never label the shorter CPU
   interval as total resource cost through the longer capture window or declare full future drain.
+- DNSSEC diagnostics preserve the pinned NSD parser's original RR/TTL interpretation (`nsd-checkzone
+  -p`), not a different parser's omitted-TTL default. Keep original/canonical/pristine/served hashes
+  separate and private signing keys outside native config mounts. Require expected AD/RRSIG/content,
+  native rejection of corrupted data and an explicit CD accessibility control. Diagnostic corrupted
+  records must never enter measured workloads. Distinct-name NSEC observations are not attack
+  protection results; signed measurement modes need explicit policy/provenance and new calibration.
 - Rate pilots keep original one-pass query rows, benign <=10 QPS and the native two-second timeout.
   Preserve explicit generator outstanding limits, wall/monotonic RPC brackets and actual packet pacing.
   CPU headroom uses complete clock-aligned intervals inside common send windows; retain failed

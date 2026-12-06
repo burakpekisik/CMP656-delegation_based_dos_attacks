@@ -14,7 +14,7 @@ Section references below use the proposal's numbered sections, not repository do
 | Sections 2/3: extend original dnssim and use its published image. | [Lab smoke](../lab-smoke.md), source/image pins and [original-file materializer](../experiments/workloads.md). | Functional topology, namespaced full query/referral inputs and bounded native execution verified; calibrated campaign pending. |
 | Sections 2/3: BIND 9.18/9.20, Knot 6, Unbound, PowerDNS. | [BIND](../resolvers/bind.md), [Knot](../resolvers/knot.md), [Unbound](../resolvers/unbound.md), [PowerDNS](../resolvers/powerdns.md). | All five required selections have verified default functional support; patch/build freeze remains pending. |
 | Section 3: default/tightened/relaxed native limits. | BIND/Unbound/PowerDNS profiles and explicit unsupported Knot cells in the plan. | Partial. Knot intervention Q01 is unresolved; no unrelated limit is substituted. |
-| Sections 1/3: contain attack amplification and CPU cost with current protections. | Native settings, bounded raw resources and tagged windowed query counts; [open questions](../open-questions.md). | No calibrated efficacy comparison. Unsigned DNSSEC-off checks cannot test validated-cache protection (Q02); full native referral guards remain intact (Q05). |
+| Sections 1/3: contain attack amplification and CPU cost with current protections. | Native settings, bounded raw resources and tagged windowed query counts; [open questions](../open-questions.md). | No calibrated efficacy comparison. The signed [functional diagnostic](../experiments/dnssec.md) now establishes native validation and bounded NSEC reuse, while attack protection/signed campaign integration remain pending (Q02); full native referral guards remain intact (Q05). |
 | Sections 1/3: isolated Docker, separate resolver containers on a shared network. | Internal network, no published ports, explicit lab root/authority evidence and opt-in closed-DNS sink. | Functional isolation and bounded target path verified. Internal RFC1918 topology and optional wildcard remap are disclosed refinements; original-loopback remains the control/default ([ADR 0003](../decisions/0003-dnssim-smoke-topology.md), [ADR 0011](../decisions/0011-explicit-delegation-target-treatments.md)). |
 | Section 3: containers pinned to separate CPU cores. | [Paired preflight](../experiments/preflight.md) and [runtime task audit](../experiments/runtime-affinity.md): distinct physical cores and native task masks sampled during send windows. | Startup and sampled runtime placement verified; continuous affinity, host exclusivity and calibrated generator/authority headroom remain unestablished. |
 | Section 3: concurrent controlled attack and low-rate benign dnsperf streams. | [Bounded exercise](../experiments/streams.md) and [wire delivery](../experiments/delivery.md) join native dnsperf clocks/commands with packet input counts, pacing and common windows. | Low-rate bounded delivery verified. The separate [rate pilot](../experiments/calibration.md) verifies candidate delivery and sampled infrastructure headroom; final rates/profile calibration and sustained campaign validity remain pending. |
@@ -401,3 +401,37 @@ pairs yield identical reports and 6,070 raw files remain unchanged. The one init
 Unbound 500-QPS derived artifact is explicitly excluded through an immutable provenance review
 linking fresh-process replacements. Existing raw evidence is neither rewritten nor invalidated
 by an analyzer restart. No DNS traffic, mitigation-cost inference or campaign validity is added.
+
+## Latest follow-up: owned signed DNSSEC validation and bounded NSEC reuse
+
+The unchanged original PDF sections 1/2/3 were freshly reread: section 1 explicitly discusses
+validated-cache mitigation, while section 3 still requires actual controlled/repeated cost
+comparisons. The separate diagnostic now signs full original zones with native NSD/BIND tools,
+configures an owned root anchor, and verifies expected A207/A212+AD/RRSIG, native rejection of
+a corrupted additional RRset and a CD accessibility control. Original source bytes and native
+record/TTL interpretation remain separate from signed derivations. Omitted TTLs are normalized
+using the actual NSD parser; a different parser's default cannot silently change original behavior.
+Private keys stay outside all native config mounts, and corrupted diagnostic data is prohibited
+from ordinary workload execution. All native query/localhost protections remain intact.
+
+509 tests pass on Python 3.11/3.13 with lint/config/package/docs checks. Five default native pairs
+complete ten phases, thirty zero-drop pcaps, twenty expected signed A answers, ten bogus
+rejections, ten CD controls and twenty authenticated negative answers. Distinct fresh negative
+names share an observed validated NSEC interval; after a native cache clear, the first has upstream
+transport evidence and the second none within conservative clock/packet brackets. All five
+selections exhibit this bounded cache behavior in both phases. DS/KSK, pinned tool images, native
+original/pristine/served record preservation, all 75,000 delegation records, private permissions,
+packet/native counts and cleanup are independently audited. All 1,302 raw files remain unchanged.
+
+Two rejected Knot cache-preflight attempts remain failed, including raw before/after counters.
+Signed cold resolution completes one external and one internal request; the refined proof
+reconciles closed native request/answer counts and requires zero cached-flag increase across all
+completed work. Warm proofs still require exactly one cached answer; mixed internal hits remain
+ambiguous. No native protection is disabled to force a passing observation, and these counter
+brackets do not prove full future drain.
+
+This resolves validating-lab functional capability, not Q02's measured signed arm or attack
+protection. The diagnostic runs no workload stream and requests no resource-cost observations.
+Uncorrupted signed measured zones, explicit hashed DNSSEC treatment, per-arm/profile calibration,
+Q01/Q03/Q04/Q05 decisions and actual at-least-five repeated cost comparisons remain necessary.
+See [ADR 0022](../decisions/0022-owned-dnssec-controls.md).

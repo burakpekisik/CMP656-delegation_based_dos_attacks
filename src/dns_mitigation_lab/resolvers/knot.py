@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 
 from dns_mitigation_lab.common.dns import valid_answer
+from dns_mitigation_lab.common.dnssec import write_anchor
 from dns_mitigation_lab.config import ConfigError, ResolverConfig
 from dns_mitigation_lab.resolvers.base import Execute
 
@@ -37,6 +38,30 @@ def probe_is_cached(output: str, expected_delta: int) -> bool:
         raise ValueError("Knot cache probe has no DNS reply text")
     before = answer_counters(json.dumps(probe["before"]))
     after = answer_counters(json.dumps(probe["after"]))
+    if probe.get("dnssec_validating") is True:
+        requests = []
+        for snapshot, answers in ((probe["before"], before), (probe["after"], after)):
+            worker = next(value for key, value in snapshot.items() if key.startswith("kresd:"))
+            req = worker.get("request", {})
+            keys = ("total", "total4", "total6", "internal")
+            if any(type(req.get(k)) is not int or req[k] < 0 for k in keys):
+                raise ValueError("Signed Knot cache proof lacks native external/internal request counters")
+            if req["total"] != req["total4"] + req["total6"] + req["internal"] or req["total"] != answers[0]:
+                return False  # Pending/dropped work cannot establish a closed response bracket.
+            requests.append(req)
+        a, b = requests
+        external = b["total4"] - a["total4"]
+        internal = b["internal"] - a["internal"]
+        delta = after[0] - before[0]
+        if external != 1 or b["total6"] != a["total6"] or internal < 0 or delta != 1 + internal:
+            return False
+        # Zero cached answers across ALL completed work proves the known client was uncached too.
+        # A warm proof still needs exactly one answer: mixed cached internal work is ambiguous.
+        return bool(
+            valid_answer(probe["answer"])
+            and after[1] - before[1] == expected_delta
+            and (expected_delta == 0 or delta == 1)
+        )
     return bool(
         valid_answer(probe["answer"]) and after[0] - before[0] == 1 and after[1] - before[1] == expected_delta
     )
@@ -61,6 +86,7 @@ class KnotAdapter:
             raise ConfigError("Knot supports only default: no adjustable query-budget profile is verified")
         self.config = config
         self.profile = profile
+        self.dnssec_anchor = None
 
     @staticmethod
     def control_command(action: str) -> list[str]:
@@ -78,7 +104,8 @@ class KnotAdapter:
         config = json.loads(status)
         return isinstance(config, dict) and config.get("workers") == 1
 
-    def render(self, config_dir: Path, root_ip: str) -> None:
+    def render(self, config_dir: Path, root_ip: str, *, dnssec_anchor: str | None = None) -> None:
+        self.dnssec_anchor = write_anchor(config_dir, dnssec_anchor)
         (config_dir / "root.hints").write_text(
             f". 3600 IN NS a.root-servers.net.\na.root-servers.net. 3600 IN A {root_ip}\n"
         )
@@ -89,6 +116,14 @@ class KnotAdapter:
             "dnssec": {"enable": False},
             "lua": {"script": "modules.load('hints')\nhints.root_file('/lab/root.hints')"},
         }
+        if self.dnssec_anchor:
+            config["dnssec"] = {
+                "enable": True,
+                "trust-anchors-files": [{"file": "/lab/root.ta", "read-only": True}],
+            }
+            config["lua"]["script"] += (
+                "\ntrust_anchors.remove('.')\ntrust_anchors.add_file('/lab/root.ta', true)"
+            )
         (config_dir / "knot.json").write_text(json.dumps(config, indent=2) + "\n")
 
     def snapshot(self, execute: Execute, run_dir: Path) -> dict:
@@ -136,7 +171,8 @@ class KnotAdapter:
             "cpu_pinning": False,
             "supported_profiles": ["default"],
             "query_budget_sweep": "not-verified",
-            "dnssec": False,
+            "dnssec": bool(self.dnssec_anchor),
+            "lab_root_ds": self.dnssec_anchor,
             "configuration_evidence": "manager live config, schema and generated worker Lua",
         }
 
@@ -147,12 +183,25 @@ class KnotAdapter:
         for _ in range(30):
             after = execute(self.control_command("metrics"))
             end = answer_counters(after)
-            if end[0] - start[0] == 1 and 0 <= end[1] - start[1] <= 1:
+            if self.dnssec_anchor:
+                evidence = json.dumps(
+                    {
+                        "before": json.loads(before),
+                        "after": json.loads(after),
+                        "answer": answer,
+                        "dnssec_validating": True,
+                    },
+                    indent=2,
+                )
+                if probe_is_cached(evidence, 0) or probe_is_cached(evidence, 1):
+                    return evidence
+            if not self.dnssec_anchor and end[0] - start[0] == 1 and 0 <= end[1] - start[1] <= 1:
                 return json.dumps(
                     {"before": json.loads(before), "after": json.loads(after), "answer": answer}, indent=2
                 )
             if end[0] < start[0] or end[0] - start[0] > 1:
-                raise ValueError("Knot cache probe counters reset or include other client queries")
+                evidence = json.dumps({"before_raw": before, "after_raw": after, "answer": answer})
+                raise ValueError("Knot cache probe counters reset or include additional answers: " + evidence)
             time.sleep(0.1)
         raise ValueError("Knot cache probe metrics did not observe exactly one answer")
 

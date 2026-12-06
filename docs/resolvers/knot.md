@@ -34,8 +34,9 @@ the expected answer. Native validation, schema and converted worker Lua are save
 The local root is installed with an explicit Lua addition that loads the hints module and reads the
 lab root-hints file. Upstream IPv6 is disabled, the network stays internal and no host DNS port is
 published. The default no-RD refusal, UDP rate-limiting disabled state and enabled defer are preserved.
-The worker count is one. DNSSEC is disabled solely for the unsigned functional lab; its aggressive
-cache defenses have not been measured. See [Q02](../open-questions.md#q02--dnssec-and-default-protection-claims).
+The worker count is one. DNSSEC is disabled solely for the unsigned functional lab. The separate
+[owned-root diagnostic](../experiments/dnssec.md) enables validation and observes bounded distinct-
+name NSEC reuse; attack protection and signed performance have not been measured. See [Q02](../open-questions.md#q02--dnssec-and-default-protection-claims).
 
 Recorded schema defaults include rate-limiting enable=false, defer enable=true and TCP pipeline=100.
 These are manager-schema settings, not a full inspection of compiled work budgets. Native source
@@ -44,8 +45,12 @@ review and a defensible mitigation intervention remain necessary for the researc
 ## Cache evidence
 
 The adapter leaves no-RD refusal enabled. A known recursive probe is bracketed by native metrics from
-the single worker. Exactly one new answer is required; `answer.cached` must increase by one for a
-warm hit and remain unchanged for an uncached post-clear answer. Both probes must return the expected
+the single worker. For unsigned probes and warm proofs, exactly one new answer is required; `answer.cached` must
+increase by one for a warm hit. Signed cold validation can complete an additional internal request.
+That case requires closed native request/answer accounting at both snapshots, exactly one new IPv4
+external request, no IPv6 request and a fully reconciled internal-answer delta. Zero cached-answer
+increase across all completed work then proves the known client did not increment the native cached
+flag. Mixed cached internal answers remain ambiguous and cannot pass. Both probes must return the expected
 `firewall.home.lan A 127.0.0.207`. Missing or reset counters and extra answers invalidate the proof.
 The meanings of the counters are documented by the
 [statistics collector](https://www.knot-resolver.cz/documentation/v6.5.1/dev/modules-stats.html).

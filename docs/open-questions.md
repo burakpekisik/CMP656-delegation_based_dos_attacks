@@ -17,10 +17,15 @@ variants. Record the scope decision before collecting study data. Preserve curre
 
 ## Q02 — DNSSEC and default protection claims
 
-Status: unresolved for the campaign. Current functional zones are unsigned and validation is disabled
-in the adapters. The proposal specifically discusses DNSSEC-validated aggressive caching for Knot.
-An unsigned smoke cannot test that protection. Define signed lab zones/trust anchors and validating
-baseline arms, or limit claims explicitly; never call the current setup full factory defaults.
+Status: bounded validating capability established; signed campaign integration remains unresolved.
+The [owned-root DNSSEC diagnostic](experiments/dnssec.md) now signs full original zones, configures
+owned root anchors and verifies actual AD/content plus rejection of a deliberately corrupted
+additional RRset. Distinct authenticated negative owners and shared NSEC/capture evidence establish
+bounded cache reuse. The ordinary reproduction remains unsigned/DNSSEC-off. A diagnostic is not
+an attack-protection measurement: integrate uncorrupted signed measured zones, bind the treatment
+to hashed experiment configuration, calibrate each arm/profile and freeze claims before a campaign.
+In particular PowerDNS validate mode is an explicit lab choice, not its process factory mode.
+Never call all of these controlled configurations full factory defaults.
 
 ## Q03 — Campaign freeze and pilot calibration
 

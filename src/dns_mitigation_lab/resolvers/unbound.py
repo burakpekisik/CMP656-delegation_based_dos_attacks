@@ -6,6 +6,7 @@ import json
 import re
 from pathlib import Path
 
+from dns_mitigation_lab.common.dnssec import write_anchor
 from dns_mitigation_lab.config import ConfigError, ResolverConfig
 from dns_mitigation_lab.resolvers.base import Execute
 
@@ -38,6 +39,7 @@ class UnboundAdapter:
             raise ConfigError(f"Unknown Unbound profile: {profile}")
         self.config = config
         self.profile = profile
+        self.dnssec_anchor = None
 
     @staticmethod
     def ready(status: str) -> bool:
@@ -54,7 +56,8 @@ class UnboundAdapter:
             command.append("all")
         return command
 
-    def render(self, config_dir: Path, root_ip: str) -> None:
+    def render(self, config_dir: Path, root_ip: str, *, dnssec_anchor: str | None = None) -> None:
+        self.dnssec_anchor = write_anchor(config_dir, dnssec_anchor)
         (config_dir / "root.hints").write_text(
             f". 3600 IN NS a.root-servers.net.\na.root-servers.net. 3600 IN A {root_ip}\n"
         )
@@ -65,7 +68,12 @@ class UnboundAdapter:
             '  directory: "/var/unbound"\n  pidfile: "/var/unbound/unbound.pid"\n'
             '  use-syslog: no\n  logfile: ""\n  num-threads: 1\n'
             '  access-control: 0.0.0.0/0 allow\n  root-hints: "/lab/root.hints"\n'
-            '  module-config: "iterator"\n  serve-expired: no\n  prefetch: no\n'
+            + (
+                '  module-config: "validator iterator"\n  trust-anchor-file: "/lab/root.ta"\n'
+                if self.dnssec_anchor
+                else '  module-config: "iterator"\n'
+            )
+            + "  serve-expired: no\n  prefetch: no\n"
             + limits
             + "remote-control:\n  control-enable: yes\n"
             '  control-interface: "/var/unbound/control.sock"\n  control-use-cert: no\n'
@@ -110,6 +118,8 @@ class UnboundAdapter:
             "workers": 1,
             "process_user": "root",
             "cpu_pinning": False,
+            "dnssec": bool(self.dnssec_anchor),
+            "lab_root_ds": self.dnssec_anchor,
             "configuration_evidence": "unbound-checkconf -o defaults/config plus unbound-control get_option",
         }
 

@@ -129,3 +129,9 @@ streams with a five-QPS benign stream, full original inputs, independent capture
 bounded quiescence. `make experiment-calibrate PLAN=<plan> PAIR_ID=<pair>` uses a plan from
 `delegation-rate-pilot`. Offline analysis keeps actual pacing and provisional infrastructure
 headroom separate from campaign validity. Ordinary bounded commands keep their existing limits.
+
+The [owned-root DNSSEC diagnostic](experiments/dnssec.md) signs full original zones with the
+pinned native tools and checks AD/content, bogus/CD and distinct-negative NSEC behavior. Use
+`make plan EXPERIMENT=delegation-dnssec-check` and `make experiment-dnssec-check PLAN=<plan>
+PAIR_ID=<pair>`. It runs no workload streams or resource-cost measurements. Its corrupted additional
+control is confined to the diagnostic; signed measured-run integration remains separate work.

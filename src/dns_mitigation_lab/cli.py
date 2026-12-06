@@ -21,6 +21,7 @@ from dns_mitigation_lab.config import (
 )
 from dns_mitigation_lab.experiments.analysis import AnalysisError, analyze_pair
 from dns_mitigation_lab.experiments.calibration import calibration_pair
+from dns_mitigation_lab.experiments.dnssec import dnssec_check_pair
 from dns_mitigation_lab.experiments.exercise import (
     client_check_pair,
     exercise_pair,
@@ -86,6 +87,12 @@ def main(argv: list[str] | None = None) -> int:
     calibration.add_argument("--root", type=Path, default=Path.cwd())
     calibration.add_argument("--plan", type=Path, required=True)
     calibration.add_argument("--pair-id", required=True)
+    dnssec_check = experiment_actions.add_parser(
+        "dnssec-check", help="Verify owned-root DNSSEC positive, bogus and cache controls without load"
+    )
+    dnssec_check.add_argument("--root", type=Path, default=Path.cwd())
+    dnssec_check.add_argument("--plan", type=Path, required=True)
+    dnssec_check.add_argument("--pair-id", required=True)
     analyze = experiment_actions.add_parser("analyze", help="Analyze a completed pilot pair without Docker")
     analyze.add_argument("--root", type=Path, default=Path.cwd())
     analyze.add_argument("--evidence", type=Path, required=True)
@@ -139,6 +146,7 @@ def main(argv: list[str] | None = None) -> int:
                             "quiescence-check": quiescence_check_pair,
                             "runtime-check": runtime_check_pair,
                             "calibrate": calibration_pair,
+                            "dnssec-check": dnssec_check_pair,
                         }[args.action](project, args.plan, args.pair_id)
                     )
                 }
@@ -173,6 +181,7 @@ def main(argv: list[str] | None = None) -> int:
                 "delegation-exercise",
                 "delegation-runtime-check",
                 "delegation-rate-pilot",
+                "delegation-dnssec-check",
             )
         }
     except (ConfigError, PlanError) as exc:

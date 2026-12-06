@@ -92,3 +92,58 @@ def test_render_does_not_disable_the_native_no_rd_guard(project: Path, tmp_path:
     config = json.loads((tmp_path / "knot.json").read_text())
     assert "refuse-no-rd" not in config.get("options", {})
     assert "rate-limiting" not in config
+
+
+@pytest.mark.parametrize(
+    "case", ["cold-internal", "warm", "mixed-cache", "foreign-client", "pending", "missing"]
+)
+def test_signed_cache_proof_accounts_for_internal_answers_without_assigning_mixed_hits(case):
+    before, after = metrics(1, 1), metrics(3, 1)
+    before["kresd:kresd0"]["request"] = {"total": 1, "total4": 1, "total6": 0, "internal": 0}
+    after["kresd:kresd0"]["request"] = {"total": 3, "total4": 2, "total6": 0, "internal": 1}
+    if case == "warm":
+        after["kresd:kresd0"] = {
+            "answer": {"total": 2, "cached": 2},
+            "request": {"total": 2, "total4": 2, "total6": 0, "internal": 0},
+        }
+    elif case == "mixed-cache":
+        after["kresd:kresd0"]["answer"]["cached"] = 2
+    elif case == "foreign-client":
+        after["kresd:kresd0"]["request"].update(total4=3, internal=0)
+    elif case == "pending":
+        after["kresd:kresd0"]["request"].update(total=4, internal=2)
+    elif case == "missing":
+        del after["kresd:kresd0"]["request"]["internal"]
+    value = json.dumps(
+        {
+            "before": before,
+            "after": after,
+            "dnssec_validating": True,
+            "answer": "status: NOERROR\nflags: qr rd ra ad;\nfirewall.home.lan. 86400 IN A 127.0.0.207\n",
+        }
+    )
+    if case == "missing":
+        with pytest.raises(ValueError, match="internal"):
+            probe_is_cached(value, 0)
+    else:
+        assert probe_is_cached(value, 0) is (case == "cold-internal")
+        assert probe_is_cached(value, 1) is (case == "warm")
+
+
+def test_signed_producer_cannot_fall_back_to_unsigned_proof_with_pending_internal_work(project, monkeypatch):
+    adapter = KnotAdapter(load_resolver_config(load_config(project), "knot-6"))
+    adapter.dnssec_anchor = "123 13 2 " + "ab" * 32
+    before, after = metrics(0, 0), metrics(1, 1)
+    before["kresd:kresd0"]["request"] = {"total": 0, "total4": 0, "total6": 0, "internal": 0}
+    after["kresd:kresd0"]["request"] = {"total": 2, "total4": 1, "total6": 0, "internal": 1}
+    calls = []
+
+    def execute(args):
+        calls.append(args)
+        return json.dumps(before if len(calls) == 1 else after)
+
+    monkeypatch.setattr("dns_mitigation_lab.resolvers.knot.time.sleep", lambda _: None)
+    with pytest.raises(ValueError):
+        adapter.probe_cache(
+            execute, lambda _: "status: NOERROR\nfirewall.home.lan. 3600 IN A 127.0.0.207\n", "172.30.56.4"
+        )

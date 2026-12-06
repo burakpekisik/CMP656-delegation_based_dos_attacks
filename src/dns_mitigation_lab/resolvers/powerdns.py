@@ -6,6 +6,7 @@ import json
 import re
 from pathlib import Path
 
+from dns_mitigation_lab.common.dnssec import write_anchor
 from dns_mitigation_lab.config import ConfigError, ResolverConfig
 from dns_mitigation_lab.resolvers.base import Execute
 
@@ -69,6 +70,7 @@ class PowerDNSAdapter:
             raise ConfigError(f"Unknown PowerDNS profile: {profile}")
         self.config = config
         self.profile = profile
+        self.dnssec_anchor = None
 
     @staticmethod
     def control_command(action: str) -> list[str]:
@@ -87,7 +89,8 @@ class PowerDNSAdapter:
         replies = [line.strip() for line in status.splitlines() if line.strip()]
         return sorted(replies) == ["pong", "pong task", "pong tcpworker"]
 
-    def render(self, config_dir: Path, root_ip: str) -> None:
+    def render(self, config_dir: Path, root_ip: str, *, dnssec_anchor: str | None = None) -> None:
+        self.dnssec_anchor = write_anchor(config_dir, dnssec_anchor)
         (config_dir / "root.hints").write_text(
             f". 3600 IN NS a.root-servers.net.\na.root-servers.net. 3600 IN A {root_ip}\n"
         )
@@ -105,6 +108,11 @@ class PowerDNSAdapter:
             },
             "logging": {"disable_syslog": True, "loglevel": 4},
         }
+        if self.dnssec_anchor:
+            native["dnssec"] = {
+                "validation": "validate",
+                "trustanchors": [{"name": ".", "dsrecords": [self.dnssec_anchor]}],
+            }
         for name, value in self.config.profiles[self.profile].items():
             section, key = name.split(".")
             native[section][key] = value
@@ -145,7 +153,8 @@ class PowerDNSAdapter:
             "tcp_workers": 1,
             "process_user": "pdns",
             "cpu_pinning": False,
-            "dnssec": False,
+            "dnssec": bool(self.dnssec_anchor),
+            "lab_root_ds": self.dnssec_anchor,
             "configuration_evidence": "rec_control get-parameter and get-default-parameter",
         }
 

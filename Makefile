@@ -9,7 +9,7 @@ EVIDENCE ?=
 OUTPUT ?=
 RESOLVER_ARGS := $(if $(RESOLVER),--resolver $(RESOLVER),)
 
-.PHONY: help setup check lint test build graph lab-prepare lab-smoke lab-audit-loopback lab-verify-delegation plan experiment-preflight experiment-exercise experiment-client-check experiment-quiescence-check experiment-runtime-check experiment-calibrate experiment-analyze
+.PHONY: help setup check lint test build graph lab-prepare lab-smoke lab-audit-loopback lab-verify-delegation plan experiment-preflight experiment-exercise experiment-client-check experiment-quiescence-check experiment-runtime-check experiment-calibrate experiment-dnssec-check experiment-analyze
 
 help: ## Show available commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -64,6 +64,10 @@ experiment-runtime-check: ## Audit native task masks during instrumented six-sec
 experiment-calibrate: ## Execute one explicit rate-ladder pilot pair with raw resource evidence
 	@test -n "$(PLAN)" -a -n "$(PAIR_ID)" || { echo 'Set PLAN=<json> and PAIR_ID=<pair-id>' >&2; exit 2; }
 	$(UV) run --locked dns-lab experiment calibrate --plan "$(PLAN)" --pair-id "$(PAIR_ID)"
+
+experiment-dnssec-check: ## Check signed owned-root positive/bogus/cache controls without load
+	@test -n "$(PLAN)" -a -n "$(PAIR_ID)" || { echo 'Set PLAN=<json> and PAIR_ID=<pair-id>' >&2; exit 2; }
+	$(UV) run --locked dns-lab experiment dnssec-check --plan "$(PLAN)" --pair-id "$(PAIR_ID)"
 
 lab-prepare: ## Fetch pinned lab artifacts; optionally select RESOLVER (see CLI --help)
 	$(UV) run --locked dns-lab lab prepare $(RESOLVER_ARGS)

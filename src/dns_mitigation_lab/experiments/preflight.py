@@ -106,7 +106,16 @@ def cache_preflight(adapter, execute, client, resolver_ip: str, output: Path) ->
 
 
 def _phase(
-    project, plan_path, unit, phase, directory, placement, *, activity=None, affinity_probe=None
+    project,
+    plan_path,
+    unit,
+    phase,
+    directory,
+    placement,
+    *,
+    activity=None,
+    affinity_probe=None,
+    zone_preparer=None,
 ) -> Path:
     directory.mkdir()
     summary = {
@@ -146,7 +155,12 @@ def _phase(
         )
         if served != bundle_data["workload"]["referrals"]["records"]:
             raise LabError("Served referral count differs from the complete materialized workload")
-        adapter.render(config, addresses["root"])
+        if zone_preparer:
+            signing = zone_preparer(config, bundle_data, pins["image"], directory)
+            summary["dnssec_signing"] = signing
+            adapter.render(config, addresses["root"], dnssec_anchor=signing["root_ds"])
+        else:
+            adapter.render(config, addresses["root"])
         name = (
             "cmp656-"
             + ("exercise-" if activity else "preflight-")
@@ -374,8 +388,16 @@ def _phase(
 
 
 def prepare_pair(
-    project: ProjectConfig, parent_path: Path, pair_id: str, *, activity=None, purpose="preflight"
+    project: ProjectConfig,
+    parent_path: Path,
+    pair_id: str,
+    *,
+    activity=None,
+    purpose="preflight",
+    zone_preparer=None,
 ) -> Path:
+    if zone_preparer and purpose != "dnssec-check":
+        raise PlanError("Signed zone preparation requires the explicit DNSSEC diagnostic purpose")
     parent, _, raw = read_pair(project, parent_path, pair_id)
     attempt, unit = rebase_plan(parent, pair_id)
     token = attempt["plan_id"][1:]
@@ -384,6 +406,11 @@ def prepare_pair(
     directory.mkdir(parents=True)
     (directory / "parent-plan.json").write_bytes(raw)
     attempt["purpose"] = "bounded-" + purpose + "-only" if activity else "paired-preflight-only"
+    if purpose == "dnssec-check":
+        attempt["dnssec_treatment"] = {
+            "mode": "owned-signed-validation",
+            "negative_control": "corrupted-additional-A",
+        }
     attempt_path = directory / "attempt-plan.json"
     attempt_path.write_text(json.dumps(attempt, indent=2) + "\n")
     summary = {
@@ -393,6 +420,7 @@ def prepare_pair(
                 "quiescence-check": "paired-quiescence-check",
                 "runtime-check": "paired-runtime-check",
                 "rate-calibration": "paired-rate-calibration",
+                "dnssec-check": "paired-dnssec-check",
             }.get(purpose, "paired-bounded-exercise")
             if activity
             else "paired-experiment-preflight"
@@ -428,6 +456,8 @@ def prepare_pair(
                     options = {"activity": activity}
                     if affinity_probe:
                         options["affinity_probe"] = affinity_probe
+                    if zone_preparer:
+                        options["zone_preparer"] = zone_preparer
                     _phase(project, attempt_path, unit, phase, path, placement, **options)
                 else:
                     _phase(project, attempt_path, unit, phase, path, placement)

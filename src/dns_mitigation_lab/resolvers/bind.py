@@ -8,6 +8,7 @@ import secrets
 from pathlib import Path
 
 from dns_mitigation_lab.common.dns import valid_answer
+from dns_mitigation_lab.common.dnssec import write_anchor
 from dns_mitigation_lab.config import ConfigError, ResolverConfig
 from dns_mitigation_lab.resolvers.base import Execute
 
@@ -26,6 +27,7 @@ class BindAdapter:
             raise ConfigError(f"Unknown BIND profile: {profile}")
         self.config = config
         self.profile = profile
+        self.dnssec_anchor = None
 
     @staticmethod
     def ready(status: str) -> bool:
@@ -62,8 +64,9 @@ class BindAdapter:
             raise ValueError(f"Unsupported BIND control action: {action}")
         return ["rndc", "-c", "/lab/rndc.conf", action]
 
-    def render(self, config_dir: Path, root_ip: str) -> None:
+    def render(self, config_dir: Path, root_ip: str, *, dnssec_anchor: str | None = None) -> None:
         """Keep the local control key out of logs and expose its listener only on loopback."""
+        self.dnssec_anchor = write_anchor(config_dir, dnssec_anchor)
         secret = base64.b64encode(secrets.token_bytes(32)).decode("ascii")
         key = config_dir / "control.key"
         with key.open("x") as stream:
@@ -81,10 +84,22 @@ class BindAdapter:
             'include "/lab/control.key";\n'
             'options {\n  directory "/tmp";\n  listen-on { any; };\n  listen-on-v6 { none; };\n'
             "  recursion yes;\n  allow-query { any; };\n  allow-recursion { any; };\n"
-            "  allow-query-cache { any; };\n  dnssec-validation no;\n  empty-zones-enable no;\n"
+            "  allow-query-cache { any; };\n"
+            + ("  dnssec-validation yes;\n" if self.dnssec_anchor else "  dnssec-validation no;\n")
+            + "  empty-zones-enable no;\n"
             '  session-keyfile "/tmp/session.key";\n'
             + limits
-            + '};\nzone "." { type hint; file "/lab/root.hints"; };\n'
+            + "};\n"
+            + (
+                'trust-anchors { "." static-ds '
+                + self.dnssec_anchor.rsplit(" ", 1)[0]
+                + ' "'
+                + self.dnssec_anchor.rsplit(" ", 1)[1]
+                + '"; };\n'
+                if self.dnssec_anchor
+                else ""
+            )
+            + 'zone "." { type hint; file "/lab/root.hints"; };\n'
             'controls { inet 127.0.0.1 port 953 allow { 127.0.0.1; } keys { "cmp656-control"; }; };\n'
         )
 
@@ -125,6 +140,8 @@ class BindAdapter:
             "workers": 1,
             "process_user": "root",
             "cpu_pinning": False,
+            "dnssec": bool(self.dnssec_anchor),
+            "lab_root_ds": self.dnssec_anchor,
             "configuration_evidence": "named-checkconf -p -x plus named -C; not a full running-state dump",
         }
 
