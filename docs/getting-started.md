@@ -155,4 +155,6 @@ alone does not execute observations, and no native study repetition is claimed b
 The [campaign aggregator](experiments/aggregation.md) verifies immutable study evidence and
 publishes paired-run JSON/CSV with explicit missing repetitions:
 `dns-lab campaign aggregate --campaign <directory>`. Partial evidence stays incomplete; repeated
-native measurements and final plots remain pending.
+native measurements remain pending. The [scientific renderer](experiments/reporting.md) exports
+the verified aggregate as standalone figures and an English report:
+`uv run --locked --group report dns-lab campaign render --aggregate <directory>`.

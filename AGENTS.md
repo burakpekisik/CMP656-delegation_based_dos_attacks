@@ -137,7 +137,10 @@ JSON/CSV and explicit missing/unsupported repetitions. Retrospective reads use a
 contracts; prospective dispatch remains current-source bound. Run-level equal-weight summaries
 retain failure denominators and missing conditional latency. Read
 [ADR0030](docs/decisions/0030-paired-run-aggregation-and-explicit-missingness.md). Actual repeated
-campaign measurements and scientific plots remain pending.
+campaign measurements remain pending. The [scientific renderer](docs/experiments/reporting.md)
+now exports verified aggregate observations as PDF/SVG/PNG and a readable report; read
+[ADR0031](docs/decisions/0031-standard-scientific-exports-and-report-provenance.md). Plot dependencies
+are optional and locked; changing the lock stales plans. Synthetic previews are not study results.
 
 Registered study dispatch now shares the native paired measurement pipeline while keeping pilot
 and study evidence separate. Read [campaign checkpoints](docs/experiments/campaign-checkpoints.md)

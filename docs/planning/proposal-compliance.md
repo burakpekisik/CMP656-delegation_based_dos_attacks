@@ -23,6 +23,19 @@ campaign repetitions or mitigation causality. See [native records](../experiment
 
 ## Coverage
 
+### Scientific exports and readable campaign reports (2026-12-06)
+
+Original PDF section3 explicitly calls for amplification versus benign-success plots while sweeping
+native limits, relative client latency and resolver resource comparisons. The offline renderer now
+exports separate DNSSEC/resolver/profile observations, paired latency/resource differences and
+distinct capture factors as standard PDF/SVG/PNG figures plus a sourced English report. Incomplete
+counts, missing latency, native settings and short-window limitations remain explicit. Synthetic
+publication tests and visual checks exercise export integrity without inventing native results.
+The 26 native capacity cells now have positive evidence, with earlier rejected attempts preserved;
+fresh final-parser analyses, protocol freezing, native interruption validation and 130 actual valid
+study pairs remain pending. See
+[ADR0031](../decisions/0031-standard-scientific-exports-and-report-provenance.md).
+
 ### Paired-run aggregation and CSV (2026-12-06)
 
 Original PDF section3 defines the main mitigation-cost outcome: legitimate success/latency against

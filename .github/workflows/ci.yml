@@ -21,3 +21,4 @@ jobs:
           python-version: ${{ matrix.python }}
           enable-cache: true
       - run: make setup lint test check build
+      - run: uv run --locked --group report pytest -q tests/experiments/test_reporting.py

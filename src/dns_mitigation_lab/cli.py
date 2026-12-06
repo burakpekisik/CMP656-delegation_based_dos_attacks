@@ -35,6 +35,7 @@ from dns_mitigation_lab.experiments.plans import PlanError
 from dns_mitigation_lab.experiments.preflight import preflight_pair
 from dns_mitigation_lab.experiments.protocol import ProtocolError, write_protocol
 from dns_mitigation_lab.experiments.recovery import recover_campaign
+from dns_mitigation_lab.experiments.reporting import render_campaign
 from dns_mitigation_lab.experiments.study import run_campaign
 from dns_mitigation_lab.lab.delegation import verify_delegation
 from dns_mitigation_lab.lab.loopback import audit_loopback
@@ -79,6 +80,12 @@ def main(argv: list[str] | None = None) -> int:
     aggregation.add_argument("--campaign", type=Path, required=True)
     aggregation.add_argument("--analysis", type=Path, action="append", default=[])
     aggregation.add_argument("--output", type=Path)
+    rendering = campaign_actions.add_parser(
+        "render", help="Export scientific figures and a readable campaign report"
+    )
+    rendering.add_argument("--root", type=Path, default=Path.cwd())
+    rendering.add_argument("--aggregate", type=Path, required=True)
+    rendering.add_argument("--output", type=Path)
     experiment = commands.add_parser("experiment", help="Plan paired mitigation-cost experiments")
     experiment_actions = experiment.add_subparsers(dest="action", required=True)
     plan = experiment_actions.add_parser("plan", help="Print a draft schedule without executing workloads")
@@ -164,6 +171,14 @@ def main(argv: list[str] | None = None) -> int:
     try:
         project = load_config(args.root)
         if args.command == "campaign":
+            if args.action == "render":
+                print(
+                    json.dumps(
+                        {"report": str(render_campaign(project, args.aggregate, output=args.output))},
+                        indent=2,
+                    )
+                )
+                return 0
             if args.action == "aggregate":
                 print(
                     json.dumps(

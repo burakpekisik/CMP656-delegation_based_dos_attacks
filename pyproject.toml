@@ -13,6 +13,9 @@ dns-lab = "dns_mitigation_lab.cli:main"
 
 [dependency-groups]
 dev = ["pytest>=9.2,<10", "ruff>=0.14,<1"]
+report = [
+    "matplotlib>=3.10,<4",
+]
 
 [build-system]
 requires = ["uv_build>=0.11,<0.12"]
