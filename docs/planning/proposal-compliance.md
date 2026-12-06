@@ -16,7 +16,7 @@ Section references below use the proposal's numbered sections, not repository do
 | Section 3: default/tightened/relaxed native limits. | BIND/Unbound/PowerDNS profiles and explicit unsupported Knot cells in the plan. | Partial. Knot intervention Q01 is unresolved; no unrelated limit is substituted. |
 | Sections 1/3: contain attack amplification and CPU cost with current protections. | Native settings, bounded raw resources and tagged windowed query counts; [open questions](../open-questions.md). | No calibrated efficacy comparison. Unsigned DNSSEC-off checks cannot test validated-cache protection (Q02); full native referral guards remain intact (Q05). |
 | Sections 1/3: isolated Docker, separate resolver containers on a shared network. | Internal network, no published ports, explicit lab root/authority evidence and opt-in closed-DNS sink. | Functional isolation and bounded target path verified. Internal RFC1918 topology and optional wildcard remap are disclosed refinements; original-loopback remains the control/default ([ADR 0003](../decisions/0003-dnssim-smoke-topology.md), [ADR 0011](../decisions/0011-explicit-delegation-target-treatments.md)). |
-| Section 3: containers pinned to separate CPU cores. | [Paired preflight](../experiments/preflight.md): Docker-host topology, distinct physical-core cpusets and all-live-task affinity snapshots. | Functional placement verified; sustained load-time affinity, host exclusivity and generator/authority headroom still need validation. |
+| Section 3: containers pinned to separate CPU cores. | [Paired preflight](../experiments/preflight.md) and [runtime task audit](../experiments/runtime-affinity.md): distinct physical cores and native task masks sampled during send windows. | Startup and sampled runtime placement verified; continuous affinity, host exclusivity and calibrated generator/authority headroom remain unestablished. |
 | Section 3: concurrent controlled attack and low-rate benign dnsperf streams. | [Bounded exercise](../experiments/streams.md) and [wire delivery](../experiments/delivery.md) join native dnsperf clocks/commands with packet input counts, pacing and common windows. | Low-rate bounded delivery verified. High-rate calibration, sustained headroom and campaign rates remain pending; draft rates stay null. |
 | Section 3: success/latency relative to an idle baseline. | [Client validation](../experiments/client-metrics.md) joins client packets with native completions and expected A212 content in both matched phases. | Bounded input/answer/client-latency validation verified for five default selections. Tail protocol, calibrated rates, repeated comparisons and mitigation-cost inference remain pending. |
 | Section 3: unique query names per run, caches flushed between runs. | Actual namespaces/full bundles, fresh retry identities, native cache lifecycle and [activity snapshots](../experiments/native-activity.md) before/after observation. | Preparation and native sampled state verified. Complete outstanding-work drain remains pending; reset acknowledgement or zero snapshots alone are insufficient. |
@@ -322,3 +322,24 @@ interval-association gap without changing the sampled quiescence definition. 423
 Python 3.11/3.13 with lint/config/build checks. Five immutable archived pairs yield identical derived
 results under the stricter check. The PDF was freshly reread and its hash/sections remain unchanged.
 No campaign, capacity or complete-drain claim is added.
+
+## Latest follow-up: sampled native task placement during traffic
+
+Compared directly with section 3's separate-core requirement, the instrumented runtime check now
+observes every role's native PID/TID CPU masks during common send windows, including real dnsperf
+children. A read-only static C helper built with the pinned dnssim GCC 7.5.0 toolchain works across
+the minimal resolver images. Source/build/compiler/image/binary provenance and read-only mounts
+are retained. No resolver package or protection setting is changed; all original referral/query
+inputs remain. The C source is hashed in plans and changed observers make plans stale.
+
+442 tests pass on Python 3.11/3.13 with lint/config/build/docs checks. Five final default pairs
+complete ten phases, 808 native censuses/3,547 task rows, thirty zero-drop pcaps and sixty expected
+benign answers. Every role has at least nine complete censuses within each phase's common send
+window. Build/source/config/lock hashes, native clocks/children/masks, all-eight-role resources,
+bounded quiescence and scoped cleanup are audited; 2,908 raw files stay unchanged. The original
+PDF is freshly rechecked and its hash/sections 2/3 remain unchanged.
+
+Observer CPU is material and explicitly included in role totals; reported process self time is
+only partial overhead and is not silently subtracted. This is placement instrumentation, not clean
+mitigation-cost or headroom calibration, continuous affinity or exclusive bare-metal proof. The
+campaign, rates/profile/tail comparisons and Q01/Q02/Q03/Q04/Q05 still require their own validation.

@@ -105,6 +105,12 @@ polling and captured endpoint checks after closing the main resource window. It 
 low-rate isolated-sink plan and requires resource collection. See [quiescence](experiments/quiescence.md)
 for its separate windows, TCP closure diagnostics and remaining complete-drain limitations.
 
+`make plan EXPERIMENT=delegation-runtime-check` prepares the explicit six-second task-placement
+diagnostic. Run it with `make experiment-runtime-check PLAN=<json> PAIR_ID=<pair-id>`. Its read-only
+static observer is built with the pinned dnssim GCC toolchain, mounted into existing roles and
+sampled during send windows. [Runtime affinity](experiments/runtime-affinity.md) documents the
+instrumentation CPU included in role totals and the remaining capacity/continuous-affinity limits.
+
 ## Project references
 
 - [Project brief](planning/project-brief.md)

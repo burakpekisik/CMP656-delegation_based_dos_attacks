@@ -74,6 +74,12 @@ native/kernel queue polling while retaining all three captures. It requires cons
 a conservative span/guard and independent DNS data/setup/error silence. Empty TCP ACK/FIN records
 remain explicit transport bookkeeping. This is sampled bounded quiescence; full future/background
 drain and campaign validity remain unverified. Old archives keep missing quiescence missing.
+The [runtime placement audit](docs/experiments/runtime-affinity.md) now adds a distinct instrumented
+six-second diagnostic with a read-only static task observer built using the pinned original dnssim
+GCC toolchain. It samples all eight roles and actual dnsperf PIDs in the common send window.
+Observer CPU stays included in role totals with explicit self-time evidence; this is not clean cost
+or capacity calibration, continuous affinity or exclusive hardware proof. Older archives keep missing
+runtime evidence missing. See ADR0020 for the cross-image/static observer decision.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
 Keep the original BIND 9.16 variants as historical reproduction controls. Exact patch releases,
@@ -178,6 +184,10 @@ Hickory and CacheFlush are optional extensions, after the main study works.
   native/kernel samples and clock/namespace/CPU identities, verify conservative sample/guard spans
   and capture endpoints. Retain TCP closure bookkeeping separately; never label the shorter CPU
   interval as total resource cost through the longer capture window or declare full future drain.
+- Runtime task probes are read-only, image/source/compiler/binary pinned and mounted read-only.
+  Require complete native task/PID/CPU/clock coverage in the real send window. Preserve vanished
+  tasks and helper overhead; never silently subtract self CPU or promote instrumented diagnostics
+  into clean mitigation-cost/headroom measurements or continuous-placement proof.
 
 ## Graphify workflow
 

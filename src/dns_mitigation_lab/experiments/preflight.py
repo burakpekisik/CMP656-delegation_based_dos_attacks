@@ -15,6 +15,7 @@ from dns_mitigation_lab.common.dns import valid_answer
 from dns_mitigation_lab.config import ProjectConfig, load_resolver_config
 from dns_mitigation_lab.experiments.affinity import assign_cores, docker_topology, observe_affinity
 from dns_mitigation_lab.experiments.plans import PlanError, validated_phase
+from dns_mitigation_lab.experiments.probes import build_task_probe
 from dns_mitigation_lab.lab.delegation import wait_benign
 from dns_mitigation_lab.lab.loopback import tool_versions
 from dns_mitigation_lab.lab.smoke import (
@@ -104,7 +105,9 @@ def cache_preflight(adapter, execute, client, resolver_ip: str, output: Path) ->
     }
 
 
-def _phase(project, plan_path, unit, phase, directory, placement, *, activity=None) -> Path:
+def _phase(
+    project, plan_path, unit, phase, directory, placement, *, activity=None, affinity_probe=None
+) -> Path:
     directory.mkdir()
     summary = {
         "kind": "phase-exercise" if activity else "phase-preflight",
@@ -204,6 +207,21 @@ def _phase(project, plan_path, unit, phase, directory, placement, *, activity=No
                     "volumes": [f"{evidence}:/evidence"],
                 }
             )
+        if affinity_probe:
+            build_dir = Path(affinity_probe["build_directory"])
+            for source_name, target in (
+                ("task-affinity", "task-affinity"),
+                ("task-affinity.c", "task-affinity.c"),
+                ("compiler.log", "task-affinity-compiler.log"),
+                ("toolchain-image.json", "task-affinity-toolchain-image.json"),
+            ):
+                shutil.copyfile(build_dir / source_name, evidence / target)
+            (evidence / "task-affinity").chmod(0o555)
+            (evidence / "task-affinity-build.json").write_text(json.dumps(affinity_probe, indent=2) + "\n")
+            for service in services.values():
+                service.setdefault("volumes", []).append(
+                    f"{evidence / 'task-affinity'}:/opt/cmp656/task-affinity:ro"
+                )
         override = directory / "compose.preflight.json"
         override.write_text(json.dumps({"services": services}, indent=2) + "\n")
         compose = [
@@ -370,9 +388,11 @@ def prepare_pair(
     attempt_path.write_text(json.dumps(attempt, indent=2) + "\n")
     summary = {
         "kind": (
-            {"client-check": "paired-client-check", "quiescence-check": "paired-quiescence-check"}.get(
-                purpose, "paired-bounded-exercise"
-            )
+            {
+                "client-check": "paired-client-check",
+                "quiescence-check": "paired-quiescence-check",
+                "runtime-check": "paired-runtime-check",
+            }.get(purpose, "paired-bounded-exercise")
             if activity
             else "paired-experiment-preflight"
         ),
@@ -390,6 +410,7 @@ def prepare_pair(
     }
     error = None
     try:
+        affinity_probe = build_task_probe(project) if purpose == "runtime-check" else None
         image = attempt["upstream"]["image"]
         _checked(["docker", "image", "inspect", image])
         topology = docker_topology(image)
@@ -403,7 +424,10 @@ def prepare_pair(
             path = directory / phase["phase"]
             try:
                 if activity:
-                    _phase(project, attempt_path, unit, phase, path, placement, activity=activity)
+                    options = {"activity": activity}
+                    if affinity_probe:
+                        options["affinity_probe"] = affinity_probe
+                    _phase(project, attempt_path, unit, phase, path, placement, **options)
                 else:
                     _phase(project, attempt_path, unit, phase, path, placement)
             finally:

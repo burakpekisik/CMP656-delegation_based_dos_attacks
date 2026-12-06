@@ -219,3 +219,82 @@ def test_quiescence_closes_resources_once_and_keeps_capture_through_validation(
         assert ops.index("resource-stop") < ops.index("poll") < ops.index("capture-stop")
     if failure not in ("resource", "poll"):
         assert ops.index("capture-stop") < ops.index("quiet-verify")
+
+
+@pytest.mark.parametrize("failure", [None, "stream", "runtime"])
+def test_runtime_observer_stops_independently_and_before_resource_shutdown(tmp_path, monkeypatch, failure):
+    (tmp_path / "evidence").mkdir()
+    ops = []
+
+    class Capture:
+        def __init__(self, *a):
+            pass
+
+        def start(self):
+            ops.append("capture-start")
+
+        def stop(self):
+            ops.append("capture-stop")
+            return {}
+
+    class Resources(Capture):
+        def prepare(self):
+            ops.append("metadata")
+
+        def start(self):
+            ops.append("resource-start")
+
+        def stop(self):
+            ops.append("resource-stop")
+            return {}
+
+    class Runtime(Capture):
+        def prepare(self):
+            ops.append("runtime-prepare")
+
+        def start(self):
+            ops.append("runtime-start")
+
+        def stop(self):
+            ops.append("runtime-stop")
+            if failure == "runtime":
+                raise LabError("runtime evidence invalid")
+            return {"status": "passed"}
+
+    def stream(context):
+        context["before_release"]()
+        ops.append("stream")
+        if failure == "stream":
+            raise LabError("stream failed")
+        return {"status": "completed"}
+
+    prefix = "dns_mitigation_lab.experiments.observations."
+    for name, value in [
+        ("Captures", Capture),
+        ("ResourceSampler", Resources),
+        ("RuntimeAffinity", Runtime),
+        ("run_streams", stream),
+    ]:
+        monkeypatch.setattr(prefix + name, value)
+    monkeypatch.setattr(prefix + "time.sleep", lambda _: None)
+    monkeypatch.setattr(prefix + "analyze_client", lambda *a: {"campaign_valid": False})
+    context = {
+        "summary": {},
+        "directory": tmp_path,
+        "containers": {},
+        "addresses": {"resolver": "r", "client": "c"},
+    }
+    if failure:
+        with pytest.raises(LabError):
+            observe_streams(context, audit_runtime=True)
+    else:
+        observe_streams(context, audit_runtime=True)
+    assert ops.count("runtime-stop") == 1
+    assert ops.index("metadata") < ops.index("runtime-prepare") < ops.index("capture-start")
+    assert (
+        ops.index("runtime-start")
+        < ops.index("stream")
+        < ops.index("runtime-stop")
+        < ops.index("resource-stop")
+        < ops.index("capture-stop")
+    )

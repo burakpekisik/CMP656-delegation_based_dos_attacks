@@ -6,6 +6,7 @@ from dns_mitigation_lab.config import ProjectConfig
 from dns_mitigation_lab.experiments.observations import (
     observe_client_streams,
     observe_quiescent_streams,
+    observe_runtime_streams,
     observe_streams,
 )
 from dns_mitigation_lab.experiments.plans import PlanError
@@ -42,3 +43,11 @@ def quiescence_check_pair(project: ProjectConfig, path: Path, pair_id: str) -> P
     return prepare_pair(
         project, path, pair_id, activity=observe_quiescent_streams, purpose="quiescence-check"
     )
+
+
+def runtime_check_pair(project: ProjectConfig, path: Path, pair_id: str) -> Path:
+    plan, unit, _ = read_pair(project, path, pair_id)
+    validate_exercise(plan, unit)
+    if "lab/task-affinity.c" not in plan["input_sha256"] or unit["phases"][0]["duration_seconds"] < 6:
+        raise PlanError("Runtime placement check requires the hashed C observer and at least six seconds")
+    return prepare_pair(project, path, pair_id, activity=observe_runtime_streams, purpose="runtime-check")

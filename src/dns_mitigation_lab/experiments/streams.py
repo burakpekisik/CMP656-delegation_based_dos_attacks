@@ -178,6 +178,8 @@ def run_streams(context: dict) -> dict:
                 timeout=15,
             )
         _wait([directory / s / "ready.json" for s in streams], 15)
+        if context.get("before_release"):
+            context["before_release"]()
         gate = {"lead_seconds": 0.05, "protocol": "atomic-release-with-local-lead"}
         (directory / "gate.tmp").write_text(json.dumps(gate) + "\n")
         (directory / "gate.tmp").rename(directory / "gate.json")

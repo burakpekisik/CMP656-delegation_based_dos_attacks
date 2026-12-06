@@ -29,6 +29,24 @@ def test_exercise_keeps_study_readiness_false_and_matched_baseline(project):
         assert baseline["duration_seconds"] == loaded["duration_seconds"] == 3
 
 
+def test_runtime_plan_hashes_c_source_and_rejects_a_changed_observer_before_execution(project):
+    from dns_mitigation_lab.experiments.exercise import runtime_check_pair
+
+    (project / "lab").mkdir()
+    (project / "lab/compose.yaml").write_text("services: {}\n")
+    source = project / "lab/task-affinity.c"
+    source.write_text("/* synthetic observer source, not compiled */\n")
+    config = load_config(project)
+    plan = build_plan(config, load_experiment_config(config, "delegation-runtime-check"))
+    assert "lab/task-affinity.c" in plan["input_sha256"]
+    assert all(p["duration_seconds"] == 6 for u in plan["schedule"] for p in u["phases"])
+    path = project / "runtime-plan.json"
+    path.write_text(json.dumps(plan))
+    source.write_text("/* changed observer source */\n")
+    with pytest.raises(PlanError, match="inputs changed"):
+        runtime_check_pair(config, path, plan["schedule"][0]["pair_id"])
+
+
 @pytest.mark.parametrize("mutation", ["stage", "target", "rate", "duration", "uncalibrated"])
 def test_unbounded_or_unknown_conditions_never_reach_execution(project, mutation):
     config = load_config(project)

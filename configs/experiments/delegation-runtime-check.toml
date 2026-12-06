@@ -1,0 +1,15 @@
+schema_version = 1
+
+[experiment]
+id = "delegation-runtime-check"
+stage = "pilot"
+resolvers = ["bind-9.18", "bind-9.20", "unbound", "knot-6", "powerdns"]
+profiles = ["default"]
+scenario = "nrdelegation-reproduction"
+target_mode = "isolated-sink"
+
+# Instrumented placement diagnostics only; helper CPU is included in role totals.
+[workload]
+attack_qps = [2]
+benign_qps = 1
+duration_seconds = 6

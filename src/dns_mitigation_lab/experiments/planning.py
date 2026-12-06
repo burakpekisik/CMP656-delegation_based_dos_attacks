@@ -82,7 +82,7 @@ def build_plan(project: ProjectConfig, experiment: ExperimentConfig, *, plan_id:
         for name in ("study.toml", "lab.toml", "upstream.toml", f"experiments/{experiment.id}.toml")
     ] + [project.root / "configs/resolvers" / f"{name}.toml" for name in resolvers]
     inputs += sorted((project.root / "src/dns_mitigation_lab").rglob("*.py"))
-    for name in ("lab/compose.yaml", "pyproject.toml", "uv.lock"):
+    for name in ("lab/compose.yaml", "lab/task-affinity.c", "pyproject.toml", "uv.lock"):
         if (project.root / name).is_file():
             inputs.append(project.root / name)
     missing = [

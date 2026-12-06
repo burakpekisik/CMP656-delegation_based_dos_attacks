@@ -20,7 +20,12 @@ from dns_mitigation_lab.config import (
     load_upstream_config,
 )
 from dns_mitigation_lab.experiments.analysis import AnalysisError, analyze_pair
-from dns_mitigation_lab.experiments.exercise import client_check_pair, exercise_pair, quiescence_check_pair
+from dns_mitigation_lab.experiments.exercise import (
+    client_check_pair,
+    exercise_pair,
+    quiescence_check_pair,
+    runtime_check_pair,
+)
 from dns_mitigation_lab.experiments.planning import build_plan
 from dns_mitigation_lab.experiments.plans import PlanError
 from dns_mitigation_lab.experiments.preflight import preflight_pair
@@ -68,6 +73,12 @@ def main(argv: list[str] | None = None) -> int:
     quiescence.add_argument("--root", type=Path, default=Path.cwd())
     quiescence.add_argument("--plan", type=Path, required=True)
     quiescence.add_argument("--pair-id", required=True)
+    runtime = experiment_actions.add_parser(
+        "runtime-check", help="Audit instrumented task affinity during bounded streams"
+    )
+    runtime.add_argument("--root", type=Path, default=Path.cwd())
+    runtime.add_argument("--plan", type=Path, required=True)
+    runtime.add_argument("--pair-id", required=True)
     analyze = experiment_actions.add_parser("analyze", help="Analyze a completed bounded pair without Docker")
     analyze.add_argument("--root", type=Path, default=Path.cwd())
     analyze.add_argument("--evidence", type=Path, required=True)
@@ -119,6 +130,7 @@ def main(argv: list[str] | None = None) -> int:
                             "preflight": preflight_pair,
                             "client-check": client_check_pair,
                             "quiescence-check": quiescence_check_pair,
+                            "runtime-check": runtime_check_pair,
                         }[args.action](project, args.plan, args.pair_id)
                     )
                 }
@@ -147,7 +159,12 @@ def main(argv: list[str] | None = None) -> int:
         }
         experiments = {
             name: asdict(load_experiment_config(project, name))
-            for name in ("delegation-cost", "delegation-sink-pilot", "delegation-exercise")
+            for name in (
+                "delegation-cost",
+                "delegation-sink-pilot",
+                "delegation-exercise",
+                "delegation-runtime-check",
+            )
         }
     except (ConfigError, PlanError) as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)

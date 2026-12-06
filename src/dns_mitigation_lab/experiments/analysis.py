@@ -23,6 +23,7 @@ from dns_mitigation_lab.measurements.delivery import analyze_delivery
 from dns_mitigation_lab.measurements.network import ipv4, udp
 from dns_mitigation_lab.measurements.pcap import read_pcap
 from dns_mitigation_lab.measurements.resources import summarize
+from dns_mitigation_lab.measurements.runtime import validate_runtime
 from dns_mitigation_lab.models import Stage
 from dns_mitigation_lab.workloads.bundles import verify_bundle
 
@@ -105,7 +106,12 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
     original = read(root / "summary.json")
     if (
         original.get("kind")
-        not in {"paired-bounded-exercise", "paired-client-check", "paired-quiescence-check"}
+        not in {
+            "paired-bounded-exercise",
+            "paired-client-check",
+            "paired-quiescence-check",
+            "paired-runtime-check",
+        }
         or original.get("status") != "completed"
     ):
         raise AnalysisError("Select a completed bounded exercise/client-check pair")
@@ -199,7 +205,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
         amplification = analyze_amplification(directory, bundle, addresses)
         delivery = analyze_delivery(directory, unit["phases"][index], addresses)
         quiescence = {"status": "not-recorded", "outstanding_work_drain": "not-verified"}
-        if original["kind"] == "paired-quiescence-check":
+        if original["kind"] in ("paired-quiescence-check", "paired-runtime-check"):
             quiescence = verify_quiet_capture(directory, observations["quiescence"], observations["captures"])
             if quiescence["status"] != "passed" or quiescence != observations["quiescence_validation"]:
                 raise AnalysisError("Quiescence validation differs from independent reconstruction")
@@ -210,7 +216,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
                 raise AnalysisError("Resource window overlaps native quiescence controls")
         raw_resources = observations["resources"]
         if raw_resources.get("status") == "not-requested":
-            if original["kind"] == "paired-quiescence-check":
+            if original["kind"] in ("paired-quiescence-check", "paired-runtime-check"):
                 raise AnalysisError("Quiescence check requires its distinct resource window")
             resources = dict(raw_resources)
         else:
@@ -222,7 +228,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
             for line in path.read_text().splitlines():
                 sample = json.loads(line)
                 if (
-                    original["kind"] == "paired-quiescence-check"
+                    original["kind"] in ("paired-quiescence-check", "paired-runtime-check")
                     and sample["request_end_monotonic"] * 1e9 > cutoff
                 ):
                     raise AnalysisError("Raw resource samples overlap quiescence controls")
@@ -232,6 +238,17 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
             if roles != raw_resources["roles"]:
                 raise AnalysisError("Raw resource summary mismatch")
             resources = {**raw_resources, "roles": roles}
+        runtime = {"status": "not-recorded"}
+        if original["kind"] == "paired-runtime-check":
+            runtime = validate_runtime(directory)
+            if runtime != observations["runtime_affinity"]:
+                raise AnalysisError("Runtime task assessment differs from its archived proof")
+            build = read(directory / "evidence/task-affinity-build.json")
+            if (
+                build["image"] != plan["upstream"]["image"]
+                or build["source_sha256"] != plan["input_sha256"]["lab/task-affinity.c"]
+            ):
+                raise AnalysisError("Runtime observer build differs from its pinned plan")
         phases.append(
             {
                 "phase": name,
@@ -245,6 +262,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
                 "delivery": delivery,
                 "resources": resources,
                 "quiescence": quiescence,
+                "runtime_affinity": runtime,
             }
         )
     # A newer parser deliberately does not compare old experiment code/config hashes to today's
