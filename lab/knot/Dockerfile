@@ -11,23 +11,33 @@ RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
     libknot-dev libuv1-dev luajit libluajit-5.1-dev libgnutls28-dev \
     liblmdb-dev libnghttp2-dev libcap-ng-dev libprotobuf-c-dev libfstrm-dev libssl-dev \
     && rm -rf /var/lib/apt/lists/*
-RUN git clone -q https://github.com/CZ-NIC/knot-resolver.git /src && cd /src \
-    && git checkout -q "${KNOT_COMMIT}" && git submodule update -q --init 2>/dev/null || true
+RUN set -eu; git clone -q https://github.com/CZ-NIC/knot-resolver.git /src; cd /src; \
+    git checkout -q "${KNOT_COMMIT}"; git submodule update -q --init
 WORKDIR /src
-RUN test "$(git rev-parse HEAD)" = "${KNOT_COMMIT}" \
-    && grep -q '^#define KR_ITER_LIMIT 100 ' lib/defines.h \
-    && sed -i "s/^#define KR_ITER_LIMIT 100 /#define KR_ITER_LIMIT ${ITER_LIMIT} /" lib/defines.h \
-    && grep -n '^#define KR_ITER_LIMIT' lib/defines.h
-RUN meson setup build_lab --prefix=/usr --libdir=lib --buildtype=release \
+RUN set -eu; mkdir -p /out/provenance; \
+    test "$(git rev-parse HEAD)" = "${KNOT_COMMIT}"; \
+    grep -q '^#define KR_ITER_LIMIT 100 ' lib/defines.h; \
+    sed -i "s/^#define KR_ITER_LIMIT 100 /#define KR_ITER_LIMIT ${ITER_LIMIT} /" lib/defines.h; \
+    grep '^#define KR_ITER_LIMIT' lib/defines.h > /out/provenance/iter-limit-define.txt; \
+    grep -q "^#define KR_ITER_LIMIT ${ITER_LIMIT} " lib/defines.h; \
+    git rev-parse HEAD > /out/provenance/source-commit.txt; \
+    git diff > /out/provenance/source.patch; \
+    dpkg-query -W -f='${Package} ${Version}\n' | sort > /out/provenance/build-packages.txt
+RUN set -eu; meson setup build_lab --prefix=/usr --libdir=lib --buildtype=release \
         -Dunit_tests=disabled -Dconfig_tests=disabled -Dextra_tests=disabled -Ddoc=disabled \
         -Dinstall_kresd_conf=disabled -Dinstall_root_keys=disabled -Dsystemd_files=disabled \
         -Dkeyfile_default=/usr/share/dns/root.key -Dmanaged_ta=disabled -Droot_hints=/usr/share/dns/root.hints \
         -Dcapng=disabled -Dutils=disabled -Ddnstap=disabled -Dquic=disabled \
-    > /tmp/meson-setup.log 2>&1 || { cat /tmp/meson-setup.log; exit 1; }
-RUN ninja -C build_lab > /tmp/ninja.log 2>&1 || { tail -50 /tmp/ninja.log; exit 1; }
-RUN DESTDIR=/out ninja -C build_lab install > /tmp/install.log 2>&1 \
-    && mkdir -p /out/provenance && cp /tmp/meson-setup.log /tmp/ninja.log /out/provenance/ \
-    && /out/usr/sbin/kresd --version > /out/provenance/kresd-version.txt 2>&1 || true
+        > /out/provenance/meson-setup.log 2>&1 || { cat /out/provenance/meson-setup.log; exit 1; }
+RUN set -eu; ninja -C build_lab > /out/provenance/ninja.log 2>&1 || { tail -50 /out/provenance/ninja.log; exit 1; }
+RUN set -eu; DESTDIR=/out ninja -C build_lab install > /out/provenance/install.log 2>&1; \
+    /out/usr/sbin/kresd --version > /out/provenance/kresd-version.txt 2>&1; \
+    gcc --version | head -1 > /out/provenance/compiler.txt; \
+    HEX=$(printf '0x%x' "${ITER_LIMIT}"); \
+    objdump -d --no-show-raw-insn /out/usr/sbin/kresd | awk '/^[0-9a-f]+ <.*>:/{fn=$2} fn ~ /qr_task_step/ && /cmp +\$0x[0-9a-f]+,%dx/{print fn, $0}' > /out/provenance/iter-compare.txt; \
+    test "$(grep -cF "cmp    \$${HEX},%dx" /out/provenance/iter-compare.txt)" = 1; \
+    sha256sum /out/usr/sbin/kresd /out/usr/lib/libkres.so.* > /out/provenance/binary-sha256.txt; \
+    (cd /out/provenance && find . -type f ! -name MANIFEST.sha256 | sort | xargs sha256sum > MANIFEST.sha256)
 
 FROM ${BASE}
 ARG ITER_LIMIT=100
