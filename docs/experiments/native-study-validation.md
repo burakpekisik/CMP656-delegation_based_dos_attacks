@@ -46,6 +46,16 @@ No source/config/lock changes may silently enter a frozen campaign. The local co
 between whole pairs at the owner's quota checkpoint; the generic research CLI does not inspect
 an assistant account. Reopening control preserves its seeded condition order and attempt budget.
 
+The development registration `campaign-20261206T113516Z-ecb8d0e1889b` is also excluded in full
+from the final main study. Graphify housekeeping overlapped its first baseline resource interval
+(11:35:57.645381–11:36:10.064401 UTC). The observed housekeeping windows were
+11:36:00.241958–11:36:01.430020 and11:36:01.730036–11:36:07.626345 UTC. This decision uses
+external process timing, not selected performance results. Native policy-valid classifications and
+raw/derived files remain unchanged; the registration is retained as a development/control archive.
+The active whole pair finished and cleaned up before stopping; two native policy-valid pairs remain
+preserved in that excluded registration. The final main registration starts only after housekeeping
+is complete, under the same unchanged frozen protocol and source.
+
 The setup-interruption check does not establish native recovery from every possible failure point.
 Sampled quiescence, short windows, conditional latency, capture attribution and resource-window
 limits remain as documented in the frozen protocol. See [campaign control](campaign-checkpoints.md),

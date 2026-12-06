@@ -37,6 +37,12 @@ main study and establishes no five-repetition mitigation-cost result. Actual mai
 collection and final interpretation remain pending; see
 [native study validation](../experiments/native-study-validation.md).
 
+The subsequent development registration `campaign-20261206T113516Z-ecb8d0e1889b` is excluded
+in full after an external housekeeping overlap was identified in its first baseline. Its original
+native classifications and bytes remain preserved; no metric threshold was changed. Final main
+collection starts from a new registration after housekeeping, and receives no credit from either
+control registration.
+
 ### Scientific exports and readable campaign reports (2026-12-06)
 
 Original PDF section3 explicitly calls for amplification versus benign-success plots while sweeping
