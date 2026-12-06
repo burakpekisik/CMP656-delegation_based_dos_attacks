@@ -178,7 +178,9 @@ Hickory and CacheFlush are optional extensions, after the main study works.
 - Test meaningful behavior: parsing, configuration validation, metric denominators, lifecycle cleanup
   and small lab smoke checks. No full load experiments in ordinary unit-test CI.
 - Offline analysis must retain raw byte inventory and old experiment provenance separately from
-  actual parser source/runtime hashes. Publish new processed outputs only, with completion manifest
+  actual parser source/runtime hashes. Package-import source inventories are checked before plan
+  validation and analysis publication; use a fresh interpreter after source edits, never identify
+  already-loaded code solely by later on-disk hashes. Publish new processed outputs only, with completion manifest
   last. Observed input counts define denominators; TCP messages, transport records and IP bytes are
   distinct. Preserve unknown/shared attribution, partial coverage, offload and unverified drain limits.
 - Bounded delivery uses actual input timestamps and explicit provisional pacing/clock bounds.

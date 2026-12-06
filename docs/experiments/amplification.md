@@ -77,3 +77,21 @@ phase has three valid application-confirmed benign answers. Source/raw/output di
 capture counts are audited without changing the archives. These are component checks, not seven
 campaign repetitions. See [client evidence](client-metrics.md), [resource integration](observations.md)
 and [ADR 0016](../decisions/0016-windowed-offline-amplification.md).
+
+## Loaded parser source identity
+
+The package snapshots its Python source inventory before importing measurement/analysis modules.
+Plan validation and offline analysis reject edits, additions or removals since that import; analysis
+rechecks the inventory before constructing a completed publication. Use a fresh interpreter after
+source edits. Historical experiment hashes remain separate: an older immutable archive can still
+be analyzed by a fresh current parser. The derived manifest records the package-import verification
+explicitly. Publication-time file hashes alone cannot identify an earlier imported implementation.
+
+480 tests pass on Python 3.11/3.13. Isolated interpreter tests cover edit/add/remove, a source change
+during analysis, changed producers before plan IO and acceptance after a fresh import. Nineteen
+existing runtime/rate pairs produce identical reports; 6,070 raw files remain unchanged. The initial
+Unbound 500-QPS derived artifact `20261206T010025Z-rate-calibration-5e0445fa1f-analysis-84a714a223`
+is excluded from accepted code provenance because it straddled an import/edit boundary. Its files
+remain untouched; the immutable review under
+`data/pilot/processed/source-provenance-review-20261206-20e25cba/` links replacement analyses.
+No new DNS traffic or campaign claim is introduced.

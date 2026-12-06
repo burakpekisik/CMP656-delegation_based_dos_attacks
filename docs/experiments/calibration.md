@@ -93,4 +93,5 @@ Three overlapping local orchestrator attempts were rejected before traffic; fail
 remain. The local runner now serializes through a file lock. The initial Unbound 500-QPS in-process
 derived output is excluded because parser files changed after import; accepted fresh-process
 outputs preserve actual parser provenance separately from historical experiment source hashes.
-The general loaded-source guard is tracked as the next correction. See the compliance log.
+The [loaded-source guard](amplification.md#loaded-parser-source-identity) now rejects this import/edit
+boundary and requires a fresh interpreter. See the compliance log.

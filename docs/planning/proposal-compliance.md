@@ -387,3 +387,17 @@ Candidate pilot delivery/headroom does not freeze campaign parameters, validate 
 caching, complete remaining version/profile/rate cells, establish continuous/exclusive capacity,
 or settle native RRset/target interpretation. Q01–Q05 and the actual repeated mitigation-cost
 campaign remain explicit. See [ADR 0021](../decisions/0021-explicit-rate-calibration.md).
+
+## Follow-up: source identity across interpreter imports
+
+Compared again with the original unchanged PDF sections 2/3's reproducible source/observation
+requirements, source inventories now precede package submodule imports. Changed producer/parser
+files cause an explicit fresh-interpreter error before plan IO or completed offline publication.
+Edits, additions, removals and mid-analysis changes are covered without comparing old experiment
+hashes to today's checkout. A fresh parser still accepts archived historical evidence.
+
+480 tests pass on Python 3.11/3.13 with lint/config/package checks. Nineteen immutable runtime/rate
+pairs yield identical reports and 6,070 raw files remain unchanged. The one initial mixed-import
+Unbound 500-QPS derived artifact is explicitly excluded through an immutable provenance review
+linking fresh-process replacements. Existing raw evidence is neither rewritten nor invalidated
+by an analyzer restart. No DNS traffic, mitigation-cost inference or campaign validity is added.

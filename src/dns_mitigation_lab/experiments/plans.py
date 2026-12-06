@@ -15,6 +15,7 @@ from dns_mitigation_lab.config import (
     load_upstream_config,
     target_policy,
 )
+from dns_mitigation_lab.provenance import checked_source_inventory
 
 
 class PlanError(ValueError):
@@ -24,6 +25,7 @@ class PlanError(ValueError):
 def validated_phase(project: ProjectConfig, plan_path: Path, run_id: str) -> tuple:
     """Read/hash-check the plan and native selection without filesystem writes or Docker."""
     try:
+        checked_source_inventory()
         plan_bytes = plan_path.read_bytes()
         plan = json.loads(plan_bytes)
         if (

@@ -27,6 +27,7 @@ from dns_mitigation_lab.measurements.pcap import read_pcap
 from dns_mitigation_lab.measurements.resources import summarize
 from dns_mitigation_lab.measurements.runtime import PROBE, validate_runtime, validate_runtime_completion
 from dns_mitigation_lab.models import Stage
+from dns_mitigation_lab.provenance import checked_source_inventory
 from dns_mitigation_lab.workloads.bundles import verify_bundle
 
 
@@ -90,6 +91,7 @@ def analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None = N
 
 
 def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -> Path:
+    code = checked_source_inventory()
     root = evidence.resolve()
     inputs = {}
 
@@ -321,8 +323,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
         or any(destination.is_relative_to(project.paths_for(stage).raw.resolve()) for stage in Stage)
     ):
         raise AnalysisError("Derived output must be a new processed directory outside raw evidence")
-    implementation = Path(__file__).resolve().parents[1]
-    code = {str(p.relative_to(implementation)): sha256(p) for p in sorted(implementation.rglob("*.py"))}
+    checked_source_inventory()
     revision = subprocess.run(
         ["git", "-C", str(project.root), "rev-parse", "HEAD"], capture_output=True, text=True, check=False
     )
@@ -334,6 +335,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
         "raw_evidence": str(root),
         "raw_input_sha256": inputs,
         "analysis_source_sha256": code,
+        "source_verification": "package-import snapshot rechecked before analysis and publication",
         "git_commit_reference": revision.stdout.strip() if revision.returncode == 0 else None,
         "runtime": {"python": platform.python_version(), "dnspython": dns.__version__},
         "note": "source hashes identify actual analysis bytes, independently of archived experimental code",
