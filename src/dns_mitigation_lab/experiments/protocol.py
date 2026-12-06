@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from dns_mitigation_lab.config import (
+    EXTENSION_RESOLVERS,
     STUDY_RESOLVERS,
     ProjectConfig,
     load_config,
@@ -30,7 +31,31 @@ from dns_mitigation_lab.provenance import checked_source_inventory
 from dns_mitigation_lab.workloads.pacing import QUERY_TIMEOUT_SECONDS
 
 RECIPES = ("delegation-study", "delegation-signed-study")
+# Extension arms never alter the frozen five-resolver, 26-cell study contract (ADR 0033).
+ARMS = {
+    "study": {
+        "kind": "mitigation-cost-protocol",
+        "recipes": RECIPES,
+        "resolvers": STUDY_RESOLVERS,
+        "cells": 26,
+    },
+    "knot-src-extension": {
+        "kind": "mitigation-cost-extension-protocol",
+        "recipes": ("delegation-knot-src-study", "delegation-knot-src-signed-study"),
+        "resolvers": EXTENSION_RESOLVERS,
+        "cells": 6,
+    },
+}
 RUNTIME_INPUTS = ("lab/compose.yaml", "lab/task-affinity.c", "pyproject.toml", "uv.lock")
+LAB_BUILD_KEYS = ("image", "kresd-sha256")
+EXTENSION_BOUNDARIES = {
+    "knot-src-extension": {
+        "knot": (
+            "lab-built v6.5.1 workers varying compile-time KR_ITER_LIMIT only (ADR0033); not factory "
+            "binaries or the dev1+80609f worker; compare tightened/relaxed with source-default only"
+        )
+    }
+}
 SOURCE_VERIFICATION = "package-import snapshot rechecked before analysis and publication"
 BOUNDARIES = {
     "duration": "short controlled send windows; not sustained capacity",
@@ -76,16 +101,17 @@ def inventory(directory: Path) -> dict[str, str]:
     return {str(p.relative_to(directory)): digest(p) for p in paths if p.is_file()}
 
 
-def recipe_state(project: ProjectConfig) -> tuple[dict, list[dict], dict]:
-    recipes = {name: asdict(load_experiment_config(project, name)) for name in RECIPES}
-    resolvers = {name: asdict(load_resolver_config(project, name)) for name in STUDY_RESOLVERS}
+def recipe_state(project: ProjectConfig, arm: str = "study") -> tuple[dict, list[dict], dict]:
+    spec = ARMS[arm]
+    recipes = {name: asdict(load_experiment_config(project, name)) for name in spec["recipes"]}
+    resolvers = {name: asdict(load_resolver_config(project, name)) for name in spec["resolvers"]}
     required = []
     parameters = set()
     for recipe in recipes.values():
         if (
             recipe["stage"] != "study"
             or recipe["scenario"] != "nrdelegation-reproduction"
-            or tuple(recipe["resolvers"]) != STUDY_RESOLVERS
+            or tuple(recipe["resolvers"]) != spec["resolvers"]
             or set(recipe["profiles"]) != {"default", "tightened", "relaxed"}
             or recipe["target_mode"] != "isolated-sink"
             or len(recipe["attack_qps"]) != 1
@@ -99,7 +125,7 @@ def recipe_state(project: ProjectConfig) -> tuple[dict, list[dict], dict]:
     if (
         len(parameters) != 1
         or {r["dnssec_mode"] for r in recipes.values()} != {"unsigned", "owned-signed"}
-        or len(required) != 26
+        or len(required) != spec["cells"]
         or project.study.repetitions < 5
     ):
         raise ProtocolError("Study arms, supported cells or repetitions differ from the accepted scope")
@@ -209,6 +235,8 @@ def inspect_capacity(
                 "native_limits",
             )
         }
+        if observed.get("source_variant") is not None:
+            observed_identity["source_variant"] = observed["source_variant"]
         if identity is not None and identity != observed_identity:
             raise ProtocolError("Paired capacity phases have different native builds, workers or limits")
         identity = observed_identity
@@ -221,13 +249,26 @@ def inspect_capacity(
         ):
             reasons.append(phase["phase"] + ":native-cpu-or-workers-differ")
         if (
-            any(observed[k] != native[k] for k in ("id", "family", "version", "image", "platform"))
+            any(observed[k] != native[k] for k in ("id", "family", "version", "platform"))
+            or observed["image"] != native["profiles"][cell["profile"]].get("image", native["image"])
             or observed["profile"] != cell["profile"]
         ):
             reasons.append(phase["phase"] + ":native-build-or-profile-differs")
         for knob, value in native["profiles"][cell["profile"]].items():
+            if knob in LAB_BUILD_KEYS:
+                continue
             if observed["native_limits"][knob]["value"] != value:
                 reasons.append(phase["phase"] + ":native-budget-differs")
+        variant = observed.get("source_variant")
+        if variant is not None:
+            pinned = native["profiles"][cell["profile"]]
+            if (
+                variant.get("kresd_sha256") != pinned["kresd-sha256"]
+                or observed["image"] != pinned["image"]
+                or observed["native_limits"]["kr-iter-limit"]["value"] != variant["kr_iter_limit"]
+            ):
+                reasons.append(phase["phase"] + ":lab-build-identity-differs")
+            pass
         for role in ("benign", *(["attack"] if phase["phase"] == "loaded" else [])):
             stream = phase["delivery"]["streams"][role]
             if (
@@ -247,18 +288,18 @@ def inspect_capacity(
     }
 
 
-def build_protocol(project: ProjectConfig, analyses: list[Path]) -> dict:
+def build_protocol(project: ProjectConfig, analyses: list[Path], arm: str = "study") -> dict:
     try:
         source = checked_source_inventory()
         files = [project.root / "configs" / name for name in ("study.toml", "lab.toml", "upstream.toml")]
-        files += [project.root / "configs/experiments" / (name + ".toml") for name in RECIPES]
-        files += [project.root / "configs/resolvers" / (name + ".toml") for name in STUDY_RESOLVERS]
+        files += [project.root / "configs/experiments" / (name + ".toml") for name in ARMS[arm]["recipes"]]
+        files += [project.root / "configs/resolvers" / (name + ".toml") for name in ARMS[arm]["resolvers"]]
         missing_runtime = [name for name in RUNTIME_INPUTS if not (project.root / name).is_file()]
         files += [project.root / name for name in RUNTIME_INPUTS if name not in missing_runtime]
         config = {str(p.relative_to(project.root)): digest(p) for p in files}
         if load_config(project.root) != project:
             raise ProtocolError("Project configuration changed; reload it before protocol validation")
-        recipe, required, parameters = recipe_state(project)
+        recipe, required, parameters = recipe_state(project, arm)
         evidence = [inspect_capacity(project, p.resolve(), source, recipe, parameters) for p in analyses]
         if len({e["raw"] for e in evidence}) != len(evidence):
             raise ProtocolError("A native capacity attempt cannot be counted more than once")
@@ -272,7 +313,7 @@ def build_protocol(project: ProjectConfig, analyses: list[Path]) -> dict:
         ]
         result = {
             "schema_version": 1,
-            "kind": "mitigation-cost-protocol",
+            "kind": ARMS[arm]["kind"],
             "status": "draft" if missing or missing_runtime else "frozen",
             "execution_ready": not missing and not missing_runtime,
             "recipe": recipe,
@@ -286,14 +327,16 @@ def build_protocol(project: ProjectConfig, analyses: list[Path]) -> dict:
                 {"mode": mode, "resolver": "knot-6", "profile": profile, "status": "unsupported"}
                 for mode in ("unsigned", "owned-signed")
                 for profile in ("tightened", "relaxed")
-            ],
+            ]
+            if arm == "study"
+            else [],
             "missing_capacity_cells": missing,
             "missing_runtime_inputs": missing_runtime,
             "capacity_evidence": evidence,
             "environment": next((e["environment"] for e in evidence if e["eligible"]), None),
             "input_sha256": config,
             "source_sha256": source,
-            "boundaries": dict(BOUNDARIES),
+            "boundaries": {**BOUNDARIES, **EXTENSION_BOUNDARIES.get(arm, {})},
             "validity_policy": {
                 "attempts": {
                     "maximum_per_planned_pair": 3,
@@ -347,17 +390,19 @@ def build_protocol(project: ProjectConfig, analyses: list[Path]) -> dict:
         raise ProtocolError(f"Cannot construct evidence-bound protocol: {exc}") from exc
 
 
-def write_protocol(project: ProjectConfig, analyses: list[Path], output: Path | None = None) -> Path:
+def write_protocol(
+    project: ProjectConfig, analyses: list[Path], output: Path | None = None, arm: str = "study"
+) -> Path:
     try:
-        return _write_protocol(project, analyses, output)
+        return _write_protocol(project, analyses, output, arm)
     except (ValueError, OSError, KeyError, TypeError) as exc:
         if isinstance(exc, ProtocolError):
             raise
         raise ProtocolError(f"Cannot publish protocol: {exc}") from exc
 
 
-def _write_protocol(project: ProjectConfig, analyses: list[Path], output: Path | None) -> Path:
-    result = build_protocol(project, analyses)
+def _write_protocol(project: ProjectConfig, analyses: list[Path], output: Path | None, arm: str) -> Path:
+    result = build_protocol(project, analyses, arm)
     base = project.paths_for("study").processed.resolve()
     directory = (output or base / result["protocol_id"]).resolve()
     if directory == base or not directory.is_relative_to(base):
@@ -366,7 +411,7 @@ def _write_protocol(project: ProjectConfig, analyses: list[Path], output: Path |
     with (directory / "protocol.json").open("x") as stream:
         json.dump(result, stream, indent=2, sort_keys=True, allow_nan=False)
         stream.write("\n")
-    if encoded(build_protocol(project, analyses)) != encoded(result):
+    if encoded(build_protocol(project, analyses, arm)) != encoded(result):
         raise ProtocolError("Protocol inputs changed before completed publication")
     manifest = {
         "schema_version": 1,

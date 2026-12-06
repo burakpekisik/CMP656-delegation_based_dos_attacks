@@ -98,6 +98,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     protocol.add_argument("--root", type=Path, default=Path.cwd())
     protocol.add_argument("--analysis", type=Path, action="append", default=[])
+    protocol.add_argument("--arm", choices=("study", "knot-src-extension"), default="study")
     protocol.add_argument("--output", type=Path, help="New directory under study processed storage")
     preflight = experiment_actions.add_parser(
         "preflight", help="Check one full-input pair without running streams"
@@ -219,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "experiment":
             if args.action == "protocol":
-                path = write_protocol(project, args.analysis, args.output)
+                path = write_protocol(project, args.analysis, args.output, args.arm)
                 result = json.loads((path / "protocol.json").read_text())
                 print(
                     json.dumps(

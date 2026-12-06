@@ -1,0 +1,16 @@
+schema_version = 1
+
+[experiment]
+id = "delegation-knot-src-signed-study"
+stage = "study"
+resolvers = ["knot-6-src"]
+profiles = ["default", "tightened", "relaxed"]
+scenario = "nrdelegation-reproduction"
+target_mode = "isolated-sink"
+dnssec_mode = "owned-signed"
+
+# Candidate recipe: a frozen evidence-bound protocol is still required before execution.
+[workload]
+attack_qps = [1000]
+benign_qps = 5
+duration_seconds = 10

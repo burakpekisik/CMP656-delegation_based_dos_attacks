@@ -193,3 +193,30 @@ def test_frozen_runtime_inputs_and_dependency_lock_cannot_be_changed(capacity_ma
     path.unlink()
     draft = module.build_protocol(config, paths)
     assert draft["missing_runtime_inputs"] == ["uv.lock"] and not draft["execution_ready"]
+
+
+def test_knot_source_extension_arm_has_six_cells_and_leaves_the_study_contract_intact(project):
+    config = load_config(project)
+    _, study_cells, _ = module.recipe_state(config)
+    _, extension_cells, parameters = module.recipe_state(config, "knot-src-extension")
+    assert len(study_cells) == 26 and all(c["resolver"] != "knot-6-src" for c in study_cells)
+    assert {(c["mode"], c["profile"]) for c in extension_cells} == {
+        (mode, profile)
+        for mode in ("unsigned", "owned-signed")
+        for profile in ("default", "tightened", "relaxed")
+    }
+    assert {c["resolver"] for c in extension_cells} == {"knot-6-src"}
+    assert parameters["attack_qps"] == 1000 and parameters["duration_seconds"] == 10
+
+
+def test_knot_source_extension_protocol_is_a_separate_draft_kind_with_lab_build_disclosure(project):
+    config = load_config(project)
+    result = module.build_protocol(config, [], "knot-src-extension")
+    assert result["kind"] == "mitigation-cost-extension-protocol" and result["status"] == "draft"
+    assert len(result["missing_capacity_cells"]) == 6 and result["unavailable_cells"] == []
+    assert "not factory binaries" in result["boundaries"]["knot"]
+    assert "configs/resolvers/knot-6-src.toml" in result["input_sha256"]
+    assert "configs/resolvers/bind-9.18.toml" not in result["input_sha256"]
+    study = module.build_protocol(config, [])
+    assert study["kind"] == "mitigation-cost-protocol" and len(study["missing_capacity_cells"]) == 26
+    assert "configs/resolvers/knot-6-src.toml" not in study["input_sha256"]

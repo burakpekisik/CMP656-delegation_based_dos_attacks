@@ -1,0 +1,16 @@
+schema_version = 1
+
+[experiment]
+id = "delegation-knot-src-pilot"
+stage = "pilot"
+resolvers = ["knot-6-src"]
+profiles = ["default", "tightened", "relaxed"]
+scenario = "nrdelegation-reproduction"
+target_mode = "isolated-sink"
+
+
+# Capacity pilots for the ADR 0033 lab-built Knot variants; not campaign repetitions.
+[workload]
+attack_qps = [25, 1000]
+benign_qps = 5
+duration_seconds = 10
