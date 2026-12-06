@@ -23,6 +23,20 @@ campaign repetitions or mitigation causality. See [native records](../experiment
 
 ## Coverage
 
+### Explicit finite continuation amendment (2026-12-06)
+
+Original PDF section3 requires actual paired observations with at least five repetitions, alongside
+controlled loads and legitimate-client costs. The first main registration contains44 valid pairs,
+9 invalid and3 failed attempts. Three infrastructure rejections exhausted one planned pair.
+The prospective operational amendment preserves all44 valid observations and completes only
+the86 missing scientific pairs in separately registered finite batches. Measurement package,
+protocol, workload settings, admission thresholds and source fingerprints remain unchanged.
+At most three registrations (nine cumulative attempts per scientific condition) are permitted;
+this amended retry planning is explicitly disclosed. No incomplete native registration is relabelled
+complete. Final combined coverage still requires130 distinct valid pairs, five per supported cell.
+Actual continuation collection remains pending; see
+[ADR0032](../decisions/0032-finite-study-continuation-batches.md).
+
 ### Frozen capacity protocol and actual native study validation (2026-12-06)
 
 Original PDF sections1–3 were reread after full native validation. All26 supported capacity cells

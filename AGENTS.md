@@ -132,6 +132,14 @@ Hickory and CacheFlush are optional extensions, after the main study works.
 
 ## Working conventions
 
+The first main registration has44 valid pairs and stopped at its native three-attempt cap after
+infrastructure failures. [ADR0032](docs/decisions/0032-finite-study-continuation-batches.md) declares
+a finite standalone continuation: preserve those44, run only86 missing pairs, at most three native
+batches overall, unchanged frozen measurement source/protocol/thresholds. Individual registrations
+remain incomplete; only the explicitly annotated combined study may claim complete130-pair
+coverage. Read [continuation](docs/experiments/continuation.md). The owner requests quiet background
+execution, no periodic model messages, and permits native computation regardless of model quota.
+
 All26 native/DNSSEC capacity cells now have fresh current-parser positive evidence and a frozen
 protocol. Actual setup interruption, scoped recovery, a fresh whole study diagnostic pair and
 JSON/CSV/PDF/SVG/PNG publication are validated; read
