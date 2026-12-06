@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import time
+from dataclasses import replace
 from pathlib import Path
 
 from dns_mitigation_lab.common.dns import valid_answer
@@ -82,8 +84,11 @@ class KnotAdapter:
     cache_proof = "verified-by-native-cached-counter-and-uncached-recursive-probe"
 
     def __init__(self, config: ResolverConfig, profile: str = "default"):
-        if profile != "default" or profile not in config.profiles:
+        self.source_variant = config.id == "knot-6-src"
+        if profile not in config.profiles or (profile != "default" and not self.source_variant):
             raise ConfigError("Knot supports only default: no adjustable query-budget profile is verified")
+        if self.source_variant:
+            config = replace(config, image=config.profiles[profile]["image"])
         self.config = config
         self.profile = profile
         self.dnssec_anchor = None
@@ -135,6 +140,7 @@ class KnotAdapter:
             or manager_version != expected_manager
         ):
             raise ValueError("Knot worker or manager version does not match the pinned build")
+        variant = self.variant_evidence(execute, run_dir) if self.source_variant else None
         (run_dir / "resolver-version.txt").write_text(version)
         (run_dir / "resolver-manager-version.txt").write_text(manager_version + "\n")
         validation = execute(["kresctl", "validate", "/lab/knot.json"])
@@ -158,9 +164,16 @@ class KnotAdapter:
                 "binary_default": default,
                 "source": "manager-schema-default",
             }
+        if variant:
+            native["kr-iter-limit"] = {
+                "value": variant["kr_iter_limit"],
+                "binary_default": 100,
+                "source": "lab-source-build-compare-immediate",
+            }
         return {
             "id": self.config.id,
             "version": self.config.version,
+            "source_variant": variant,
             "manager_version": manager_version,
             "image": self.config.image,
             "platform": self.config.platform,
@@ -169,11 +182,46 @@ class KnotAdapter:
             "workers": 1,
             "process_user": "root",
             "cpu_pinning": False,
-            "supported_profiles": ["default"],
-            "query_budget_sweep": "not-verified",
+            "supported_profiles": ["default", "tightened", "relaxed"] if self.source_variant else ["default"],
+            "query_budget_sweep": "lab-source-build" if self.source_variant else "not-verified",
             "dnssec": bool(self.dnssec_anchor),
             "lab_root_ds": self.dnssec_anchor,
             "configuration_evidence": "manager live config, schema and generated worker Lua",
+        }
+
+    def variant_evidence(self, execute: Execute, run_dir: Path) -> dict:
+        """Prove the running image is the pinned lab build for this profile, not a stock worker."""
+        profile = self.config.profiles[self.profile]
+        provenance = "/usr/share/knot-resolver-lab-provenance/"
+        sha = execute(["sha256sum", "/usr/sbin/kresd"]).split()[0]
+        manifest = execute(
+            ["sh", "-c", f"cd {provenance} && sha256sum -c MANIFEST.sha256 >/dev/null && cat MANIFEST.sha256"]
+        )
+        compare = execute(["cat", provenance + "iter-compare.txt"])
+        define = execute(["cat", provenance + "iter-limit-define.txt"]).strip()
+        commit = execute(["cat", provenance + "source-commit.txt"]).strip()
+        limits = {"default": 100, "tightened": 50, "relaxed": 400}
+        immediates = re.findall(r"cmp\s+\$(0x[0-9a-f]+),%dx", compare)
+        expected = limits[self.profile]
+        if (
+            sha != profile["kresd-sha256"]
+            or commit != "dc7030fd6bf93e22feb52f8956477f8c55626441"
+            or not define.startswith(f"#define KR_ITER_LIMIT {expected} ")
+            or hex(expected) not in immediates
+            or (self.profile != "default" and expected != profile["kr-iter-limit"])
+        ):
+            raise ValueError("Knot source-variant binary or provenance does not match the pinned lab build")
+        (run_dir / "resolver-source-variant.txt").write_text(
+            f"{sha}\n{commit}\n{define}\n{compare}\n{manifest}"
+        )
+        return {
+            "kresd_sha256": sha,
+            "source_commit": commit,
+            "kr_iter_limit": expected,
+            "define": define,
+            "compare_immediates": immediates,
+            "provenance_manifest_sha256": hashlib.sha256(manifest.encode()).hexdigest(),
+            "lab_build": True,
         }
 
     def probe_cache(self, execute: Execute, client: Execute, resolver_ip: str) -> str:

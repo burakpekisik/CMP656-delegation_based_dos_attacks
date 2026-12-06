@@ -23,7 +23,14 @@ _RESOLVERS = {
     "knot-6": ("knot", r"6\.\d+\.\d+(?:\.dev\d+\+[0-9a-f]+)?", "cznic/knot-resolver", None),
     "powerdns": ("powerdns", r"5\.4\.\d+", "powerdns/pdns-recursor-54", "outgoing.max_qperq"),
 }
+STUDY_RESOLVERS = tuple(_RESOLVERS)
+# Extension arms stay outside the frozen five-resolver study matrix (ADR 0033).
+_EXTENSION_RESOLVERS = {
+    "knot-6-src": ("knot", r"6\.\d+\.\d+", "cmp656/knot-src-default", "kr-iter-limit"),
+}
+_RESOLVERS.update(_EXTENSION_RESOLVERS)
 SUPPORTED_RESOLVERS = tuple(_RESOLVERS)
+EXTENSION_RESOLVERS = tuple(_EXTENSION_RESOLVERS)
 TARGET_MODES = ("original-loopback", "isolated-sink")
 DNSSEC_MODES = ("unsigned", "owned-signed")
 
@@ -190,6 +197,8 @@ def load_resolver_config(project: ProjectConfig, resolver_id: str) -> ResolverCo
         raise ConfigError("resolver.platform: only linux/amd64 has been validated")
     profile_names = {"default", "tightened", "relaxed"} if knob else {"default"}
     profiles = _table(doc["profiles"], profile_names, "profiles")
+    if resolver_id in _EXTENSION_RESOLVERS:
+        return _source_variant_config(resolver, profiles, repository, knob)
     _table(profiles["default"], set(), "profiles.default")
     if knob is None:
         return ResolverConfig(**resolver, profiles=profiles)
@@ -198,6 +207,32 @@ def load_resolver_config(project: ProjectConfig, resolver_id: str) -> ResolverCo
         _integer(profile[knob], 1, f"profiles.{name}.{knob}")
     if profiles["tightened"][knob] >= profiles["relaxed"][knob]:
         raise ConfigError("profiles: tightened must be below relaxed; compare to binary default at runtime")
+    return ResolverConfig(**resolver, profiles=profiles)
+
+
+_SOURCE_LIMITS = {"default": 100, "tightened": 50, "relaxed": 400}
+
+
+def _source_variant_config(resolver: dict, profiles: dict, repository: str, knob: str) -> ResolverConfig:
+    """Validate lab-built variants: one local digest-pinned image and kresd hash per profile."""
+    repository = repository.removesuffix("-default")
+    for name, limit in _SOURCE_LIMITS.items():
+        keys = {"image", "kresd-sha256"} | ({knob} if name != "default" else set())
+        profile = _table(profiles[name], keys, f"profiles.{name}")
+        if not isinstance(profile["image"], str) or not re.fullmatch(
+            re.escape(repository) + r"-" + name + r"@sha256:[0-9a-f]{64}", profile["image"]
+        ):
+            raise ConfigError(f"profiles.{name}.image: expected a pinned {repository}-{name} lab image")
+        if not isinstance(profile["kresd-sha256"], str) or not re.fullmatch(
+            r"[0-9a-f]{64}", profile["kresd-sha256"]
+        ):
+            raise ConfigError(f"profiles.{name}.kresd-sha256: expected a SHA-256 digest")
+        if name != "default":
+            _integer(profile[knob], 1, f"profiles.{name}.{knob}")
+            if profile[knob] != limit:
+                raise ConfigError(f"profiles.{name}.{knob}: expected the documented ratio value {limit}")
+    if resolver["image"] != profiles["default"]["image"]:
+        raise ConfigError("resolver.image: must equal the source-default profile image")
     return ResolverConfig(**resolver, profiles=profiles)
 
 

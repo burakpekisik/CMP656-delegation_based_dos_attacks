@@ -147,3 +147,60 @@ def test_signed_producer_cannot_fall_back_to_unsigned_proof_with_pending_interna
         adapter.probe_cache(
             execute, lambda _: "status: NOERROR\nfirewall.home.lan. 3600 IN A 127.0.0.207\n", "172.30.56.4"
         )
+
+
+PROVENANCE = "/usr/share/knot-resolver-lab-provenance/"
+
+
+def variant_execute(
+    profile: str, sha: str | None = None, define: int | None = None, immediate: int | None = None
+):
+    limits = {"default": 100, "tightened": 50, "relaxed": 400}
+    config = load_resolver_config(load_config(Path(__file__).parents[2]), "knot-6-src")
+    limit = limits[profile]
+    outputs = {
+        "sha256sum /usr/sbin/kresd": (sha or config.profiles[profile]["kresd-sha256"])
+        + "  /usr/sbin/kresd\n",
+        "cat " + PROVENANCE + "iter-compare.txt": (
+            f"<qr_task_step.isra.0>:    2ef22:\tcmp    $0x2,%dx\n<qr_task_step.isra.0>:    2f00c:\tcmp    $0x{immediate or limit:x},%dx\n"
+        ),
+        "cat "
+        + PROVENANCE
+        + "iter-limit-define.txt": f"#define KR_ITER_LIMIT {define or limit}    /* x */\n",
+        "cat " + PROVENANCE + "source-commit.txt": "dc7030fd6bf93e22feb52f8956477f8c55626441\n",
+    }
+
+    def execute(command):
+        key = " ".join(command)
+        if command[:2] == ["sh", "-c"]:
+            return "abc  file\n"
+        return outputs[key]
+
+    return create_adapter(config, profile), execute
+
+
+@pytest.mark.parametrize("profile,limit", [("default", 100), ("tightened", 50), ("relaxed", 400)])
+def test_source_variant_binary_identity_and_compare_immediate_are_verified(
+    profile: str, limit: int, tmp_path
+):
+    adapter, execute = variant_execute(profile)
+    evidence = adapter.variant_evidence(execute, tmp_path)
+    assert evidence["kr_iter_limit"] == limit and evidence["lab_build"] is True
+    assert adapter.config.image == adapter.config.profiles[profile]["image"]
+
+
+@pytest.mark.parametrize("kwargs", [{"sha": "0" * 64}, {"define": 99}, {"immediate": 0x65}])
+def test_source_variant_rejects_wrong_binary_define_or_immediate(kwargs, tmp_path):
+    adapter, execute = variant_execute("tightened", **kwargs)
+    with pytest.raises(ValueError, match="source-variant"):
+        adapter.variant_evidence(execute, tmp_path)
+
+
+def test_official_knot_stays_default_only_and_study_matrix_excludes_the_extension():
+    from dns_mitigation_lab.config import EXTENSION_RESOLVERS, STUDY_RESOLVERS, SUPPORTED_RESOLVERS
+
+    project = load_config(Path(__file__).parents[2])
+    with pytest.raises(ConfigError):
+        create_adapter(load_resolver_config(project, "knot-6"), "tightened")
+    assert "knot-6-src" not in STUDY_RESOLVERS and len(STUDY_RESOLVERS) == 5
+    assert SUPPORTED_RESOLVERS == STUDY_RESOLVERS + EXTENSION_RESOLVERS

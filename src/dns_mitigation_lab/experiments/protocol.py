@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from dns_mitigation_lab.config import (
-    SUPPORTED_RESOLVERS,
+    STUDY_RESOLVERS,
     ProjectConfig,
     load_config,
     load_experiment_config,
@@ -78,14 +78,14 @@ def inventory(directory: Path) -> dict[str, str]:
 
 def recipe_state(project: ProjectConfig) -> tuple[dict, list[dict], dict]:
     recipes = {name: asdict(load_experiment_config(project, name)) for name in RECIPES}
-    resolvers = {name: asdict(load_resolver_config(project, name)) for name in SUPPORTED_RESOLVERS}
+    resolvers = {name: asdict(load_resolver_config(project, name)) for name in STUDY_RESOLVERS}
     required = []
     parameters = set()
     for recipe in recipes.values():
         if (
             recipe["stage"] != "study"
             or recipe["scenario"] != "nrdelegation-reproduction"
-            or tuple(recipe["resolvers"]) != SUPPORTED_RESOLVERS
+            or tuple(recipe["resolvers"]) != STUDY_RESOLVERS
             or set(recipe["profiles"]) != {"default", "tightened", "relaxed"}
             or recipe["target_mode"] != "isolated-sink"
             or len(recipe["attack_qps"]) != 1
@@ -252,7 +252,7 @@ def build_protocol(project: ProjectConfig, analyses: list[Path]) -> dict:
         source = checked_source_inventory()
         files = [project.root / "configs" / name for name in ("study.toml", "lab.toml", "upstream.toml")]
         files += [project.root / "configs/experiments" / (name + ".toml") for name in RECIPES]
-        files += [project.root / "configs/resolvers" / (name + ".toml") for name in SUPPORTED_RESOLVERS]
+        files += [project.root / "configs/resolvers" / (name + ".toml") for name in STUDY_RESOLVERS]
         missing_runtime = [name for name in RUNTIME_INPUTS if not (project.root / name).is_file()]
         files += [project.root / name for name in RUNTIME_INPUTS if name not in missing_runtime]
         config = {str(p.relative_to(project.root)): digest(p) for p in files}
