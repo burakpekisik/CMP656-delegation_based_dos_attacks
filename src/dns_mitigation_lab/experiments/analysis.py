@@ -18,6 +18,7 @@ import dns.exception
 from dns_mitigation_lab.config import ProjectConfig, dnssec_policy
 from dns_mitigation_lab.experiments.calibration import validate_calibration
 from dns_mitigation_lab.experiments.quiescence import verify_quiet_capture
+from dns_mitigation_lab.lab.kernel import paired_sink_settings, verify_sink
 from dns_mitigation_lab.lab.loopback import capture_stats
 from dns_mitigation_lab.measurements.amplification import analyze_amplification
 from dns_mitigation_lab.measurements.calibration import assess_calibration
@@ -232,6 +233,17 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
         observations = read(directory / "evidence/observations.json")
         if observations != phase["observations"] or observations["status"] != "completed":
             raise AnalysisError("Incomplete or inconsistent observation evidence")
+        kernel = None
+        if ("sink_kernel" in phase) != (directory / "sink-kernel").exists():
+            raise AnalysisError("Sink kernel evidence cannot be omitted from its phase summary")
+        if "sink_kernel" in phase:
+            kernel = verify_sink(
+                directory,
+                phase,
+                containers,
+                resources_requested=observations["resources"].get("status") != "not-requested",
+                upstream_image=bundle["upstream"]["image"],
+            )
         if set(observations["captures"]) != {"resolver", "sink", "benign"}:
             raise AnalysisError("Analysis requires all three independent capture points")
         for label, capture in observations["captures"].items():
@@ -312,6 +324,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
                 "quiescence": quiescence,
                 "runtime_affinity": runtime,
                 **({"dnssec": dnssec} if policy is not None else {}),
+                **({"sink_kernel": kernel} if kernel is not None else {}),
                 **({"calibration": assess_calibration(directory, delivery, set(ids))} if calibration else {}),
             }
         )
@@ -323,6 +336,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
     if {str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()} != inputs.keys():
         raise AnalysisError("Raw evidence inventory changed during analysis")
     baseline, loaded = (p["client"] for p in phases)
+    kernel_pair = paired_sink_settings(phases)
     a, b = baseline["median_valid_client_latency_seconds"], loaded["median_valid_client_latency_seconds"]
     report = {
         "schema_version": 1,
@@ -332,6 +346,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
         "bounded_delivery_valid": all(p["delivery"]["status"] == "passed" for p in phases),
         "raw_run_id": original["run_id"],
         **({"dnssec_policy": policy} if policy is not None else {}),
+        **({"sink_kernel_pair": kernel_pair} if kernel_pair is not None else {}),
         "selection": {k: unit[k] for k in ("resolver", "profile", "repetition", "scenario")},
         "phases": phases,
         "paired_benign": {

@@ -141,6 +141,10 @@ def test_missing_capacity_is_draft_and_does_not_run_dns(project, monkeypatch):
     assert result["required_campaign_pairs"] == 130
     assert result["repetitions"] == 5 and not result["campaign_complete"]
     assert result["boundaries"]["quiescence"].endswith("not full future drain")
+    result["boundaries"]["quiescence"] = "caller mutation"
+    assert module.build_protocol(load_config(project), [])["boundaries"]["quiescence"].endswith(
+        "not full future drain"
+    )
 
 
 def test_complete_matrix_freezes_protocol_but_not_campaign_completion(capacity_matrix):

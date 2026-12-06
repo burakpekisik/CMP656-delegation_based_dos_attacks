@@ -18,6 +18,7 @@ from dns_mitigation_lab.experiments.affinity import assign_cores, docker_topolog
 from dns_mitigation_lab.experiments.plans import PlanError, validated_phase
 from dns_mitigation_lab.experiments.probes import build_task_probe
 from dns_mitigation_lab.lab.delegation import wait_benign
+from dns_mitigation_lab.lab.kernel import snapshot_sink
 from dns_mitigation_lab.lab.loopback import tool_versions
 from dns_mitigation_lab.lab.query import positive_probe
 from dns_mitigation_lab.lab.smoke import (
@@ -325,6 +326,10 @@ def _phase(
             _checked(["docker", "image", "inspect", adapter.config.image])
         )
         (directory / "tools-version.txt").write_text(tool_versions(by_role["client"]["Id"]))
+        if "sink" in by_role:
+            summary["sink_kernel"] = snapshot_sink(
+                by_role["sink"], placement["sink"]["cpu"], directory / "sink-kernel"
+            )
         summary["native_dnssec"] = snapshot_dnssec(
             adapter, execute, directory / "dnssec-native", adapter.dnssec_anchor
         )

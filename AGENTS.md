@@ -110,6 +110,13 @@ and dominant-guard interpretation limits. 599 tests pass on Python 3.11/3.13. Th
 calibration worktree keeps fixed producer code while main development proceeds. Next implement
 the serialized resumable campaign executor, actual per-phase sink ICMP defaults/equality checks
 and aggregate reports, then collect the minimum five valid paired observations per supported cell.
+The [sink kernel observations](docs/experiments/sink-kernel.md) now archive actual ICMP defaults,
+native image/runtime/kernel/namespace/CPU identities and RPC clocks before the final reset and
+all observers. Offline analysis verifies role/capture/image/Engine/cutoff evidence and paired
+parameter/kernel equality. Client-only Engine corroboration remains not requested; older archives
+keep missing data missing.632 tests pass on Python3.11/3.13; a fresh pair passes, two older signed/
+unsigned reports remain byte-identical and837rawfiles are unchanged. One clock-invalid attempt
+is retained failed under the unchanged5ms bound. ADR0026 records this observation boundary.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
 Keep the original BIND 9.16 variants as historical reproduction controls. Exact patch releases,

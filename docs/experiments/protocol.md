@@ -71,6 +71,8 @@ arm. Per-phase sink ICMP sysctls are missing from the older capacity archives. T
 therefore requires actual default ICMP settings before observers in each campaign phase and
 paired/campaign equality, without changing the kernel defaults or native protections. The campaign
 runner/validator must enforce this rule; earlier missing metadata is not retroactively supplied.
+The [common sink kernel observation](sink-kernel.md) now supplies per-phase evidence and paired
+equality; campaign-wide enforcement remains part of the executor.
 
 Native BIND RRset-record ceilings can dominate a 1,500-NS referral before the swept budget matters.
 Preserve them and report an observed budget-insensitive result rather than crediting that budget

@@ -523,3 +523,28 @@ Per-phase ICMP sysctls are absent from older capacity archives; the accepted cam
 requires actual default observations before observers and paired/campaign equality. The executor,
 kernel evidence, actual repeated observations and aggregate exports/plots remain implementation work.
 See [protocol](../experiments/protocol.md) and [ADR0025](../decisions/0025-evidence-bound-short-window-protocol.md).
+
+
+## Follow-up: actual pre-stream sink kernel parameters
+
+Original unchanged PDF sections2/3 were freshly reread. The common owned-sink preparation now
+records actual ICMP sysctl reads and units, pinned image/container and native Python/kernel/
+namespace/CPU identities, raw stdout hashes and bounded native/coordinator clocks. Offline checks
+place the helper before the final native cache reset and actual resource/stream observation
+windows, cross-check inspected capture namespace/Engine kernel and require paired numeric/kernel
+equality. Settings are not changed; randomized ICMP allowance is not achieved traffic capacity.
+Client-only resource omission stays explicit, and old archives retain missing metadata.
+
+632 tests pass on Python3.11/3.13 with lint/config/package checks. The pinned original Python3.6.9
+helper runs in a network-none container, and a completed native pair provides2phases/6zero-drop
+pcaps/100expectedbenignanswers/250attackinputs with matching1000/6168/1000/50 parameters. Both
+phases pass delivery/headroom/bounded-quiescence and observing-control cutoff proofs. Two old
+signed/unsigned reports remain byte-identical, with all837rawfiles across three pairs unchanged.
+An initial attempt remains failed: loaded capture-start versus later native clock offsets differ
+by16.722ms, exceeding the unchanged5ms bound; its valid metadata is not a completed pair result.
+
+Campaign-wide equality, source-gated resumable execution, actual minimum-five repetitions and
+aggregate reports remain. The separate fixed-source1000QPS capacity series paused on one signed
+PowerDNS/default pacing deviation13.619ms versus10ms;16cells pass and the invalid attempt stays
+visible. No threshold is relaxed and no causal host-interference claim is made. See
+[sink kernel](../experiments/sink-kernel.md) and [ADR0026](../decisions/0026-pre-stream-sink-kernel-observations.md).

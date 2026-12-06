@@ -18,6 +18,7 @@ from dns_mitigation_lab.config import (
     target_policy,
 )
 from dns_mitigation_lab.experiments.quiescence import POLICY as QUIESCENCE_POLICY
+from dns_mitigation_lab.lab.kernel import ICMP_SETTINGS
 from dns_mitigation_lab.measurements.calibration import (
     HEADROOM_MAXIMUM_CPU_FRACTION,
     MAXIMUM_SAMPLE_GAP_SECONDS,
@@ -292,7 +293,7 @@ def build_protocol(project: ProjectConfig, analyses: list[Path]) -> dict:
             "environment": next((e["environment"] for e in evidence if e["eligible"]), None),
             "input_sha256": config,
             "source_sha256": source,
-            "boundaries": BOUNDARIES,
+            "boundaries": dict(BOUNDARIES),
             "validity_policy": {
                 "resources": {
                     "roles": sorted(REQUIRED_ROLES),
@@ -319,7 +320,7 @@ def build_protocol(project: ProjectConfig, analyses: list[Path]) -> dict:
                     "p99": "omitted",
                 },
                 "sink_kernel": {
-                    "keys": ["icmp_ratelimit", "icmp_ratemask", "icmp_msgs_per_sec", "icmp_msgs_burst"],
+                    "keys": list(ICMP_SETTINGS),
                     "read_before_observers": True,
                     "keep_native_defaults": True,
                     "paired_equal": True,

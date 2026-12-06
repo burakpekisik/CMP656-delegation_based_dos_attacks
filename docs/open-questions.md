@@ -60,6 +60,9 @@ original-loopback as a historical control. Full profile/arm capacity checks are 
 Older capacity phases lack actual sink ICMP sysctl metadata; campaign execution must collect
 unchanged native defaults before observers and enforce paired/campaign equality rather than
 retroactively fill that missing evidence.
+The [common pre-stream kernel observation](experiments/sink-kernel.md) now supplies actual reads,
+native identity/clock proof and offline paired equality for new phases. Campaign-wide consistency
+and the completed repeated measurement remain executor work; older capacity metadata stays absent.
 The pinned root zone has `* IN A 127.0.0.89`.
 Consequently, out-of-zone NS names in the original referral workload receive that loopback address.
 The default materializer preserves that record. The separate opt-in `isolated-sink` treatment now
