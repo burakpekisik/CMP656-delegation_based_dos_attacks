@@ -32,7 +32,11 @@ Never call all of these controlled configurations full factory defaults.
 
 ## Q03 — Campaign freeze and pilot calibration
 
-Status: pending pilot. BIND/PowerDNS 25/200 and Unbound 16/128 are functionality settings, not final research
+Status: evidence-bound protocol rules implemented; complete native capacity coverage and actual
+campaign execution remain pending. [ADR 0025](decisions/0025-evidence-bound-short-window-protocol.md)
+accepts a short-window interpretation and requires matching immutable per-cell capacity evidence
+before the [protocol](experiments/protocol.md) can become frozen. The candidate recipes alone do
+not enable execution. BIND/PowerDNS 25/200 and Unbound 16/128 are functionality settings, not final research
 treatments. Freeze exact image/build identities, native knob semantics, workload rates, CPU affinity,
 baseline pairing and repeat counts after validation. Knot's image contains a suffixed worker build;
 retain that identity and assess its suitability before freezing the study versions.
@@ -51,6 +55,11 @@ been resolved or that repetitions, baselines, affinity or workload collection ha
 
 Status: controlled treatment verified for bounded default-profile paths; full-load validation and
 campaign treatment freeze remain pending.
+ADR0025 now selects the isolated sink as the candidate short-window study treatment, retaining
+original-loopback as a historical control. Full profile/arm capacity checks are in progress.
+Older capacity phases lack actual sink ICMP sysctl metadata; campaign execution must collect
+unchanged native defaults before observers and enforce paired/campaign equality rather than
+retroactively fill that missing evidence.
 The pinned root zone has `* IN A 127.0.0.89`.
 Consequently, out-of-zone NS names in the original referral workload receive that loopback address.
 The default materializer preserves that record. The separate opt-in `isolated-sink` treatment now
@@ -81,7 +90,9 @@ Q03. Keep capture observation points separate and do not sum duplicate observati
 
 ## Q05 — Dominant native RRset limits and intervention interpretation
 
-Status: observed during bounded full-referral execution; protocol interpretation remains pending.
+Status: observed during bounded full-referral execution; interpretation accepted in ADR0025,
+with actual repeated native results still pending. Preserve dominant guards and report a
+budget-insensitive result when appropriate; do not credit the swept budget for another guard.
 BIND 9.20.31 logs reject each 1,500-NS referral cache insertion with a maximum of 100 records.
 The evidence is preserved with [collector validation](experiments/observations.md). Its first loaded
 packet capture had drops and is not a valid amplification measurement; the native log separately

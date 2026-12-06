@@ -496,3 +496,30 @@ repetitions. Native safeguards, original inputs and explicit signed validation t
 No new measurement is claimed by this configuration step. Full profile/arm capacity evidence,
 Q03/Q04/Q05 freeze and actual repeated costs remain. See
 [profile calibration](../experiments/profile-calibration.md).
+
+
+## Follow-up: evidence-bound short-window protocol
+
+The unchanged original PDF sections2/3 were freshly reread. Candidate study recipes retain both
+DNSSEC arms, original one-pass10,000-row attack inputs, full referrals, controlled1000/5QPS paired
+10-second send windows and at least five actual future repetitions. Under ADR0023 there are26
+supported arm/profile cells requiring130 actual pairs; four unavailable Knot arm/profile cells
+stay unsupported. ADR0025 explicitly limits conclusions to short controlled windows and preserves
+native RRset guards, native budget semantics and bounded capture/resource/quiescence definitions.
+
+The offline protocol builder now verifies full raw/derived inventories, actual compatible analyzer
+source identities, capacity conditions and native budgets/workers/manager identities. Missing or
+invalid per-cell evidence keeps a draft. A frozen artifact also binds full package sources, runtime/
+config/lock/Compose/C-probe inputs, Engine/kernel/accounting environment and actual topology/core
+placement. Changes stale the execution gate. Completion publication is last after a second check.
+599 tests pass on Python3.11/3.13 with lint/config/package/docs checks, including partial publication,
+missing/duplicate/stale/invalid evidence, heterogeneous environments and changed dependency locks.
+Synthetic unit matrices test freezing logic; they are not native measurements or study repetitions.
+
+Actual native capacity collection remains in the separate fixed-source worktree; its13 unsigned
+supported1000QPS cells and first signed cell have passed at this checkpoint. The live incomplete
+matrix remains draft. Capacity feasibility does not establish minimum repeated campaign costs.
+Per-phase ICMP sysctls are absent from older capacity archives; the accepted campaign policy
+requires actual default observations before observers and paired/campaign equality. The executor,
+kernel evidence, actual repeated observations and aggregate exports/plots remain implementation work.
+See [protocol](../experiments/protocol.md) and [ADR0025](../decisions/0025-evidence-bound-short-window-protocol.md).

@@ -7,12 +7,17 @@ PLAN ?=
 PAIR_ID ?=
 EVIDENCE ?=
 OUTPUT ?=
+ANALYSES ?=
 RESOLVER_ARGS := $(if $(RESOLVER),--resolver $(RESOLVER),)
 
 .PHONY: help setup check lint test build graph lab-prepare lab-smoke lab-audit-loopback lab-verify-delegation plan experiment-preflight experiment-exercise experiment-client-check experiment-quiescence-check experiment-runtime-check experiment-calibrate experiment-dnssec-check experiment-analyze
 
 help: ## Show available commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+.PHONY: experiment-protocol
+experiment-protocol: ## Bind candidate study recipes to capacity evidence; ANALYSES is a path list
+	$(UV) run --locked dns-lab experiment protocol $(foreach analysis,$(ANALYSES),--analysis "$(analysis)") $(if $(OUTPUT),--output "$(OUTPUT)",)
 
 setup: ## Install the locked development environment
 	$(UV) sync --locked

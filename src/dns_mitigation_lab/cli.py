@@ -31,6 +31,7 @@ from dns_mitigation_lab.experiments.exercise import (
 from dns_mitigation_lab.experiments.planning import build_plan
 from dns_mitigation_lab.experiments.plans import PlanError
 from dns_mitigation_lab.experiments.preflight import preflight_pair
+from dns_mitigation_lab.experiments.protocol import ProtocolError, write_protocol
 from dns_mitigation_lab.lab.delegation import verify_delegation
 from dns_mitigation_lab.lab.loopback import audit_loopback
 from dns_mitigation_lab.lab.smoke import LabError, prepare, smoke
@@ -53,6 +54,12 @@ def main(argv: list[str] | None = None) -> int:
     plan.add_argument(
         "--experiment", default="delegation-cost", help="Configuration ID (default: delegation-cost)"
     )
+    protocol = experiment_actions.add_parser(
+        "protocol", help="Bind study recipes to immutable capacity evidence"
+    )
+    protocol.add_argument("--root", type=Path, default=Path.cwd())
+    protocol.add_argument("--analysis", type=Path, action="append", default=[])
+    protocol.add_argument("--output", type=Path, help="New directory under study processed storage")
     preflight = experiment_actions.add_parser(
         "preflight", help="Check one full-input pair without running streams"
     )
@@ -129,6 +136,20 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({"bundle": str(path)}, indent=2))
             return 0
         if args.command == "experiment":
+            if args.action == "protocol":
+                path = write_protocol(project, args.analysis, args.output)
+                result = json.loads((path / "protocol.json").read_text())
+                print(
+                    json.dumps(
+                        {
+                            "protocol": str(path),
+                            "status": result["status"],
+                            "missing_capacity_cells": len(result["missing_capacity_cells"]),
+                            "missing_runtime_inputs": result["missing_runtime_inputs"],
+                        }
+                    )
+                )
+                return 0
             if args.action == "analyze":
                 print(
                     json.dumps({"analysis": str(analyze_pair(project, args.evidence, args.output))}, indent=2)
@@ -185,9 +206,11 @@ def main(argv: list[str] | None = None) -> int:
                 "delegation-signed-rate-pilot",
                 "delegation-profile-pilot",
                 "delegation-signed-profile-pilot",
+                "delegation-study",
+                "delegation-signed-study",
             )
         }
-    except (ConfigError, PlanError) as exc:
+    except (ConfigError, PlanError, ProtocolError) as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)
         return 2
     except LabError as exc:

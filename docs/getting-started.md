@@ -137,3 +137,8 @@ pinned native tools and checks AD/content, bogus/CD and distinct-negative NSEC b
 `make plan EXPERIMENT=delegation-dnssec-check` and `make experiment-dnssec-check PLAN=<plan>
 PAIR_ID=<pair>`. It runs no workload streams or resource-cost measurements. Its corrupted additional
 control is confined to the diagnostic and is prohibited from clean signed measurement zones.
+
+The [evidence-bound protocol](experiments/protocol.md) binds candidate study recipes to actual
+native profile/arm capacity evidence. `make experiment-protocol ANALYSES="<derived-directory> ..."`
+writes a new artifact under study processed storage. Missing/invalid/stale evidence leaves it draft;
+the protocol command starts no DNS and does not execute scientific repetitions.

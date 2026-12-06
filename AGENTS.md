@@ -102,6 +102,14 @@ signed 25-QPS pairs pass delivery/headroom/quiescence; 574 tests pass on Python 
 1,764 raw files remain unchanged. These are individual pilot cells, not five scientific repetitions.
 PowerDNS returns nested YAML; Knot may promote DS to a validated root DNSKEY, which must rederive
 the owned SHA-256 DS. Retain the two initial failed format checks. ADR0024 records this integration.
+The [study protocol builder](docs/experiments/protocol.md) now binds candidate short-window recipes
+to actual per-cell capacity archives, compatible analyzer provenance, runtime/config inputs and
+native/Docker/kernel/topology identities. Missing/invalid/stale evidence leaves a draft; a complete
+conditional protocol is separate from campaign completion. ADR0025 accepts explicit short-window
+and dominant-guard interpretation limits. 599 tests pass on Python 3.11/3.13. The isolated profile
+calibration worktree keeps fixed producer code while main development proceeds. Next implement
+the serialized resumable campaign executor, actual per-phase sink ICMP defaults/equality checks
+and aggregate reports, then collect the minimum five valid paired observations per supported cell.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
 Keep the original BIND 9.16 variants as historical reproduction controls. Exact patch releases,

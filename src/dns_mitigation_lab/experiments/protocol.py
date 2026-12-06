@@ -1,0 +1,395 @@
+"""Bind short-window study recipes to immutable, compatible native capacity evidence."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import asdict
+from datetime import UTC, datetime
+from pathlib import Path
+
+from dns_mitigation_lab.config import (
+    SUPPORTED_RESOLVERS,
+    ProjectConfig,
+    load_config,
+    load_experiment_config,
+    load_resolver_config,
+    load_upstream_config,
+    target_policy,
+)
+from dns_mitigation_lab.experiments.quiescence import POLICY as QUIESCENCE_POLICY
+from dns_mitigation_lab.measurements.calibration import (
+    HEADROOM_MAXIMUM_CPU_FRACTION,
+    MAXIMUM_SAMPLE_GAP_SECONDS,
+    MINIMUM_COVERAGE_FRACTION,
+    REQUIRED_ROLES,
+)
+from dns_mitigation_lab.measurements.delivery import CLOCK_TOLERANCE_SECONDS
+from dns_mitigation_lab.provenance import checked_source_inventory
+from dns_mitigation_lab.workloads.pacing import QUERY_TIMEOUT_SECONDS
+
+RECIPES = ("delegation-study", "delegation-signed-study")
+RUNTIME_INPUTS = ("lab/compose.yaml", "lab/task-affinity.c", "pyproject.toml", "uv.lock")
+SOURCE_VERIFICATION = "package-import snapshot rechecked before analysis and publication"
+BOUNDARIES = {
+    "duration": "short controlled send windows; not sustained capacity",
+    "dnssec": "explicit owned-root validating treatment; not full factory defaults",
+    "knot": "default only; tightened/relaxed unavailable under ADR0023",
+    "native_limits": "native budgets differ; dominant RRset guards remain enabled",
+    "targets": "isolated closed-DNS sink; original-loopback remains a historical control",
+    "kernel_icmp": (
+        "campaign phases must archive actual sink defaults before observers and verify paired equality; "
+        "pilot per-phase ICMP metadata is missing"
+    ),
+    "amplification": "tagged observation-window DNS messages, capture records and IPv4 bytes separately",
+    "physical_wire": "not established; do not sum duplicate resolver/sink observations",
+    "resources": "separate role cgroup intervals ending before later native control polling",
+    "memory": "sampled cgroup usage maxima; not RSS or true peaks",
+    "quiescence": "sampled native/kernel idle plus guarded DNS silence; not full future drain",
+    "placement": "singleton cores and sampled native masks; not continuous or exclusive bare metal",
+    "clients": "expected answers before native deadline; failures retained; latency conditional on success",
+    "tails": "per-repetition samples and descriptive p50/p95; no robust p99 claim",
+    "replication": "paired runs are the replication unit; capacity pilots are not campaign repetitions",
+}
+
+
+class ProtocolError(ValueError):
+    """A protocol cannot hide stale, incomplete or incompatible supporting evidence."""
+
+
+def digest(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def encoded(value: object) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+
+
+def inventory(directory: Path) -> dict[str, str]:
+    if not directory.is_dir() or directory.is_symlink():
+        raise ProtocolError("Evidence inventory needs an actual archive directory")
+    paths = sorted(directory.rglob("*"))
+    if any(p.is_symlink() or not p.resolve().is_relative_to(directory.resolve()) for p in paths):
+        raise ProtocolError("Evidence inventory cannot follow archive symlinks")
+    return {str(p.relative_to(directory)): digest(p) for p in paths if p.is_file()}
+
+
+def recipe_state(project: ProjectConfig) -> tuple[dict, list[dict], dict]:
+    recipes = {name: asdict(load_experiment_config(project, name)) for name in RECIPES}
+    resolvers = {name: asdict(load_resolver_config(project, name)) for name in SUPPORTED_RESOLVERS}
+    required = []
+    parameters = set()
+    for recipe in recipes.values():
+        if (
+            recipe["stage"] != "study"
+            or recipe["scenario"] != "nrdelegation-reproduction"
+            or tuple(recipe["resolvers"]) != SUPPORTED_RESOLVERS
+            or set(recipe["profiles"]) != {"default", "tightened", "relaxed"}
+            or recipe["target_mode"] != "isolated-sink"
+            or len(recipe["attack_qps"]) != 1
+        ):
+            raise ProtocolError("Study recipe differs from the disclosed single-rate owned matrix")
+        parameters.add((recipe["attack_qps"][0], recipe["benign_qps"], recipe["duration_seconds"]))
+        for resolver, native in resolvers.items():
+            for profile in recipe["profiles"]:
+                if profile in native["profiles"]:
+                    required.append({"mode": recipe["dnssec_mode"], "resolver": resolver, "profile": profile})
+    if (
+        len(parameters) != 1
+        or {r["dnssec_mode"] for r in recipes.values()} != {"unsigned", "owned-signed"}
+        or len(required) != 26
+        or project.study.repetitions < 5
+    ):
+        raise ProtocolError("Study arms, supported cells or repetitions differ from the accepted scope")
+    attack, benign, duration = parameters.pop()
+    # Reuse the exact native generator bounds instead of creating a second capacity envelope.
+    from dns_mitigation_lab.workloads.pacing import stream_limit
+
+    stream_limit("attack", attack, duration, calibration=True)
+    stream_limit("benign", benign, duration, calibration=True)
+    if attack <= benign:
+        raise ProtocolError("Study attack rate must exceed the benign rate")
+    return (
+        {"experiments": recipes, "resolvers": resolvers},
+        required,
+        {"attack_qps": attack, "benign_qps": benign, "duration_seconds": duration},
+    )
+
+
+def inspect_capacity(
+    project: ProjectConfig, directory: Path, current: dict, recipe: dict, parameters: dict
+) -> dict:
+    manifest = json.loads((directory / "manifest.json").read_text())
+    report = json.loads((directory / "analysis.json").read_text())
+    raw = Path(manifest["raw_evidence"])
+    if (
+        not raw.is_absolute()
+        or manifest["status"] != "completed"
+        or manifest["kind"] != "derived-analysis-manifest"
+        or manifest["source_verification"] != SOURCE_VERIFICATION
+        or manifest["analysis_sha256"] != digest(directory / "analysis.json")
+        or manifest["raw_input_sha256"] != inventory(raw)
+        or report["status"] != "completed"
+        or report["kind"] != "rate-pilot-pair-analysis"
+        or report["raw_run_id"] != raw.name
+        or report["campaign_valid"] is not False
+    ):
+        raise ProtocolError("Capacity archive/report integrity or analysis provenance is inconsistent")
+    source = manifest["analysis_source_sha256"]
+    if "experiments/analysis.py" not in source or not source:
+        raise ProtocolError("Capacity evidence lacks actual analyzer source identity")
+    reasons = []
+    # CLI entry points do not participate in the direct offline analyzer; every recorded core file
+    # must still match. A later changed parser requires fresh analysis, not new native DNS traffic.
+    core = set(current) - {"cli.py", "experiments/protocol.py"}
+    if not core <= source.keys() or any(
+        current.get(name) != value
+        for name, value in source.items()
+        if name not in {"cli.py", "experiments/protocol.py"}
+    ):
+        reasons.append("analyzer-source-changed; reanalyze immutable raw evidence with current code")
+    selection = report["selection"]
+    if selection["scenario"] != "nrdelegation-reproduction":
+        raise ProtocolError("Capacity evidence does not use the original delegation scenario")
+    cell = {
+        "mode": report["dnssec_policy"]["mode"],
+        "resolver": selection["resolver"],
+        "profile": selection["profile"],
+    }
+    native = recipe["resolvers"][cell["resolver"]]
+    if cell["profile"] not in native["profiles"] or cell["mode"] not in {"unsigned", "owned-signed"}:
+        raise ProtocolError("Capacity evidence declares an unsupported native profile/arm")
+    attempt = json.loads((raw / "attempt-plan.json").read_text())
+    if attempt["stage"] != "pilot" or attempt["dnssec_policy"] != report["dnssec_policy"]:
+        raise ProtocolError("Capacity attempt stage/treatment differs from its derived report")
+    if attempt["upstream"] != load_upstream_config(project) or attempt["target_policy"] != target_policy(
+        project, "isolated-sink"
+    ):
+        reasons.append("upstream-or-target-policy-differs")
+    if report["bounded_delivery_valid"] is not True:
+        reasons.append("invalid-bounded-delivery")
+    if [p["phase"] for p in report["phases"]] != ["idle-baseline", "loaded"]:
+        raise ProtocolError("Capacity evidence lacks a matched ordered pair")
+    environment = {
+        "topology": json.loads((raw / "docker-host-topology.json").read_text()),
+        "placement": json.loads((raw / "summary.json").read_text())["placement"],
+    }
+    identity = None
+    for phase in report["phases"]:
+        engine = json.loads((raw / phase["phase"] / "evidence/resources.engine.json").read_text())
+        host = {
+            "accounting_host": engine["accounting_host"],
+            "server": {
+                k: engine["server"][k]
+                for k in ("Version", "ApiVersion", "Os", "Arch", "KernelVersion", "GitCommit")
+            },
+        }
+        if "host" in environment and environment["host"] != host:
+            raise ProtocolError("Paired capacity phases have different Docker/accounting environments")
+        environment["host"] = host
+        for key in ("calibration", "quiescence", "dnssec"):
+            if phase[key]["status"] != "passed":
+                reasons.append(phase["phase"] + ":" + key)
+        if set(phase["resources"].get("roles", {})) != set(REQUIRED_ROLES):
+            reasons.append(phase["phase"] + ":missing-role-resources")
+        observed = phase["native"]
+        observed_identity = {
+            k: observed.get(k)
+            for k in (
+                "id",
+                "family",
+                "version",
+                "image",
+                "platform",
+                "manager_version",
+                "workers",
+                "process_user",
+                "native_limits",
+            )
+        }
+        if identity is not None and identity != observed_identity:
+            raise ProtocolError("Paired capacity phases have different native builds, workers or limits")
+        identity = observed_identity
+        if observed["family"] == "knot" and not isinstance(observed.get("manager_version"), str):
+            raise ProtocolError("Knot capacity evidence omits its distinct native manager identity")
+        if (
+            observed["cpu_pinning"] is not True
+            or observed["workers"] != 1
+            or observed["cpu"] != environment["placement"]["resolver"]["cpu"]
+        ):
+            reasons.append(phase["phase"] + ":native-cpu-or-workers-differ")
+        if (
+            any(observed[k] != native[k] for k in ("id", "family", "version", "image", "platform"))
+            or observed["profile"] != cell["profile"]
+        ):
+            reasons.append(phase["phase"] + ":native-build-or-profile-differs")
+        for knob, value in native["profiles"][cell["profile"]].items():
+            if observed["native_limits"][knob]["value"] != value:
+                reasons.append(phase["phase"] + ":native-budget-differs")
+        for role in ("benign", *(["attack"] if phase["phase"] == "loaded" else [])):
+            stream = phase["delivery"]["streams"][role]
+            if (
+                stream["requested_qps"] != parameters[role + "_qps"]
+                or stream["nominal_duration_seconds"] != parameters["duration_seconds"]
+            ):
+                reasons.append(phase["phase"] + ":workload-parameters-differ")
+    return {
+        "cell": cell,
+        "analysis": str(directory.resolve()),
+        "raw": str(raw.resolve()),
+        "manifest_sha256": digest(directory / "manifest.json"),
+        "environment": environment,
+        "native_identity": identity,
+        "eligible": not reasons,
+        "reasons": reasons,
+    }
+
+
+def build_protocol(project: ProjectConfig, analyses: list[Path]) -> dict:
+    try:
+        source = checked_source_inventory()
+        files = [project.root / "configs" / name for name in ("study.toml", "lab.toml", "upstream.toml")]
+        files += [project.root / "configs/experiments" / (name + ".toml") for name in RECIPES]
+        files += [project.root / "configs/resolvers" / (name + ".toml") for name in SUPPORTED_RESOLVERS]
+        missing_runtime = [name for name in RUNTIME_INPUTS if not (project.root / name).is_file()]
+        files += [project.root / name for name in RUNTIME_INPUTS if name not in missing_runtime]
+        config = {str(p.relative_to(project.root)): digest(p) for p in files}
+        if load_config(project.root) != project:
+            raise ProtocolError("Project configuration changed; reload it before protocol validation")
+        recipe, required, parameters = recipe_state(project)
+        evidence = [inspect_capacity(project, p.resolve(), source, recipe, parameters) for p in analyses]
+        if len({e["raw"] for e in evidence}) != len(evidence):
+            raise ProtocolError("A native capacity attempt cannot be counted more than once")
+        environments = {encoded(e["environment"]) for e in evidence if e["eligible"]}
+        if len(environments) > 1:
+            raise ProtocolError(
+                "Capacity evidence spans different Docker, topology or placement environments"
+            )
+        missing = [
+            cell for cell in required if not any(e["eligible"] and e["cell"] == cell for e in evidence)
+        ]
+        result = {
+            "schema_version": 1,
+            "kind": "mitigation-cost-protocol",
+            "status": "draft" if missing or missing_runtime else "frozen",
+            "execution_ready": not missing and not missing_runtime,
+            "recipe": recipe,
+            "parameters": parameters,
+            "seed": project.study.seed,
+            "repetitions": project.study.repetitions,
+            "target_policy": target_policy(project, "isolated-sink"),
+            "upstream": load_upstream_config(project),
+            "required_cells": required,
+            "unavailable_cells": [
+                {"mode": mode, "resolver": "knot-6", "profile": profile, "status": "unsupported"}
+                for mode in ("unsigned", "owned-signed")
+                for profile in ("tightened", "relaxed")
+            ],
+            "missing_capacity_cells": missing,
+            "missing_runtime_inputs": missing_runtime,
+            "capacity_evidence": evidence,
+            "environment": next((e["environment"] for e in evidence if e["eligible"]), None),
+            "input_sha256": config,
+            "source_sha256": source,
+            "boundaries": BOUNDARIES,
+            "validity_policy": {
+                "resources": {
+                    "roles": sorted(REQUIRED_ROLES),
+                    "maximum_infrastructure_interval_cpu_fraction": HEADROOM_MAXIMUM_CPU_FRACTION,
+                    "minimum_common_window_coverage_fraction": MINIMUM_COVERAGE_FRACTION,
+                    "maximum_sample_gap_seconds": MAXIMUM_SAMPLE_GAP_SECONDS,
+                    "minimum_intervals": 3,
+                    "resolver_saturation": "measured outcome",
+                },
+                "delivery": {
+                    "pacing_policy": "first-ingress-anchored-v1",
+                    "clock_tolerance_seconds": CLOCK_TOLERANCE_SECONDS,
+                    "schedule_tolerance_seconds": 0.01,
+                    "maximum_startup_delay_seconds": 0.1,
+                    "minimum_common_window_fraction": 0.8,
+                    "input_count": "exact qps times duration",
+                },
+                "quiescence": dict(QUIESCENCE_POLICY),
+                "clients": {
+                    "expected_a": "127.0.0.212",
+                    "timeout_seconds": QUERY_TIMEOUT_SECONDS,
+                    "latency_quantile": "nearest-rank",
+                    "p95_minimum_successes": 20,
+                    "p99": "omitted",
+                },
+                "sink_kernel": {
+                    "keys": ["icmp_ratelimit", "icmp_ratemask", "icmp_msgs_per_sec", "icmp_msgs_burst"],
+                    "read_before_observers": True,
+                    "keep_native_defaults": True,
+                    "paired_equal": True,
+                    "campaign_equal": True,
+                },
+            },
+            "campaign_complete": False,
+            "required_campaign_pairs": len(required) * project.study.repetitions,
+        }
+        if checked_source_inventory() != source or any(
+            digest(project.root / p) != h for p, h in config.items()
+        ):
+            raise ProtocolError("Protocol inputs changed during validation")
+        result["protocol_id"] = "protocol-" + hashlib.sha256(encoded(result)).hexdigest()[:24]
+        return result
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        if isinstance(exc, ProtocolError):
+            raise
+        raise ProtocolError(f"Cannot construct evidence-bound protocol: {exc}") from exc
+
+
+def write_protocol(project: ProjectConfig, analyses: list[Path], output: Path | None = None) -> Path:
+    try:
+        return _write_protocol(project, analyses, output)
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        if isinstance(exc, ProtocolError):
+            raise
+        raise ProtocolError(f"Cannot publish protocol: {exc}") from exc
+
+
+def _write_protocol(project: ProjectConfig, analyses: list[Path], output: Path | None) -> Path:
+    result = build_protocol(project, analyses)
+    base = project.paths_for("study").processed.resolve()
+    directory = (output or base / result["protocol_id"]).resolve()
+    if directory == base or not directory.is_relative_to(base):
+        raise ProtocolError("Protocol output must be a new directory under study processed storage")
+    directory.mkdir(parents=True, exist_ok=False)
+    with (directory / "protocol.json").open("x") as stream:
+        json.dump(result, stream, indent=2, sort_keys=True, allow_nan=False)
+        stream.write("\n")
+    if encoded(build_protocol(project, analyses)) != encoded(result):
+        raise ProtocolError("Protocol inputs changed before completed publication")
+    manifest = {
+        "schema_version": 1,
+        "kind": "protocol-publication",
+        "status": "completed",
+        "created_at": datetime.now(UTC).isoformat(),
+        "protocol_sha256": digest(directory / "protocol.json"),
+    }
+    with (directory / "manifest.json").open("x") as stream:
+        json.dump(manifest, stream, indent=2)
+        stream.write("\n")
+    return directory
+
+
+def load_frozen_protocol(project: ProjectConfig, directory: Path) -> dict:
+    try:
+        manifest = json.loads((directory / "manifest.json").read_text())
+        result = json.loads((directory / "protocol.json").read_text())
+        if (
+            manifest["kind"] != "protocol-publication"
+            or manifest["status"] != "completed"
+            or manifest["protocol_sha256"] != digest(directory / "protocol.json")
+        ):
+            raise ProtocolError("Protocol publication is incomplete or changed")
+        current = build_protocol(project, [Path(e["analysis"]) for e in result["capacity_evidence"]])
+        if encoded(current) != encoded(result) or result["execution_ready"] is not True:
+            raise ProtocolError("Protocol is draft, stale or inconsistent with current immutable evidence")
+        return result
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        if isinstance(exc, ProtocolError):
+            raise
+        raise ProtocolError(f"Cannot load frozen protocol: {exc}") from exc
