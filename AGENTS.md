@@ -11,6 +11,14 @@
 
 ## Objective and current phase
 
+Current result (2026-12-06): the bounded study is complete at 130 distinct valid pairs, five per
+supported native/profile/DNSSEC cell. Read [final results](docs/results/study-2026-12-06.md) and
+the [portable report](docs/results/published/report.md). All three native registrations remain
+individually incomplete; the explicitly amended combined study has complete supported coverage.
+Rejected attempts, unavailable Knot profiles and interpretation limits remain visible. No further
+native worker needs resuming for this completed study. The paragraphs below retain historical
+implementation milestones; their earlier pending/draft statements are not the current result.
+
 Implement Ali Burak Pekışık's CMP656 proposal, **Delegation-Based Amplification Attacks on DNS
 Recursive Resolvers: A 2026 Cross-Version and Cross-Implementation Measurement Study**.
 The main contribution is the cost of resolver mitigations to legitimate clients, measured alongside
@@ -132,6 +140,15 @@ Hickory and CacheFlush are optional extensions, after the main study works.
 
 ## Working conventions
 
+Final verification: 724 tests pass on Python 3.11/3.13; lint/config/package checks pass. The accepted
+study contains 13,000/13,000 validated expected benign answers and 1,300,000 observed attack inputs,
+with 20 invalid and 10 failed attempts retained separately. Raw manifests cover 38,900 files and 780
+pcaps. All 53 pre-restart valid pairs were preserved; 77 subsequent pairs completed after native
+environment revalidation. Measurement package/config/lock stayed frozen throughout collection.
+Portable figures and actual results are versioned in `docs/results/`; large raw/local generated
+archives remain ignored. The owner prefers quiet background work and notifications only for
+actual problems/completion or direct status questions.
+
 The first main registration has44 valid pairs and stopped at its native three-attempt cap after
 infrastructure failures. [ADR0032](docs/decisions/0032-finite-study-continuation-batches.md) declares
 a finite standalone continuation: preserve those44, run only86 missing pairs, at most three native
@@ -152,7 +169,7 @@ JSON/CSV and explicit missing/unsupported repetitions. Retrospective reads use a
 contracts; prospective dispatch remains current-source bound. Run-level equal-weight summaries
 retain failure denominators and missing conditional latency. Read
 [ADR0030](docs/decisions/0030-paired-run-aggregation-and-explicit-missingness.md). Actual repeated
-campaign measurements remain pending. The [scientific renderer](docs/experiments/reporting.md)
+supported-cell coverage is complete in the annotated combined study. The [scientific renderer](docs/experiments/reporting.md)
 now exports verified aggregate observations as PDF/SVG/PNG and a readable report; read
 [ADR0031](docs/decisions/0031-standard-scientific-exports-and-report-provenance.md). Plot dependencies
 are optional and locked; changing the lock stales plans. Synthetic previews are not study results.
@@ -164,7 +181,8 @@ are bound from actual prepared native evidence before the first observer window.
 classification uses its copied protocol; prospective dispatch still requires current-source inputs.
 Explicit scoped recovery now preserves partial raw files and appends cleanup proof under both
 locks; read [ADR0029](docs/decisions/0029-scoped-interrupted-attempt-recovery.md). Native
-interruption validation and actual repeated campaign validation remain pending.
+setup-interruption validation and the combined study are complete; universal recovery from every
+possible failure point is not claimed.
 
 - Speak Turkish with the owner; write code, comments, filenames and repository documents in English.
 - Use `/home/ali_burak/Projects/CMP672` as a read-only style reference: src package, uv, TOML,

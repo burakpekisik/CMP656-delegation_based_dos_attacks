@@ -9,5 +9,6 @@ __pycache__/
 external/
 data/
 reports/
+docs/results/published/
 graphify-out/
 uv.lock

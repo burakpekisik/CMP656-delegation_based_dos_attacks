@@ -23,6 +23,27 @@ campaign repetitions or mitigation causality. See [native records](../experiment
 
 ## Coverage
 
+### Completed bounded study and final publication (2026-12-06)
+
+Original PDF sections 1–3 were reread after actual collection. The combined study now contains 130
+distinct valid baseline/load pairs: five repetitions in each of 26 supported native/profile/DNSSEC
+cells. It observes 13,000/13,000 expected benign answers and 1,300,000 attack inputs; 20 invalid and 10
+failed attempts remain separate. Native measurement source/config/lock stayed unchanged, all
+three registrations remain individually incomplete, and the finite operational continuation
+amendment is explicit. The 53 pre-restart valid pairs were preserved; native environment and cleanup
+were revalidated before the remaining 77. Manifests trace 38,900 raw files and 780 captures.
+
+Actual per-run JSON/CSV, paired descriptive latency/resource results, native limits and standalone
+PDF/SVG/PNG figures are published. The 724 tests pass on Python 3.11/3.13 with lint/config/build checks;
+publication bytes and supported-cell repetition counts are independently verified. Read
+[final findings and evidence](../results/study-2026-12-06.md). The central result is no observed
+benign-answer loss under these short controlled conditions, alongside increased resolver CPU
+and substantial unsigned Knot variability. This is not general attack immunity or a causal
+mechanism result. Default-only Knot, 20 unavailable planned observations, short windows, sampled
+placement/quiescence, conditional latency, shared VM host and windowed capture-factor limits
+remain explicit. Historical controls are retained; optional Hickory/CacheFlush and an upstream
+contribution are not claimed as completed by this study.
+
 ### Explicit finite continuation amendment (2026-12-06)
 
 Original PDF section3 requires actual paired observations with at least five repetitions, alongside

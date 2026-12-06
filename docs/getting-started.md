@@ -1,14 +1,19 @@
 # DNS Mitigation Lab
 
+The completed bounded study and portable figures are available in
+[final results](results/study-2026-12-06.md). It contains 130 distinct valid pairs, five per supported
+cell, across explicitly declared continuation batches; unsupported profiles and limitations remain
+visible. The execution commands below remain available for reproduction.
+
 Research tools for Ali Burak Pekışık's CMP656 proposal on the cost of DNS resolver mitigations.
-The implementation currently provides configuration validation, Python development tooling and a
-benign-only dnssim/BIND compatibility check, including pinned BIND 9.18/9.20 adapters and verified
-cache reset under three native profiles, plus Unbound 1.26.2 with its own limits/cache semantics.
-Knot Resolver 6 has a verified default adapter; its tight/relaxed query-budget profiles remain open.
-PowerDNS Recursor 5.4.9 has three verified native query-budget profiles and cache-reset evidence.
-An experiment planner produces draft paired schedules; calibrated measured-campaign execution
-and resolver comparisons remain unfinished. A paired preflight joins complete workloads, native
-cache preparation and verified physical-core placement without executing load.
+The implementation provides pinned native BIND 9.18/9.20, Unbound, Knot and PowerDNS adapters,
+cache and placement checks, original dnssim workloads, registered paired execution, independent
+raw observations, immutable offline analysis and scientific reports. Native query budgets retain
+their implementation-specific semantics. Knot has only its verified default profile; unsupported
+tightened/relaxed interventions remain explicit. Draft planning and functional/pilot commands
+remain separate from completed scientific observations. The final study contains five valid
+paired repetitions per supported cell under its documented bounded protocol and continuation
+amendment; it does not establish sustained capacity or general attack immunity.
 
 ## Setup and checks
 

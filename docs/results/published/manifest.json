@@ -1,0 +1,27 @@
+{
+  "aggregate_manifest_sha256": "e87f2424aaa00f42a1dbc1b08d6203ffa7079205757c179633e6e70446b96c45",
+  "aggregation_scope": "scientific study across independent, individually incomplete native batches",
+  "campaign_complete": true,
+  "continuation_plan_sha256": "d3ccc9263425bb44ed6ba48cedd66825e8002e819ef530fafbe56b923b91c96d",
+  "files_sha256": {
+    "capture-factors.pdf": "caab39788ef0d56dc4f9c49e9aa309424b51cc51817a319ac3df04bd70f9ddc1",
+    "capture-factors.png": "82e366e5f14c36f12380be34d6f6fbcbb59b6e3acc1c37466379330402fa2898",
+    "capture-factors.svg": "10372da3fb8150097422b615f1ec9d48ea18f77251648cc6c756099ff42662a6",
+    "client-latency.pdf": "f3bcb1e7f2ad1cee342f974fe1dcc93c850fe9c340f7e945dd32b7d197ac65a2",
+    "client-latency.png": "bfd87c2430e16c08f903df54bb35851cececb9279705f368557812ef39ab52ac",
+    "client-latency.svg": "a7c45dfe8b401225100c7a2bb1be830207aca01fbb0c335e273fc04df31a0281",
+    "mitigation-cost.pdf": "ad53fb0a05d96a91f64a03a640bd7876cd824cb347e9c988294104e69b7d647a",
+    "mitigation-cost.png": "9346511bc26af9fb26bd91009460a76184e98a39ac1f97d64186f82d377ee3f0",
+    "mitigation-cost.svg": "b23ff1dc31d3a33c94c0e54e1e74d4bef777308e5e57df8258f3b576355480d4",
+    "report.md": "3fdf167970a7cfefa4c99b6d7ea7ed608eccc49bffb2a379992c25139ec635b5",
+    "resolver-resources.pdf": "3a84e1d2251e0feca12025b99c5bd9d4c4ed88a183b527cbe6d19116c39f19c2",
+    "resolver-resources.png": "d084ea1221cfcdbca3e523f9bcc7e6d0fb2b6eacfd4964f3e3fab03aa6d58b5d",
+    "resolver-resources.svg": "e122998d2af83beb81f4ce6e94eb7fac2bccb2e803391414d6a210aa2627015a"
+  },
+  "kind": "scientific-campaign-report",
+  "orchestrator_sha256": "9b6e7e3318243cf77edc727c7360bf05c198a44eac880baf5ee8401d3d23c41a",
+  "original_render": "/home/ali_burak/Projects/CMP656/reports/study/generated/study-continuation-20261206T152357Z-report-04e45037a9",
+  "original_render_manifest_sha256": "7b2829d2f74fa9663366cd98f52f0b0e4b9cc899607221983d833a27c4c75f35",
+  "schema_version": 1,
+  "status": "completed"
+}
