@@ -151,3 +151,8 @@ pair, with archived study classification and a campaign-wide pre-stream kernel b
 `dns-lab campaign recover --campaign <directory>` resolves one interrupted or unclean owned attempt
 with a separate processed diagnostic; unresolved attempts block subsequent dispatch. Registration
 alone does not execute observations, and no native study repetition is claimed by control tests.
+
+The [campaign aggregator](experiments/aggregation.md) verifies immutable study evidence and
+publishes paired-run JSON/CSV with explicit missing repetitions:
+`dns-lab campaign aggregate --campaign <directory>`. Partial evidence stays incomplete; repeated
+native measurements and final plots remain pending.

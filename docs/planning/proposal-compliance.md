@@ -23,6 +23,18 @@ campaign repetitions or mitigation causality. See [native records](../experiment
 
 ## Coverage
 
+### Paired-run aggregation and CSV (2026-12-06)
+
+Original PDF section3 defines the main mitigation-cost outcome: legitimate success/latency against
+idle baseline, alongside amplification and resolver CPU/memory, with at least five repetitions.
+The offline aggregator now verifies credited study evidence and publishes per-run paired JSON/CSV,
+equal-weight cell summaries, failure denominators, missing conditional latency and explicit
+unsupported/missing repetitions. It estimates no p99 and preserves observation/send resource
+windows and capture-factor semantics. Synthetic tests cover missingness, run weighting, repetition
+counts and immutable evidence joins. Native campaign observations and final plots remain pending;
+pilot capacity checks are not scientific repetitions. See
+[ADR0030](../decisions/0030-paired-run-aggregation-and-explicit-missingness.md).
+
 ### Scoped interrupted-attempt recovery (2026-12-06)
 
 Original PDF sections2–3 require an isolated dnssim extension, preserved observations and fresh

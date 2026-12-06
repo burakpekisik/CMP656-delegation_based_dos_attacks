@@ -19,6 +19,7 @@ from dns_mitigation_lab.config import (
     load_resolver_config,
     load_upstream_config,
 )
+from dns_mitigation_lab.experiments.aggregation import aggregate_campaign
 from dns_mitigation_lab.experiments.analysis import AnalysisError, analyze_pair
 from dns_mitigation_lab.experiments.calibration import calibration_pair
 from dns_mitigation_lab.experiments.campaign import CampaignError, campaign_state, register_campaign
@@ -71,6 +72,13 @@ def main(argv: list[str] | None = None) -> int:
     recovery = campaign_actions.add_parser("recover", help="Resolve one interrupted or unclean owned attempt")
     recovery.add_argument("--root", type=Path, default=Path.cwd())
     recovery.add_argument("--campaign", type=Path, required=True)
+    aggregation = campaign_actions.add_parser(
+        "aggregate", help="Publish verified paired-run CSV and campaign coverage"
+    )
+    aggregation.add_argument("--root", type=Path, default=Path.cwd())
+    aggregation.add_argument("--campaign", type=Path, required=True)
+    aggregation.add_argument("--analysis", type=Path, action="append", default=[])
+    aggregation.add_argument("--output", type=Path)
     experiment = commands.add_parser("experiment", help="Plan paired mitigation-cost experiments")
     experiment_actions = experiment.add_subparsers(dest="action", required=True)
     plan = experiment_actions.add_parser("plan", help="Print a draft schedule without executing workloads")
@@ -156,6 +164,20 @@ def main(argv: list[str] | None = None) -> int:
     try:
         project = load_config(args.root)
         if args.command == "campaign":
+            if args.action == "aggregate":
+                print(
+                    json.dumps(
+                        {
+                            "aggregate": str(
+                                aggregate_campaign(
+                                    project, args.campaign, analyses=args.analysis, output=args.output
+                                )
+                            )
+                        },
+                        indent=2,
+                    )
+                )
+                return 0
             if args.action == "recover":
                 print(json.dumps(recover_campaign(project, args.campaign), indent=2))
                 return 0

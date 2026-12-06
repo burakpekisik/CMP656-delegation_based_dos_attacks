@@ -132,6 +132,13 @@ Hickory and CacheFlush are optional extensions, after the main study works.
 
 ## Working conventions
 
+Offline [campaign aggregation](docs/experiments/aggregation.md) now publishes verified paired-run
+JSON/CSV and explicit missing/unsupported repetitions. Retrospective reads use archived protocol
+contracts; prospective dispatch remains current-source bound. Run-level equal-weight summaries
+retain failure denominators and missing conditional latency. Read
+[ADR0030](docs/decisions/0030-paired-run-aggregation-and-explicit-missingness.md). Actual repeated
+campaign measurements and scientific plots remain pending.
+
 Registered study dispatch now shares the native paired measurement pipeline while keeping pilot
 and study evidence separate. Read [campaign checkpoints](docs/experiments/campaign-checkpoints.md)
 and [ADR0028](docs/decisions/0028-native-study-dispatch-and-archived-validity.md). Kernel settings

@@ -14,7 +14,14 @@ from uuid import uuid4
 
 from dns_mitigation_lab.config import ProjectConfig, load_experiment_config
 from dns_mitigation_lab.experiments.planning import build_plan
-from dns_mitigation_lab.experiments.protocol import RECIPES, digest, encoded, inventory, load_frozen_protocol
+from dns_mitigation_lab.experiments.protocol import (
+    RECIPES,
+    digest,
+    encoded,
+    inventory,
+    load_frozen_protocol,
+    read_protocol_snapshot,
+)
 from dns_mitigation_lab.provenance import checked_source_inventory
 
 
@@ -151,19 +158,25 @@ def register_campaign(project: ProjectConfig, protocol: Path, output: Path | Non
 
 
 @_campaign_errors
-def load_campaign(project: ProjectConfig, directory: Path) -> tuple[dict, dict, dict]:
+def load_campaign(
+    project: ProjectConfig, directory: Path, *, archived: bool = False
+) -> tuple[dict, dict, dict]:
     manifest = json.loads((directory / "manifest.json").read_text())
     if (
         manifest["kind"] != "study-campaign-registration"
         or manifest["status"] != "completed"
-        or manifest["source_sha256"] != checked_source_inventory()
+        or (not archived and manifest["source_sha256"] != checked_source_inventory())
     ):
         raise CampaignError("Campaign registration is incomplete or has stale source identity")
     for name, expected in manifest["files_sha256"].items():
         path = directory / name
         if not path.resolve().is_relative_to(directory.resolve()) or digest(path) != expected:
             raise CampaignError("Immutable campaign registration bytes changed")
-    frozen = load_frozen_protocol(project, directory / "protocol")
+    frozen = (
+        read_protocol_snapshot(directory / "protocol")
+        if archived
+        else load_frozen_protocol(project, directory / "protocol")
+    )
     schedule = json.loads((directory / "schedule.json").read_text())
     plans = {name: json.loads((directory / "plans" / (name + ".json")).read_text()) for name in RECIPES}
     selected, unavailable = combined_schedule(plans, frozen["seed"])
@@ -174,6 +187,7 @@ def load_campaign(project: ProjectConfig, directory: Path) -> tuple[dict, dict, 
         or schedule["unavailable"] != unavailable
         or schedule["maximum_attempts_per_pair"] != 3
         or len(selected) != frozen["required_campaign_pairs"]
+        or manifest["source_sha256"] != frozen["source_sha256"]
     ):
         raise CampaignError("Registered schedule differs from immutable plans/protocol")
     return manifest, schedule, frozen
@@ -198,8 +212,8 @@ def read_events(directory: Path) -> list[dict]:
 
 
 @_campaign_errors
-def campaign_state(project: ProjectConfig, directory: Path) -> dict:
-    manifest, schedule, _ = load_campaign(project, directory)
+def campaign_state(project: ProjectConfig, directory: Path, *, archived: bool = False) -> dict:
+    manifest, schedule, _ = load_campaign(project, directory, archived=archived)
     rows = [{"sequence": r["sequence"], "status": "planned", "attempts": []} for r in schedule["units"]]
     active = None
     kernel_reference = None
