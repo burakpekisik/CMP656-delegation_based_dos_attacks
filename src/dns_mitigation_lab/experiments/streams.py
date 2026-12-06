@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 
 from dns_mitigation_lab.lab.smoke import LabError, _checked, _run
+from dns_mitigation_lab.workloads.pacing import QUERY_TIMEOUT_SECONDS, stream_limit
 
 # Runs inside the older Python supplied by the pinned dnssim image, not the project interpreter.
 RUNNER = r"""
@@ -65,11 +66,10 @@ finally:
 """
 
 
-def command(resolver_ip: str, stream: str, qps: int, duration: int) -> list[str]:
-    if stream not in ("benign", "attack"):
-        raise ValueError("Unknown stream")
-    if type(qps) is not int or not 1 <= qps <= 10 or type(duration) is not int or not 1 <= duration <= 10:
-        raise ValueError("Exercise stream exceeds its bounded rate/duration")
+def command(
+    resolver_ip: str, stream: str, qps: int, duration: int, *, calibration: bool = False
+) -> list[str]:
+    outstanding = stream_limit(stream, qps, duration, calibration=calibration)
     return [
         "dnsperf",
         "-f",
@@ -85,17 +85,17 @@ def command(resolver_ip: str, stream: str, qps: int, duration: int) -> list[str]
         "-T",
         "1",
         "-q",
-        "64",
+        str(outstanding),
         "-Q",
         str(qps),
         "-l",
         str(duration),
         "-t",
-        "2",
+        str(QUERY_TIMEOUT_SECONDS),
         "-v",
         "-S",
         "1",
-    ]
+    ] + (["-n", "1"] if calibration else [])
 
 
 def overlap(results: dict[str, dict], duration: int, *, start_at: float | None = None) -> dict:
@@ -157,7 +157,13 @@ def run_streams(context: dict) -> dict:
             folder.mkdir()
             spec = {
                 "cpu": context["placement"][role]["cpu"],
-                "command": command(context["addresses"]["resolver"], stream, qps, duration),
+                "command": command(
+                    context["addresses"]["resolver"],
+                    stream,
+                    qps,
+                    duration,
+                    calibration=context.get("calibration", False),
+                ),
                 "deadline_seconds": duration + 7,
             }
             (folder / "command.json").write_text(json.dumps(spec, indent=2) + "\n")

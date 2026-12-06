@@ -13,6 +13,7 @@ from dns_mitigation_lab.measurements.client import decode
 from dns_mitigation_lab.measurements.dnsperf import MeasurementError
 from dns_mitigation_lab.measurements.network import ipv4, udp
 from dns_mitigation_lab.measurements.pcap import read_pcap
+from dns_mitigation_lab.workloads.pacing import QUERY_TIMEOUT_SECONDS, stream_limit
 
 CLOCK_TOLERANCE_SECONDS = 0.005
 PACING_TOLERANCE_SECONDS = 0.1
@@ -25,9 +26,14 @@ def finite(data: dict, name: str) -> float:
     return value
 
 
-def delivery(timestamps_ns: list[int], ready: dict, result: dict, qps: int, duration: int) -> dict:
-    if type(qps) is not int or not 1 <= qps <= 10 or type(duration) is not int or not 1 <= duration <= 10:
-        raise MeasurementError("Delivery analysis supports bounded exercise conditions only")
+def delivery(
+    timestamps_ns: list[int], ready: dict, result: dict, qps: int, duration: int, *, calibration=False
+) -> dict:
+    try:
+        stream_limit("attack", qps, duration, calibration=calibration)
+    except ValueError as exc:
+        raise MeasurementError(str(exc)) from exc
+    pacing_tolerance = 0.01 if calibration else PACING_TOLERANCE_SECONDS
     if result["status"] != "completed" or result["returncode"] != 0:
         raise MeasurementError("Native stream did not complete")
     start, end = (finite(result, n) for n in ("start_wall", "end_wall"))
@@ -41,17 +47,24 @@ def delivery(timestamps_ns: list[int], ready: dict, result: dict, qps: int, dura
     ):
         raise MeasurementError("Inconsistent native wall/monotonic clocks or process lifetime")
     stamps = sorted(timestamps_ns)
-    start_ns, end_ns = round(start * 1e9), round((start + duration) * 1e9)
+    native_start_ns = round(start * 1e9)
+    # The wrapper's timestamp precedes Popen and is not dnsperf's internal send epoch.
+    # Keep startup independently bounded; the pilot's ingress anchor is explicitly observable.
+    start_ns = stamps[0] if calibration and stamps else native_start_ns
+    end_ns = start_ns + duration * 1_000_000_000 if calibration else round((start + duration) * 1e9)
     relative = [(t - start_ns) / 1e9 for t in stamps]
     in_window = [t for t in relative if 0 <= t < duration]
     gaps = [(b - a) / 1e9 for a, b in pairwise(stamps)]
     schedule_error = max((abs(t - i / qps) for i, t in enumerate(relative)), default=None)
     violations = []
+    startup_delay = (stamps[0] - native_start_ns) / 1e9 if stamps else None
+    if calibration and (startup_delay is None or not 0 <= startup_delay <= 0.1):
+        violations.append("first ingress query does not meet the independent native startup bound")
     if len(stamps) != qps * duration:
         violations.append("observed input count differs from the bounded nominal schedule")
     if any(t < -CLOCK_TOLERANCE_SECONDS or t >= duration + CLOCK_TOLERANCE_SECONDS for t in relative):
         violations.append("input outside the nominal send window")
-    if schedule_error is None or schedule_error > PACING_TOLERANCE_SECONDS:
+    if schedule_error is None or schedule_error > pacing_tolerance:
         violations.append("input pacing differs from the bounded nominal schedule")
     return {
         "status": "passed" if not violations else "invalid",
@@ -74,10 +87,21 @@ def delivery(timestamps_ns: list[int], ready: dict, result: dict, qps: int, dura
         "interarrival_seconds": {"minimum": min(gaps), "maximum": max(gaps)} if gaps else None,
         "wall_monotonic_offset_seconds": start - monotonic_start,
         "clock_offset_spread_seconds": max(offsets) - min(offsets),
+        **(
+            {
+                "window_origin": "first observed resolver-ingress query; not native internal start",
+                "pacing_policy": "first-ingress-anchored-v1",
+                "native_process_start_ns": native_start_ns,
+                "first_ingress_delay_seconds": startup_delay,
+                "maximum_startup_delay_seconds": 0.1,
+            }
+            if calibration
+            else {}
+        ),
     }
 
 
-def analyze_delivery(directory: Path, phase: dict, addresses: dict) -> dict:
+def analyze_delivery(directory: Path, phase: dict, addresses: dict, *, calibration=False) -> dict:
     streams = {"benign": addresses["client"]}
     if phase["phase"] == "loaded":
         streams["attack"] = addresses["attack-client"]
@@ -108,6 +132,17 @@ def analyze_delivery(directory: Path, phase: dict, addresses: dict) -> dict:
             "-d": "/workload/" + stream + ".txt",
             "-m": "udp",
         }
+        if calibration:
+            expected.update(
+                {
+                    "-q": str(stream_limit(stream, qps, duration, calibration=True)),
+                    "-t": str(QUERY_TIMEOUT_SECONDS),
+                    "-n": "1",
+                    "-c": "1",
+                    "-T": "1",
+                    "-f": "inet",
+                }
+            )
         if (
             not cmd
             or cmd[0] != "dnsperf"
@@ -121,7 +156,7 @@ def analyze_delivery(directory: Path, phase: dict, addresses: dict) -> dict:
             or result["child_cpus"] != [spec["cpu"]]
         ):
             raise MeasurementError("Native delivery command/affinity differs from its archived plan")
-        results[stream] = delivery(stamps, ready, result, qps, duration)
+        results[stream] = delivery(stamps, ready, result, qps, duration, calibration=calibration)
     overlap = None
     violations = [f"{s}: {v}" for s, r in results.items() for v in r["violations"]]
     if len(results) == 2:
@@ -175,7 +210,7 @@ def analyze_delivery(directory: Path, phase: dict, addresses: dict) -> dict:
         "overlap": overlap,
         "thresholds": {
             "clock_tolerance_seconds": CLOCK_TOLERANCE_SECONDS,
-            "schedule_tolerance_seconds": PACING_TOLERANCE_SECONDS,
+            "schedule_tolerance_seconds": 0.01 if calibration else PACING_TOLERANCE_SECONDS,
             "minimum_common_window_fraction": 0.8,
             "input_count": "exact bounded qps times duration",
         },

@@ -1,0 +1,41 @@
+"""Explicit uninstrumented rate-ladder pilot; never a completed scientific campaign."""
+
+from pathlib import Path
+
+from dns_mitigation_lab.config import ProjectConfig
+from dns_mitigation_lab.experiments.observations import observe_streams
+from dns_mitigation_lab.experiments.plans import PlanError
+from dns_mitigation_lab.experiments.preflight import prepare_pair, read_pair
+from dns_mitigation_lab.workloads.pacing import stream_limit
+
+
+def validate_calibration(plan: dict, unit: dict) -> None:
+    if plan["stage"] != "pilot" or plan["target_policy"]["mode"] != "isolated-sink":
+        raise PlanError("Rate calibration requires a pilot plan with the isolated lab sink")
+    baseline, loaded = unit["phases"]
+    if (
+        baseline["phase"] != "idle-baseline"
+        or loaded["phase"] != "loaded"
+        or baseline["attack_qps"] != 0
+        or baseline["benign_qps"] != loaded["benign_qps"]
+        or baseline["duration_seconds"] != loaded["duration_seconds"]
+    ):
+        raise PlanError("Calibration requires a matched ordered baseline/load pair")
+    try:
+        for phase in unit["phases"]:
+            stream_limit("benign", phase["benign_qps"], phase["duration_seconds"], calibration=True)
+        stream_limit("attack", loaded["attack_qps"], loaded["duration_seconds"], calibration=True)
+        if loaded["attack_qps"] <= loaded["benign_qps"]:
+            raise ValueError("Attack rate must exceed benign rate")
+    except ValueError as exc:
+        raise PlanError(str(exc)) from exc
+
+
+def observe_calibration(context: dict) -> dict:
+    return observe_streams({**context, "calibration": True}, check_quiescence=True)
+
+
+def calibration_pair(project: ProjectConfig, path: Path, pair_id: str) -> Path:
+    plan, unit, _ = read_pair(project, path, pair_id)
+    validate_calibration(plan, unit)
+    return prepare_pair(project, path, pair_id, activity=observe_calibration, purpose="rate-calibration")

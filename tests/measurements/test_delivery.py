@@ -139,3 +139,51 @@ def test_joint_wire_checks_keep_native_and_packet_evidence_distinct(pair_archive
     assert data["streams"]["attack"]["delivered_qps_over_nominal_window"] == 2
     assert data["overlap"]["observed_query_span_overlap_seconds"] <= 2
     assert not data["campaign_valid"] and "not-established" in data["rate_calibration"]
+
+
+@pytest.mark.parametrize("mutation", [None, "queue", "repeat", "timeout"])
+def test_pilot_reparses_native_generator_capacity_and_one_pass_policy(pair_archive, monkeypatch, mutation):
+    from dns_mitigation_lab.experiments.streams import command
+
+    _, root = pair_archive()
+    directory = root / "loaded"
+    phase = {"phase": "loaded", "benign_qps": 5, "attack_qps": 100, "duration_seconds": 10}
+    addresses = {"resolver": "172.30.56.4", "client": "172.30.56.5", "attack-client": "172.30.56.7"}
+    frames = []
+    for stream, address, cpu in [
+        ("benign", addresses["client"], 4),
+        ("attack", addresses["attack-client"], 2),
+    ]:
+        qps = phase[stream + "_qps"]
+        args = command(addresses["resolver"], stream, qps, 10, calibration=True)
+        if stream == "attack" and mutation:
+            flag, value = {"queue": ("-q", "64"), "repeat": ("-n", "2"), "timeout": ("-t", "3")}[mutation]
+            args[args.index(flag) + 1] = value
+        folder = directory / "events" / stream
+        (folder / "command.json").write_text(json.dumps({"command": args, "cpu": cpu}))
+        (folder / "ready.json").write_text(json.dumps({"wall": 999.9, "monotonic": 99.9, "cpu": [cpu]}))
+        (folder / "result.json").write_text(
+            json.dumps(
+                {
+                    "command": args,
+                    "stream": stream,
+                    "status": "completed",
+                    "returncode": 0,
+                    "child_cpus": [cpu],
+                    "start_wall": 1000,
+                    "end_wall": 1012,
+                    "start_monotonic": 100,
+                    "end_monotonic": 112,
+                }
+            )
+        )
+        frames.extend(packet(address, 1000.001 + i / qps) for i in range(qps * 10))
+    monkeypatch.setattr(module, "read_pcap", lambda _: frames)
+    monkeypatch.setattr(module, "ipv4", lambda frame: frame)
+    if mutation:
+        with pytest.raises(MeasurementError, match="command"):
+            analyze_delivery(directory, phase, addresses, calibration=True)
+    else:
+        result = analyze_delivery(directory, phase, addresses, calibration=True)
+        assert result["status"] == "passed"
+        assert result["thresholds"]["schedule_tolerance_seconds"] == 0.01

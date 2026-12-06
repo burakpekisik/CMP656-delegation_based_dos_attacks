@@ -146,9 +146,12 @@ class ResourceSampler:
 
         def fetch(role, container):
             start = time.monotonic()
+            start_wall = time.time()
             raw = self.engine.sample(container["Id"])
             return {
                 "role": role,
+                "request_start_wall": start_wall,
+                "request_end_wall": time.time(),
                 "request_start_monotonic": start,
                 "request_end_monotonic": time.monotonic(),
                 "raw": raw,

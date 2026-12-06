@@ -81,6 +81,13 @@ Observer CPU stays included in role totals with explicit self-time evidence; thi
 or capacity calibration, continuous affinity or exclusive hardware proof. Older archives keep missing
 runtime evidence missing. See ADR0020 for the cross-image/static observer decision.
 
+The [rate pilot](docs/experiments/calibration.md) now provides an explicit candidate attack-rate
+ladder without task-census probes. It retains original one-pass inputs, low-rate benign completion
+matching, native generator queue evidence and clock-aligned in-send infrastructure CPU intervals.
+Its provisional headroom and pacing assessments are separate from execution/analysis completion
+and campaign validity. ADR0021 records this boundary; calibration results and methodology gaps
+must be checked before freezing parameters.
+
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
 Keep the original BIND 9.16 variants as historical reproduction controls. Exact patch releases,
 image availability, digests and supported settings must be verified before freezing the matrix.
@@ -184,6 +191,11 @@ Hickory and CacheFlush are optional extensions, after the main study works.
   native/kernel samples and clock/namespace/CPU identities, verify conservative sample/guard spans
   and capture endpoints. Retain TCP closure bookkeeping separately; never label the shorter CPU
   interval as total resource cost through the longer capture window or declare full future drain.
+- Rate pilots keep original one-pass query rows, benign <=10 QPS and the native two-second timeout.
+  Preserve explicit generator outstanding limits, wall/monotonic RPC brackets and actual packet pacing.
+  CPU headroom uses complete clock-aligned intervals inside common send windows; retain failed
+  infrastructure criteria and resolver saturation separately. Do not silently promote pilot rates
+  to final campaign settings or mix instrumented task-census cost into clean mitigation cost.
 - Runtime task probes are read-only, image/source/compiler/binary pinned and mounted read-only.
   Require complete native task/PID/CPU/clock coverage in the real send window. Preserve vanished
   tasks and helper overhead; never silently subtract self CPU or promote instrumented diagnostics

@@ -15,15 +15,17 @@ from uuid import uuid4
 import dns
 
 from dns_mitigation_lab.config import ProjectConfig
+from dns_mitigation_lab.experiments.calibration import validate_calibration
 from dns_mitigation_lab.experiments.quiescence import verify_quiet_capture
 from dns_mitigation_lab.lab.loopback import capture_stats
 from dns_mitigation_lab.measurements.amplification import analyze_amplification
+from dns_mitigation_lab.measurements.calibration import assess_calibration
 from dns_mitigation_lab.measurements.client import analyze_client
 from dns_mitigation_lab.measurements.delivery import analyze_delivery
 from dns_mitigation_lab.measurements.network import ipv4, udp
 from dns_mitigation_lab.measurements.pcap import read_pcap
 from dns_mitigation_lab.measurements.resources import summarize
-from dns_mitigation_lab.measurements.runtime import validate_runtime, validate_runtime_completion
+from dns_mitigation_lab.measurements.runtime import PROBE, validate_runtime, validate_runtime_completion
 from dns_mitigation_lab.models import Stage
 from dns_mitigation_lab.workloads.bundles import verify_bundle
 
@@ -111,6 +113,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
             "paired-client-check",
             "paired-quiescence-check",
             "paired-runtime-check",
+            "paired-rate-calibration",
         }
         or original.get("status") != "completed"
     ):
@@ -128,6 +131,14 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
     if len(selected) != 1:
         raise AnalysisError("Ambiguous archived planned pair")
     unit = selected[0]
+    calibration = original["kind"] == "paired-rate-calibration"
+    quiescent = original["kind"] in {
+        "paired-quiescence-check",
+        "paired-runtime-check",
+        "paired-rate-calibration",
+    }
+    if calibration:
+        validate_calibration(plan, unit)
     if [p["phase"] for p in original["phases"]] != ["idle-baseline", "loaded"]:
         raise AnalysisError("Archive lacks one ordered matched baseline/load pair")
     if len(unit["phases"]) != 2:
@@ -172,6 +183,11 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
         if network["Internal"] is not True or bundle["network"]["internal"] is not True:
             raise AnalysisError("Archived lab network is not internal")
         containers = read(directory / "containers.json")
+        if calibration and (
+            (directory / "evidence/runtime-affinity").exists()
+            or any(m["Destination"] == PROBE for c in containers for m in c.get("Mounts", []))
+        ):
+            raise AnalysisError("Rate calibration cannot include the instrumented runtime task probe")
         addresses = archived_addresses(containers, bundle)
         native = read(directory / "resolver-settings.json")
         if native["id"] != unit["resolver"] or native["profile"] != unit["profile"]:
@@ -203,9 +219,9 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
         if observed_client != client_inputs(directory / "evidence/resolver.pcap", addresses):
             raise AnalysisError("Independent client/resolver input datagrams differ")
         amplification = analyze_amplification(directory, bundle, addresses)
-        delivery = analyze_delivery(directory, unit["phases"][index], addresses)
+        delivery = analyze_delivery(directory, unit["phases"][index], addresses, calibration=calibration)
         quiescence = {"status": "not-recorded", "outstanding_work_drain": "not-verified"}
-        if original["kind"] in ("paired-quiescence-check", "paired-runtime-check"):
+        if quiescent:
             quiescence = verify_quiet_capture(directory, observations["quiescence"], observations["captures"])
             if quiescence["status"] != "passed" or quiescence != observations["quiescence_validation"]:
                 raise AnalysisError("Quiescence validation differs from independent reconstruction")
@@ -216,7 +232,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
                 raise AnalysisError("Resource window overlaps native quiescence controls")
         raw_resources = observations["resources"]
         if raw_resources.get("status") == "not-requested":
-            if original["kind"] in ("paired-quiescence-check", "paired-runtime-check"):
+            if quiescent:
                 raise AnalysisError("Quiescence check requires its distinct resource window")
             resources = dict(raw_resources)
         else:
@@ -227,10 +243,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
                 raise AnalysisError("Resource metadata/role identities differ")
             for line in path.read_text().splitlines():
                 sample = json.loads(line)
-                if (
-                    original["kind"] in ("paired-quiescence-check", "paired-runtime-check")
-                    and sample["request_end_monotonic"] * 1e9 > cutoff
-                ):
+                if quiescent and sample["request_end_monotonic"] * 1e9 > cutoff:
                     raise AnalysisError("Raw resource samples overlap quiescence controls")
                 if sample.get("raw", {}).get("id") != ids.get(sample.get("role")):
                     raise AnalysisError("Resource sample container identity mismatch")
@@ -264,6 +277,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
                 "resources": resources,
                 "quiescence": quiescence,
                 "runtime_affinity": runtime,
+                **({"calibration": assess_calibration(directory, delivery, set(ids))} if calibration else {}),
             }
         )
     # A newer parser deliberately does not compare old experiment code/config hashes to today's
@@ -277,7 +291,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
     a, b = baseline["median_valid_client_latency_seconds"], loaded["median_valid_client_latency_seconds"]
     report = {
         "schema_version": 1,
-        "kind": "bounded-windowed-pair-analysis",
+        "kind": "rate-pilot-pair-analysis" if calibration else "bounded-windowed-pair-analysis",
         "status": "completed",
         "campaign_valid": False,
         "bounded_delivery_valid": all(p["delivery"]["status"] == "passed" for p in phases),

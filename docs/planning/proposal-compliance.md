@@ -17,7 +17,7 @@ Section references below use the proposal's numbered sections, not repository do
 | Sections 1/3: contain attack amplification and CPU cost with current protections. | Native settings, bounded raw resources and tagged windowed query counts; [open questions](../open-questions.md). | No calibrated efficacy comparison. Unsigned DNSSEC-off checks cannot test validated-cache protection (Q02); full native referral guards remain intact (Q05). |
 | Sections 1/3: isolated Docker, separate resolver containers on a shared network. | Internal network, no published ports, explicit lab root/authority evidence and opt-in closed-DNS sink. | Functional isolation and bounded target path verified. Internal RFC1918 topology and optional wildcard remap are disclosed refinements; original-loopback remains the control/default ([ADR 0003](../decisions/0003-dnssim-smoke-topology.md), [ADR 0011](../decisions/0011-explicit-delegation-target-treatments.md)). |
 | Section 3: containers pinned to separate CPU cores. | [Paired preflight](../experiments/preflight.md) and [runtime task audit](../experiments/runtime-affinity.md): distinct physical cores and native task masks sampled during send windows. | Startup and sampled runtime placement verified; continuous affinity, host exclusivity and calibrated generator/authority headroom remain unestablished. |
-| Section 3: concurrent controlled attack and low-rate benign dnsperf streams. | [Bounded exercise](../experiments/streams.md) and [wire delivery](../experiments/delivery.md) join native dnsperf clocks/commands with packet input counts, pacing and common windows. | Low-rate bounded delivery verified. High-rate calibration, sustained headroom and campaign rates remain pending; draft rates stay null. |
+| Section 3: concurrent controlled attack and low-rate benign dnsperf streams. | [Bounded exercise](../experiments/streams.md) and [wire delivery](../experiments/delivery.md) join native dnsperf clocks/commands with packet input counts, pacing and common windows. | Low-rate bounded delivery verified. The separate [rate pilot](../experiments/calibration.md) verifies candidate delivery and sampled infrastructure headroom; final rates/profile calibration and sustained campaign validity remain pending. |
 | Section 3: success/latency relative to an idle baseline. | [Client validation](../experiments/client-metrics.md) joins client packets with native completions and expected A212 content in both matched phases. | Bounded input/answer/client-latency validation verified for five default selections. Tail protocol, calibrated rates, repeated comparisons and mitigation-cost inference remain pending. |
 | Section 3: unique query names per run, caches flushed between runs. | Actual namespaces/full bundles, fresh retry identities, native cache lifecycle and [activity snapshots](../experiments/native-activity.md) before/after observation. | Preparation and native sampled state verified. Complete outstanding-work drain remains pending; reset acknowledgement or zero snapshots alone are insufficient. |
 | Section 3: each configuration repeated at least five times. | Config rejects fewer than five; planner preserves all cells/repetitions. | Scheduling verified; no repeated research campaign has run. |
@@ -353,3 +353,37 @@ shutdown evidence cannot be promoted into a completed analysis merely because so
 450 tests pass on Python 3.11/3.13 with lint/config/package checks. All five immutable runtime pairs
 produce byte-identical reports under the stricter check; all 2,908 raw files remain unchanged. No
 new DNS traffic or campaign validity claim is introduced. High-rate calibration and Q01–Q05 remain.
+
+## Latest follow-up: explicit rate delivery and sampled infrastructure headroom
+
+The unchanged original PDF sections 2/3 were freshly reread before implementation and after final
+checks. The separate pilot command now accepts an explicit 25/100/500/1,000-QPS candidate ladder,
+with low-rate benign streams, matched baseline/load phases, independent cores/captures/resources
+and bounded quiescence. Original 10,000-row input files and all 75,000 referral records remain;
+a native one-pass limit and explicit outstanding-query budget avoid silent input recycling and
+the old generator queue ceiling. Benign <=10 QPS keeps fifty-name recurrence beyond its 2s timeout.
+
+The pilot records its first-ingress send epoch separately from the pre-Popen wrapper clock and
+independently bounds startup and wire schedule error. Raw daemon/API/native clock brackets align
+complete CPU intervals inside common send windows. All eight roles need explicit coverage;
+provisional infrastructure criteria exclude resolver saturation as an infrastructure failure.
+Task-census probes are omitted, while generator/supervisor/capture overhead remains disclosed.
+
+474 tests pass on Python 3.11/3.13 with lint/config/package checks. A fresh-process source-before-
+import/after audit reconstructs fourteen completed candidate pairs: twenty-eight phases, eighty-four
+zero-drop pcaps, 1,400 expected benign answers and 40,250 observed attack inputs. All 3,162 raw
+files remain unchanged. All five defaults pass 25 QPS, Knot/PowerDNS also pass 100/500/1,000 QPS, BIND 9.20
+passes 100 QPS and Unbound passes 100/500 QPS under the explicit ingress policy. These are diagnostic cells,
+not five repetitions per configuration. Three overlapping orchestration attempts were rejected
+before traffic and remain failed. The initial combined-clock BIND 100-QPS invalid report is retained.
+
+The initial in-process Unbound 500-QPS derived artifact is excluded from accepted provenance because
+source files changed after its interpreter imported the parser. Fresh-process results are retained
+separately with source inventories checked before import and after analysis. A general loaded-
+source guard is the next independent correction; disk hashes alone do not identify already-loaded
+code after edits. This finding does not alter immutable raw evidence.
+
+Candidate pilot delivery/headroom does not freeze campaign parameters, validate DNSSEC aggressive
+caching, complete remaining version/profile/rate cells, establish continuous/exclusive capacity,
+or settle native RRset/target interpretation. Q01–Q05 and the actual repeated mitigation-cost
+campaign remain explicit. See [ADR 0021](../decisions/0021-explicit-rate-calibration.md).

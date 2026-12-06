@@ -392,6 +392,7 @@ def prepare_pair(
                 "client-check": "paired-client-check",
                 "quiescence-check": "paired-quiescence-check",
                 "runtime-check": "paired-runtime-check",
+                "rate-calibration": "paired-rate-calibration",
             }.get(purpose, "paired-bounded-exercise")
             if activity
             else "paired-experiment-preflight"

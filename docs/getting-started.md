@@ -123,3 +123,9 @@ instrumentation CPU included in role totals and the remaining capacity/continuou
 The package uses the [uv build backend](https://docs.astral.sh/uv/concepts/build-backend/).
 CI follows the [official uv integration](https://docs.astral.sh/uv/guides/integration/github/), with
 lint, unit tests, config validation and package builds; it never launches a load campaign.
+
+The separate [rate pilot](experiments/calibration.md) executes candidate 25–1,000-QPS attack
+streams with a five-QPS benign stream, full original inputs, independent captures/resources and
+bounded quiescence. `make experiment-calibrate PLAN=<plan> PAIR_ID=<pair>` uses a plan from
+`delegation-rate-pilot`. Offline analysis keeps actual pacing and provisional infrastructure
+headroom separate from campaign validity. Ordinary bounded commands keep their existing limits.

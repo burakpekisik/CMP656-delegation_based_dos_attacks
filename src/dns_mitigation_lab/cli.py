@@ -20,6 +20,7 @@ from dns_mitigation_lab.config import (
     load_upstream_config,
 )
 from dns_mitigation_lab.experiments.analysis import AnalysisError, analyze_pair
+from dns_mitigation_lab.experiments.calibration import calibration_pair
 from dns_mitigation_lab.experiments.exercise import (
     client_check_pair,
     exercise_pair,
@@ -79,7 +80,13 @@ def main(argv: list[str] | None = None) -> int:
     runtime.add_argument("--root", type=Path, default=Path.cwd())
     runtime.add_argument("--plan", type=Path, required=True)
     runtime.add_argument("--pair-id", required=True)
-    analyze = experiment_actions.add_parser("analyze", help="Analyze a completed bounded pair without Docker")
+    calibration = experiment_actions.add_parser(
+        "calibrate", help="Execute an explicit rate-ladder pilot with infrastructure headroom evidence"
+    )
+    calibration.add_argument("--root", type=Path, default=Path.cwd())
+    calibration.add_argument("--plan", type=Path, required=True)
+    calibration.add_argument("--pair-id", required=True)
+    analyze = experiment_actions.add_parser("analyze", help="Analyze a completed pilot pair without Docker")
     analyze.add_argument("--root", type=Path, default=Path.cwd())
     analyze.add_argument("--evidence", type=Path, required=True)
     analyze.add_argument("--output", type=Path, help="New directory under pilot processed storage")
@@ -131,6 +138,7 @@ def main(argv: list[str] | None = None) -> int:
                             "client-check": client_check_pair,
                             "quiescence-check": quiescence_check_pair,
                             "runtime-check": runtime_check_pair,
+                            "calibrate": calibration_pair,
                         }[args.action](project, args.plan, args.pair_id)
                     )
                 }
@@ -164,6 +172,7 @@ def main(argv: list[str] | None = None) -> int:
                 "delegation-sink-pilot",
                 "delegation-exercise",
                 "delegation-runtime-check",
+                "delegation-rate-pilot",
             )
         }
     except (ConfigError, PlanError) as exc:
