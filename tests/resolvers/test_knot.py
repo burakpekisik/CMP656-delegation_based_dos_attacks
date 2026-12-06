@@ -162,7 +162,8 @@ def variant_execute(
         "sha256sum /usr/sbin/kresd": (sha or config.profiles[profile]["kresd-sha256"])
         + "  /usr/sbin/kresd\n",
         "cat " + PROVENANCE + "iter-compare.txt": (
-            f"<qr_task_step.isra.0>:    2ef22:\tcmp    $0x2,%dx\n<qr_task_step.isra.0>:    2f00c:\tcmp    $0x{immediate or limit:x},%dx\n"
+            "<qr_task_step.isra.0>:    2ef22:\tcmp    $0x2,%dx\n"
+            f"<qr_task_step.isra.0>:    2f00c:\tcmp    $0x{immediate or limit:x},%dx\n"
         ),
         "cat "
         + PROVENANCE
