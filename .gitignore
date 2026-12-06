@@ -20,4 +20,5 @@ external/
 graphify-out/
 data/**/raw/
 data/**/processed/
+data/**/campaigns/
 reports/**/generated/
