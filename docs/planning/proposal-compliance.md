@@ -23,6 +23,20 @@ campaign repetitions or mitigation causality. See [native records](../experiment
 
 ## Coverage
 
+### Frozen capacity protocol and actual native study validation (2026-12-06)
+
+Original PDF sections1–3 were reread after full native validation. All26 supported capacity cells
+now pass fresh analyses from one frozen source identity. The frozen protocol requires130 actual
+study pairs and retains20 unavailable planned Knot observations. A separate actual setup-interruption
+diagnostic verified scoped Docker cleanup, preserved20 partial raw files, fresh same-condition
+retry and one complete paired study observation. Both phases passed delivery, infrastructure
+headroom, treatment and bounded-quiescence checks;100/100 benign inputs returned expected
+answers and10,000 attack inputs were observed. Native JSON/CSV and12 standalone figure exports
+were produced with immutable input/output provenance. This diagnostic is excluded from the
+main study and establishes no five-repetition mitigation-cost result. Actual main campaign
+collection and final interpretation remain pending; see
+[native study validation](../experiments/native-study-validation.md).
+
 ### Scientific exports and readable campaign reports (2026-12-06)
 
 Original PDF section3 explicitly calls for amplification versus benign-success plots while sweeping

@@ -132,6 +132,13 @@ Hickory and CacheFlush are optional extensions, after the main study works.
 
 ## Working conventions
 
+All26 native/DNSSEC capacity cells now have fresh current-parser positive evidence and a frozen
+protocol. Actual setup interruption, scoped recovery, a fresh whole study diagnostic pair and
+JSON/CSV/PDF/SVG/PNG publication are validated; read
+[native study validation](docs/experiments/native-study-validation.md). Diagnostic credit remains
+separate from the main130-pair campaign. Package/config/lock inputs must remain frozen through
+native collection; changes require explicit fresh evidence and registration rather than mixed runs.
+
 Offline [campaign aggregation](docs/experiments/aggregation.md) now publishes verified paired-run
 JSON/CSV and explicit missing/unsupported repetitions. Retrospective reads use archived protocol
 contracts; prospective dispatch remains current-source bound. Run-level equal-weight summaries

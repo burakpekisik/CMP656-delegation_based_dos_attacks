@@ -158,3 +158,7 @@ publishes paired-run JSON/CSV with explicit missing repetitions:
 native measurements remain pending. The [scientific renderer](experiments/reporting.md) exports
 the verified aggregate as standalone figures and an English report:
 `uv run --locked --group report dns-lab campaign render --aggregate <directory>`.
+
+The [native study validation](experiments/native-study-validation.md) records the frozen26-cell
+capacity protocol and actual setup interruption/recovery/fresh-pair/publication check. It remains
+separate from the required main130-pair study and does not supply its repetitions.
