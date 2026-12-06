@@ -5,12 +5,13 @@ not evidence that the complete proposal methodology has been implemented.
 
 ## Q01 — Knot Resolver 6 mitigation intervention
 
-Status: unresolved. The pinned 6.5.1 manager schema has no verified adjustable outgoing-query budget
+Status: resolved by the explicit default-only scope refinement in [ADR 0023](decisions/0023-default-only-knot-intervention.md).
+The original three-profile coverage gap remains disclosed. The pinned 6.5.1 manager schema has no verified adjustable outgoing-query budget
 comparable in purpose to the native BIND/Unbound knobs. The current adapter supports only `default`
 and rejects `tightened`/`relaxed`. UDP response rate limiting addresses a different mechanism; it
 must not be silently substituted and described as a delegation query-budget sweep.
 
-Next investigation: inspect the pinned worker's source and documented control interfaces for a
+Reopen criteria: inspect the pinned worker's source and documented control interfaces for a
 suitable native intervention. If none exists, explicitly refine the protocol with a default-only Knot
 comparison plus clearly scoped alternative mitigation experiments, or justify controlled source-built
 variants. Record the scope decision before collecting study data. Preserve current defaults meanwhile.

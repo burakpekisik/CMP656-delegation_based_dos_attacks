@@ -80,3 +80,6 @@ Evidence is under `data/smoke/raw/<run-id>/`, ignored by Git. Native files inclu
 `resolver-manager-version.txt`, `resolver-version.txt`, `resolver-schema.json`,
 `resolver-live-config.json`, `resolver-generated.lua`, `resolver-settings.json` and JSON cache probes
 in `cache-before.txt` / `cache-after.txt`. See [ADR 0006](../decisions/0006-knot-manager-and-capabilities.md).
+
+Knot intervention scope is explicitly default-only under [ADR 0023](../decisions/0023-default-only-knot-intervention.md). Unsupported profiles stay visible; the literal three-profile
+coverage gap is disclosed. All other native selections retain their own budget sweeps.

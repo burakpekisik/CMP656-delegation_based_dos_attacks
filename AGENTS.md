@@ -226,3 +226,6 @@ Hickory and CacheFlush are optional extensions, after the main study works.
   A fresh checkout needs hook installation again. Explicitly refresh after uncommitted edits too.
 - The graph represents real source/document structure and links, not unimplemented modules.
   AST/document-structure extraction does not establish semantic correctness.
+
+Knot intervention scope is explicitly default-only under [ADR 0023](docs/decisions/0023-default-only-knot-intervention.md). Unsupported profiles stay visible; the literal three-profile
+coverage gap is disclosed. All other native selections retain their own budget sweeps.

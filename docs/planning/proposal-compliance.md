@@ -435,3 +435,14 @@ protection. The diagnostic runs no workload stream and requests no resource-cost
 Uncorrupted signed measured zones, explicit hashed DNSSEC treatment, per-arm/profile calibration,
 Q01/Q03/Q04/Q05 decisions and actual at-least-five repeated cost comparisons remain necessary.
 See [ADR 0022](../decisions/0022-owned-dnssec-controls.md).
+
+## Follow-up: default-only Knot scope refinement
+
+Original PDF section 3 permits scope refinement. [ADR 0023](../decisions/0023-default-only-knot-intervention.md)
+retains default Knot comparisons and native three-profile sweeps for the other four selections.
+Unsupported Knot cells remain unavailable, not failed measurements or zeros. Stable reference
+compiled guards are not equivalent query knobs or exact suffixed-worker source proof. The literal
+three-profile gap remains disclosed. The unchanged planner verifies75 planned pairs,65 supported
+pairs and10 unsupported Knot repetitions per one-rate/one-treatment matrix, minimum5 repetitions
+and execution_ready=false. No new traffic or campaign result is introduced. The509-test code
+baseline is unchanged; signed measured-run integration/calibration/repeated costs remain pending.
