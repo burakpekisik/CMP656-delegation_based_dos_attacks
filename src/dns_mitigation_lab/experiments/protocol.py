@@ -295,6 +295,11 @@ def build_protocol(project: ProjectConfig, analyses: list[Path]) -> dict:
             "source_sha256": source,
             "boundaries": dict(BOUNDARIES),
             "validity_policy": {
+                "attempts": {
+                    "maximum_per_planned_pair": 3,
+                    "rejected_attempts": "retain all; never count as valid repetitions",
+                    "stop": "after active pair cleanup and analysis",
+                },
                 "resources": {
                     "roles": sorted(REQUIRED_ROLES),
                     "maximum_infrastructure_interval_cpu_fraction": HEADROOM_MAXIMUM_CPU_FRACTION,

@@ -117,6 +117,13 @@ parameter/kernel equality. Client-only Engine corroboration remains not requeste
 keep missing data missing.632 tests pass on Python3.11/3.13; a fresh pair passes, two older signed/
 unsigned reports remain byte-identical and837rawfiles are unchanged. One clock-invalid attempt
 is retained failed under the unchanged5ms bound. ADR0026 records this observation boundary.
+The [campaign registration/checkpoints](docs/experiments/campaign-checkpoints.md) now create hashed
+plans and a combined seeded arm order, allocate fresh attempt/raw identities, retain immutable
+hash-chained event files and enforce common-worktree lab locks, cleanup/retry guards and the
+three-attempt budget. Only matching current-protocol study analyses can count valid; pilot data
+cannot.649tests pass on Python3.11/3.13 using synthetic control fixtures, not native study data.
+ADR0027 records this foundation. Native dispatch/recovery, campaign-wide kernel equality and
+actual repetitions/aggregate reporting remain work; no campaign-run command exists yet.
 
 Required families: BIND 9.18 and 9.20, Knot Resolver 6, Unbound, PowerDNS Recursor.
 Keep the original BIND 9.16 variants as historical reproduction controls. Exact patch releases,

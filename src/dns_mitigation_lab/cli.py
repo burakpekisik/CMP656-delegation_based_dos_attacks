@@ -21,6 +21,7 @@ from dns_mitigation_lab.config import (
 )
 from dns_mitigation_lab.experiments.analysis import AnalysisError, analyze_pair
 from dns_mitigation_lab.experiments.calibration import calibration_pair
+from dns_mitigation_lab.experiments.campaign import CampaignError, campaign_state, register_campaign
 from dns_mitigation_lab.experiments.dnssec import dnssec_check_pair
 from dns_mitigation_lab.experiments.exercise import (
     client_check_pair,
@@ -47,6 +48,17 @@ def main(argv: list[str] | None = None) -> int:
     actions = config.add_subparsers(dest="action", required=True)
     validate = actions.add_parser("validate", help="Validate configuration without starting the lab")
     validate.add_argument("--root", type=Path, default=Path.cwd(), help="Project root (default: cwd)")
+    campaign = commands.add_parser("campaign", help="Register or inspect source-bound study checkpoints")
+    campaign_actions = campaign.add_subparsers(dest="action", required=True)
+    registration = campaign_actions.add_parser(
+        "register", help="Register a frozen protocol without running DNS"
+    )
+    registration.add_argument("--root", type=Path, default=Path.cwd())
+    registration.add_argument("--protocol", type=Path, required=True)
+    registration.add_argument("--output", type=Path)
+    status = campaign_actions.add_parser("status", help="Inspect immutable schedule and attempt journal")
+    status.add_argument("--root", type=Path, default=Path.cwd())
+    status.add_argument("--campaign", type=Path, required=True)
     experiment = commands.add_parser("experiment", help="Plan paired mitigation-cost experiments")
     experiment_actions = experiment.add_subparsers(dest="action", required=True)
     plan = experiment_actions.add_parser("plan", help="Print a draft schedule without executing workloads")
@@ -131,6 +143,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         project = load_config(args.root)
+        if args.command == "campaign":
+            result = (
+                {"campaign": str(register_campaign(project, args.protocol, args.output))}
+                if args.action == "register"
+                else campaign_state(project, args.campaign)
+            )
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command == "workload":
             path = materialize(project, args.plan, args.run_id, args.output)
             print(json.dumps({"bundle": str(path)}, indent=2))
@@ -210,7 +230,7 @@ def main(argv: list[str] | None = None) -> int:
                 "delegation-signed-study",
             )
         }
-    except (ConfigError, PlanError, ProtocolError) as exc:
+    except (ConfigError, PlanError, ProtocolError, CampaignError) as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)
         return 2
     except LabError as exc:

@@ -548,3 +548,23 @@ aggregate reports remain. The separate fixed-source1000QPS capacity series pause
 PowerDNS/default pacing deviation13.619ms versus10ms;16cells pass and the invalid attempt stays
 visible. No threshold is relaxed and no causal host-interference claim is made. See
 [sink kernel](../experiments/sink-kernel.md) and [ADR0026](../decisions/0026-pre-stream-sink-kernel-observations.md).
+
+
+## Follow-up: immutable study registration and attempt checkpoints
+
+The original unchanged PDF section3 was freshly reread. Frozen-protocol registration now binds
+130supported paired units/20unavailable planned Knot units across both DNSSEC arms, minimum5
+repetitions and combined seeded condition ordering with adjacent baseline/load phases. Immutable
+hash-chained event files and atomic/fsynced publication preserve interruption history. Fresh
+namespace/raw identities precede future dispatch; cross-worktree/campaign locks prevent concurrent
+lab controllers. Unresolved attempts/cleanup block new dispatch, and a planned pair has at most3
+attempts. Rejections remain explicit and never count as scientific repetitions. A valid credit needs
+matching completed current-source study analysis/raw inventory/protocol/campaign/selection evidence;
+old pilot outputs are rejected.
+
+649tests pass on Python3.11/3.13 with lint/config/package checks. Synthetic control fixtures cover
+ordering, locks, new retry identities, recovery requirements, exhaustion, partial publication,
+corrupt/stale artifacts and pilot exclusion. They are not native observations. Registration/status
+start no DNS; native study dispatch/recovery, campaign-wide kernel equality, actual minimum-five
+repetitions and aggregate reports remain. See [checkpoints](../experiments/campaign-checkpoints.md)
+and [ADR0027](../decisions/0027-immutable-study-registration-and-checkpoints.md).

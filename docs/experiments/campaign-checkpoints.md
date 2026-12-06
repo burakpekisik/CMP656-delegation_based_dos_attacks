@@ -1,0 +1,60 @@
+# Study registration and immutable attempt checkpoints
+
+Campaign control is stored separately from measured raw archives under `data/study/campaigns/`.
+Registration verifies a frozen current-source protocol and creates immutable copied protocol files,
+two hashed study plans and a combined schedule. It starts no Docker container or DNS stream:
+
+```bash
+uv run --locked dns-lab campaign register --protocol <frozen-protocol-directory>
+uv run --locked dns-lab campaign status --campaign <campaign-control-directory>
+```
+
+The supported matrix has130 planned paired observations at five repetitions:13 native cells in
+each of two DNSSEC arms.20 unsupported planned Knot pairs remain explicit. A recorded seed hashes
+cell/profile/repetition/rate and DNSSEC arm into a combined interleaved order. Random plan IDs do
+not determine condition order. Each unit still executes its baseline immediately before its load;
+this registration step does not execute either phase. A completion manifest binds the copied
+protocol, plans, schedule and current source inventory. Changed registration/source/evidence is
+rejected, and existing output directories are not overwritten.
+
+## Journal and process ownership
+
+A session holds an exclusive campaign lock plus the existing repository-wide lab lock. Git worktree
+metadata resolves the same main-checkout lock across branches/checkouts. Independent controllers
+cannot race the shared subnet merely because they have different control directories. Scope stays
+within this project's owned lab; unrelated Docker applications are not part of the controller.
+
+Each event is a separate immutable JSON file. Its index, predecessor digest and content digest bind
+the registration and complete ordered history. The writer fsyncs a temporary file, atomically
+publishes a hard link without overwriting another event, then fsyncs the journal directory. Interrupted
+`.part` files remain visible in status and do not become attempts or valid observations. Corrupt,
+missing/reordered, changed or foreign events cannot silently advance the journal.
+
+An attempt-start event allocates a fresh full namespace UUID, exact expected raw directory and
+original planned pair reference before a future native dispatch. This makes an interrupted attempt
+identifiable even if the controller stops before it records an outcome. Resume keeps that planned
+pair first. A new retry gets a new namespace/raw directory; it does not overwrite or continue inside
+the earlier attempt. An unresolved active attempt requires recovery, and unverified cleanup blocks
+another dispatch. Native cleanup/recovery is the next integration step, not an assumption that a
+released process lock proves all Docker children stopped.
+
+Rejected attempts retain `invalid`/`failed` classifications and explicit reasons. At most three
+attempts may serve one planned pair; exhausting the budget requires diagnosis and never fabricates
+one of its five scientific repetitions. Recorded valid outcomes need a completed matching
+`study-pair-analysis`, current protocol/campaign/selection/source identity, verified raw inventory
+and derived checksum. Existing rate/functional pilot artifacts cannot be credited as valid study
+repetitions. Legitimate-client failures will remain measured outcomes inside otherwise valid runs.
+
+Status is journal progress, including interrupted attempts and unpublished files. Final aggregation
+still needs to revalidate actual measurement archives. Registration/checkpoints alone neither
+complete the campaign nor produce mitigation-cost results. Native dispatch, scoped recovery and
+campaign-wide kernel equality remain a separate integration; no `campaign run` command is claimed
+yet. See [ADR0027](../decisions/0027-immutable-study-registration-and-checkpoints.md).
+
+## Validation
+
+649 tests pass on Python3.11/3.13 with lint/config/package checks. Synthetic control fixtures test
+the130-pair/20-unavailable matrix, seed/arm interleaving, fresh retries, interrupted active attempts,
+cleanup guards, duplicate controllers, cross-worktree lab locking, three-attempt exhaustion,
+partial publication, changed registration/event bytes, stale parser evidence and pilot rejection.
+These are control tests and have generated no native study observations.

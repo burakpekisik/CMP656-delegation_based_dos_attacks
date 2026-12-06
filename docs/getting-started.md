@@ -142,3 +142,8 @@ The [evidence-bound protocol](experiments/protocol.md) binds candidate study rec
 native profile/arm capacity evidence. `make experiment-protocol ANALYSES="<derived-directory> ..."`
 writes a new artifact under study processed storage. Missing/invalid/stale evidence leaves it draft;
 the protocol command starts no DNS and does not execute scientific repetitions.
+
+[Campaign registration/checkpoints](experiments/campaign-checkpoints.md) bind a frozen protocol to
+an interleaved immutable schedule. `dns-lab campaign register --protocol <directory>` creates control
+files, and `dns-lab campaign status --campaign <directory>` inspects progress. Native study dispatch
+and scoped recovery are not connected yet; registration does not execute observations.
