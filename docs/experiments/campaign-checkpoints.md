@@ -8,6 +8,7 @@ two hashed study plans and a combined schedule. It starts no Docker container or
 uv run --locked dns-lab campaign register --protocol <frozen-protocol-directory>
 uv run --locked dns-lab campaign status --campaign <campaign-control-directory>
 uv run --locked dns-lab campaign run --campaign <campaign-control-directory> --max-attempts 1
+uv run --locked dns-lab campaign recover --campaign <campaign-control-directory>
 ```
 
 The supported matrix has130 planned paired observations at five repetitions:13 native cells in
@@ -38,8 +39,8 @@ identifiable even if the controller stops before it records an outcome. Resume k
 pair first. A new retry gets a new namespace/raw directory; it does not overwrite or continue inside
 the earlier attempt. An unresolved active attempt requires recovery, and unverified cleanup blocks
 another dispatch. Native pair cleanup and independently scoped Docker object absence checks
-are required. Explicit orphan recovery remains a subsequent integration step; a released process
-lock does not prove all Docker children stopped.
+are required. Explicit `recover` resolves one interrupted/unclean attempt under both locks;
+a released process lock does not prove all Docker children stopped.
 
 Rejected attempts retain `invalid`/`failed` classifications and explicit reasons. At most three
 attempts may serve one planned pair; exhausting the budget requires diagnosis and never fabricates
@@ -66,8 +67,24 @@ be silently credited. See [ADR0027](../decisions/0027-immutable-study-registrati
 
 ## Validation
 
-680 tests pass on Python3.11/3.13 with lint/config/package checks. Synthetic control fixtures test
+692 tests pass on Python3.11/3.13 with lint/config/package checks. Synthetic control fixtures test
 the130-pair/20-unavailable matrix, seed/arm interleaving, fresh retries, interrupted active attempts,
 cleanup guards, duplicate controllers, cross-worktree lab locking, three-attempt exhaustion,
 partial publication, changed registration/event bytes, stale parser evidence and pilot rejection.
 These are control tests and have generated no native study observations.
+
+## Interrupted attempts
+
+Recovery inspects complete Docker IDs and the registered raw phase paths before deleting only
+the allocated projects' containers/internal networks. Exact private mounts and native PID namespace
+ownership identify signing/affinity helpers. Foreign endpoints, mismatched configuration paths,
+unexpected helper images and unverified removal block further dispatch. Archived Compose files
+are not executed. Unrelated Docker applications and unattributable helpers remain untouched.
+
+Every recovery publishes a new processed report containing command evidence, cleanup status
+and resulting raw hashes. Partial raw files remain partial. An interrupted completed archive goes
+through normal offline study classification; incomplete evidence is recorded failed. Finished unclean
+attempts receive an immutable cleanup-confirmation event. Status rechecks that publication.
+Retries retain their planned condition and receive fresh namespaces. A failed recovery leaves the
+unresolved attempt blocking dispatch. Native interruption validation remains pending; see
+[ADR0029](../decisions/0029-scoped-interrupted-attempt-recovery.md).

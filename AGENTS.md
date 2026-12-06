@@ -137,7 +137,9 @@ and study evidence separate. Read [campaign checkpoints](docs/experiments/campai
 and [ADR0028](docs/decisions/0028-native-study-dispatch-and-archived-validity.md). Kernel settings
 are bound from actual prepared native evidence before the first observer window. Archived study
 classification uses its copied protocol; prospective dispatch still requires current-source inputs.
-Scoped interrupted-attempt recovery and actual repeated campaign validation remain pending.
+Explicit scoped recovery now preserves partial raw files and appends cleanup proof under both
+locks; read [ADR0029](docs/decisions/0029-scoped-interrupted-attempt-recovery.md). Native
+interruption validation and actual repeated campaign validation remain pending.
 
 - Speak Turkish with the owner; write code, comments, filenames and repository documents in English.
 - Use `/home/ali_burak/Projects/CMP672` as a read-only style reference: src package, uv, TOML,

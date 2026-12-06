@@ -23,6 +23,16 @@ campaign repetitions or mitigation causality. See [native records](../experiment
 
 ## Coverage
 
+### Scoped interrupted-attempt recovery (2026-12-06)
+
+Original PDF sections2–3 require an isolated dnssim extension, preserved observations and fresh
+names/cache preparation between actual repetitions. Explicit recovery now inspects only a
+registered attempt's Docker ownership, closes its native/helper objects, preserves partial raw
+evidence and publishes new hashed processed diagnostics. Failed cleanup blocks dispatch; retries
+receive fresh namespaces. Synthetic tests verify ownership, incomplete evidence, preserved
+invalidity and cleanup-proof integrity. Native interruption validation and repeated measurements
+are still pending. See [ADR0029](../decisions/0029-scoped-interrupted-attempt-recovery.md).
+
 ### Registered native study dispatch (2026-12-06)
 
 Original PDF sections1–3 were reread from the unchanged source PDF. The registered study path now

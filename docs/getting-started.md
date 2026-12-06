@@ -147,6 +147,7 @@ the protocol command starts no DNS and does not execute scientific repetitions.
 an interleaved immutable schedule. `dns-lab campaign register --protocol <directory>` creates control
 files, and `dns-lab campaign status --campaign <directory>` inspects progress.
 `dns-lab campaign run --campaign <directory> --max-attempts 1` explicitly dispatches a whole native
-pair, with archived study classification and a campaign-wide pre-stream kernel binding. Scoped
-interrupted-attempt recovery is pending; unresolved attempts block subsequent dispatch. Registration
+pair, with archived study classification and a campaign-wide pre-stream kernel binding.
+`dns-lab campaign recover --campaign <directory>` resolves one interrupted or unclean owned attempt
+with a separate processed diagnostic; unresolved attempts block subsequent dispatch. Registration
 alone does not execute observations, and no native study repetition is claimed by control tests.

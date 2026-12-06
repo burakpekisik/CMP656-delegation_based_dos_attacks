@@ -33,6 +33,7 @@ from dns_mitigation_lab.experiments.planning import build_plan
 from dns_mitigation_lab.experiments.plans import PlanError
 from dns_mitigation_lab.experiments.preflight import preflight_pair
 from dns_mitigation_lab.experiments.protocol import ProtocolError, write_protocol
+from dns_mitigation_lab.experiments.recovery import recover_campaign
 from dns_mitigation_lab.experiments.study import run_campaign
 from dns_mitigation_lab.lab.delegation import verify_delegation
 from dns_mitigation_lab.lab.loopback import audit_loopback
@@ -67,6 +68,9 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--campaign", type=Path, required=True)
     run.add_argument("--max-attempts", type=int)
     run.add_argument("--stop-file", type=Path)
+    recovery = campaign_actions.add_parser("recover", help="Resolve one interrupted or unclean owned attempt")
+    recovery.add_argument("--root", type=Path, default=Path.cwd())
+    recovery.add_argument("--campaign", type=Path, required=True)
     experiment = commands.add_parser("experiment", help="Plan paired mitigation-cost experiments")
     experiment_actions = experiment.add_subparsers(dest="action", required=True)
     plan = experiment_actions.add_parser("plan", help="Print a draft schedule without executing workloads")
@@ -152,6 +156,9 @@ def main(argv: list[str] | None = None) -> int:
     try:
         project = load_config(args.root)
         if args.command == "campaign":
+            if args.action == "recover":
+                print(json.dumps(recover_campaign(project, args.campaign), indent=2))
+                return 0
             if args.action == "run":
                 print(
                     json.dumps(

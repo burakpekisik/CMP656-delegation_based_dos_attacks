@@ -237,6 +237,27 @@ def campaign_state(project: ProjectConfig, directory: Path) -> dict:
             if not active or kernel_reference or reference["origin_attempt_id"] != active["attempt_id"]:
                 raise CampaignError("Kernel binding lacks its first active prepared attempt")
             kernel_reference, kernel_binding_event = reference, event
+        elif event["type"] == "cleanup-confirmed":
+            matches = [a for row in rows for a in row["attempts"] if a["attempt_id"] == event["attempt_id"]]
+            if (
+                len(matches) != 1
+                or matches[0]["status"] == "running"
+                or matches[0].get("cleanup_verified") is True
+            ):
+                raise CampaignError("Cleanup confirmation lacks a completed unresolved attempt")
+            proof = Path(event["recovery"]["path"])
+            if digest(proof / "manifest.json") != event["recovery"]["manifest_sha256"]:
+                raise CampaignError("Cleanup recovery publication changed after confirmation")
+            proof_manifest = json.loads((proof / "manifest.json").read_text())
+            report = json.loads((proof / "recovery.json").read_text())
+            if (
+                proof_manifest["recovery_sha256"] != digest(proof / "recovery.json")
+                or report["attempt_id"] != event["attempt_id"]
+                or report["campaign_id"] != manifest["campaign_id"]
+                or report["cleanup_verified"] is not True
+            ):
+                raise CampaignError("Cleanup confirmation no longer has matching native recovery evidence")
+            matches[0].update(cleanup_verified=True, recovery=event["recovery"])
         elif event["type"] != "checkpoint":
             raise CampaignError("Unknown campaign journal event")
     valid = sum(row["status"] == "valid" for row in rows)
@@ -433,3 +454,34 @@ class CampaignSession:
         if campaign_state(self.project, self.directory)["active_attempt"]:
             raise CampaignError("Checkpoint waits until the active attempt is resolved")
         self._event("checkpoint", reason=reason)
+
+    @_campaign_errors
+    def confirm_cleanup(self, attempt_id: str, recovery: Path) -> None:
+        state = campaign_state(self.project, self.directory)
+        matches = [a for row in state["units"] for a in row["attempts"] if a["attempt_id"] == attempt_id]
+        if (
+            len(matches) != 1
+            or matches[0]["status"] == "running"
+            or matches[0].get("cleanup_verified") is True
+        ):
+            raise CampaignError("Cleanup confirmation needs one completed unresolved attempt")
+        manifest = json.loads((recovery / "manifest.json").read_text())
+        report = json.loads((recovery / "recovery.json").read_text())
+        if (
+            manifest["status"] != "completed"
+            or manifest["kind"] != "study-recovery-publication"
+            or manifest["source_sha256"] != checked_source_inventory()
+            or manifest["recovery_sha256"] != digest(recovery / "recovery.json")
+            or report["attempt_id"] != attempt_id
+            or report["campaign_id"] != self.manifest["campaign_id"]
+            or report["cleanup_verified"] is not True
+            or report["raw_evidence"] != matches[0]["raw"]
+            or report["raw_files_sha256"]
+            != (inventory(Path(matches[0]["raw"])) if Path(matches[0]["raw"]).exists() else {})
+        ):
+            raise CampaignError("Cleanup recovery lacks matching completed native proof")
+        self._event(
+            "cleanup-confirmed",
+            attempt_id=attempt_id,
+            recovery={"path": str(recovery), "manifest_sha256": digest(recovery / "manifest.json")},
+        )

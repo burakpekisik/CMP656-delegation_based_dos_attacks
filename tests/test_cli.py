@@ -17,6 +17,22 @@ def test_validate_from_another_working_directory(project: Path, monkeypatch, cap
     assert output["artifacts"]["pilot"]["raw"] == str(project / "data/pilot/raw")
 
 
+def test_campaign_recovery_is_explicit_and_dispatches_the_selected_control_directory(
+    project, monkeypatch, capsys
+):
+    calls = []
+
+    def recover(config, directory):
+        calls.append((config.root, directory))
+        return {"journal_valid_pairs": 0}
+
+    monkeypatch.setattr("dns_mitigation_lab.cli.recover_campaign", recover)
+    directory = project / "data/study/campaigns/synthetic-control"
+    assert main(["campaign", "recover", "--root", str(project), "--campaign", str(directory)]) == 0
+    assert calls == [(project, directory)]
+    assert json.loads(capsys.readouterr().out) == {"journal_valid_pairs": 0}
+
+
 @pytest.mark.parametrize("contents", [None, "not valid = ["])
 def test_missing_or_invalid_config_reports_error(project: Path, capsys, contents):
     path = project / "configs/study.toml"
