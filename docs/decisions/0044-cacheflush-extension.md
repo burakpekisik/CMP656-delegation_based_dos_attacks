@@ -338,3 +338,35 @@ The calibrated recipes are `configs/experiments/delegation-cacheflush-calibrated
    The packet cache has the same 5-second periodic pruning (`rec-main.cc:2521-2525`).
 4. **Pilot rule restated.** Selection is by infrastructure gates only; no miss fraction or latency may
    influence any pilot decision; any re-run needs an amendment committed before it, citing the failed gate.
+
+### Amendment 6 (2026-12-08): first capacity pilots and the re-runs they require (written before any re-run)
+
+First pilots, one pair per cell and recipe (plans `.tmp/cacheflush/pilots/delegation-cacheflush-pilot.json`
+`p6ad7caae259b4a0a843318b91fe4a2fa` and `...-calibrated-pilot.json` `p0ce9b3addf19462d81106b3a906a9421`, repetition 1
+of each resolver, all 1,000 attack QPS, 10 QPS benign, 10 s). Outcome by infrastructure gate only (no miss
+fraction or latency was consulted):
+
+| Cell (recipe) | Raw run | Outcome | Gate |
+| --- | --- | --- | --- |
+| unbound (default) | `20261207T212431Z-rate-calibration-079085b9b0` | passed, eligible | none |
+| bind-9.20 (default) | `20261207T212603Z-rate-calibration-4da07b1360` | passed, eligible | none |
+| bind-9.18 (default) | `20261207T212739Z-rate-calibration-8043e02a58` | passed, eligible | none |
+| knot-6 (default) | `20261207T213106Z-rate-calibration-dee2e58395` | passed, eligible | none |
+| unbound / bind-9.20 / bind-9.18 / knot-6 (calibrated) | `20261207T213421Z-...-95fd59a888`, `213555Z-...-82567455b6`, `213733Z-...-af62469ee2`, `214055Z-...-f7fbfac3b6` | passed, eligible | none |
+| hickory (default) | `20261207T212344Z-rate-calibration-b1d4380611` | failed during baseline quiescence | "Capture/socket clocks do not establish a common native time base" |
+| hickory (calibrated) | `20261207T213247Z-rate-calibration-d273f37c78` | failed in the loaded phase quiescence | "Socket snapshot lacks live DNS UDP/TCP listeners": the second sample lacks the UDP port-53 listener while TCP still listens; the resolver log is silent in `-q` mode, so the cause is not established |
+| powerdns (default) | `20261207T212919Z-rate-calibration-cab4cb860f` | failed | "Native/kernel quiescence deadline exceeded" |
+| powerdns (calibrated) | `20261207T213912Z-rate-calibration-7f2e01dee0` | failed | same deadline |
+
+The eight passing pilots are selected as the capacity evidence of their cells (rule of decision 10: first pilot
+that passes every gate). The protocol builder reports exactly the four failed cells as missing capacity evidence.
+
+Decision: each of the four failed cells gets fresh pilot attempts under the unchanged gates, at most two more
+(three attempts in total, the same budget the campaign engine uses per repetition, ADR 0027/0032), stopping at
+the first pass. Reason: one failure does not tell whether the cause is the cell or the infrastructure (the
+clock-offset check is a host-clock property; a vanished UDP listener and a missed quiescence deadline may be
+resolver behaviour or may be transient), and decision 9 declares a cell not measurable only with evidence.
+If all three attempts fail the same gate, the cell is declared not measurable for that gate with all attempts
+and the failing samples cited, as ADR 0036/0039 did, and no gate or deadline is relaxed or lengthened. A cell
+that fails different gates across attempts is reported with each. No re-run is chosen from attack-phase
+metrics, and the passing cells are not re-run.
