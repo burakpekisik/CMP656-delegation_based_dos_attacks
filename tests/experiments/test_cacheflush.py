@@ -160,7 +160,7 @@ def test_default_plan_binds_cache_setting_and_calibrated_requires_values():
     assert unit["scenario"] == "cacheflush-default-cache" and unit["cache_setting"]["knobs"] == {}
     assert unit["phases"][1]["cacheflush"]["delegations"] == 10000
     assert json.dumps(plan)  # serialisable
-    assert len(plan["schedule"]) == 30
+    assert len(plan["schedule"]) == 20  # four measurable resolvers x five repetitions
 
 
 def large_zone(run_id_counter="u1234567"):

@@ -3,7 +3,7 @@ schema_version = 1
 [experiment]
 id = "delegation-cacheflush-calibrated-study"
 stage = "study"
-resolvers = ["bind-9.18", "bind-9.20", "unbound", "knot-6", "powerdns", "hickory"]
+resolvers = ["bind-9.18", "bind-9.20", "unbound", "knot-6"]
 profiles = ["default"]
 scenario = "cacheflush-calibrated-cache"
 target_mode = "isolated-sink"
@@ -31,9 +31,5 @@ rrset-cache-size = 131072
 [cache.values."knot-6"]
 "cache.size-max" = 262144
 
-[cache.values.powerdns]
-"recordcache.max_entries" = 2048
-"packetcache.max_entries" = 1024
-
-[cache.values.hickory]
-response_cache_size = 512
+# Hickory (512 responses) and PowerDNS (2,048/1,024 entries) calibrated sizes exist in the pilot recipe and ADR 0044 amendment 4;
+# both resolvers are declared not measurable (amendments 7 and 8).

@@ -3,7 +3,7 @@ schema_version = 1
 [experiment]
 id = "delegation-cacheflush-study"
 stage = "study"
-resolvers = ["bind-9.18", "bind-9.20", "unbound", "knot-6", "powerdns", "hickory"]
+resolvers = ["bind-9.18", "bind-9.20", "unbound", "knot-6"]
 profiles = ["default"]
 scenario = "cacheflush-default-cache"
 target_mode = "isolated-sink"
@@ -15,3 +15,5 @@ dnssec_mode = "unsigned"
 attack_qps = [1000]
 benign_qps = 10
 duration_seconds = 10
+
+# Hickory and PowerDNS are declared not measurable under the unchanged quiescence gate (ADR 0044 amendments 7 and 8).

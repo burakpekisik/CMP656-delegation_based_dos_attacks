@@ -389,7 +389,7 @@ Evidence read from the archived quiescence samples (`<run>/loaded/evidence/quies
   Idle baseline phases: 2 UDP sockets, :53 present, every sample. Loaded phases: UDP socket counts of 6,780 and
   7,222 (calibrated attempt 1), 7,116 falling to 1,350 over 11 samples (default attempt 2) and 6,964 falling to 1,154
   over 14 samples (calibrated attempt 2). Port 53 (UDP) was present in every loaded sample except sample 0001 of
-  `d273f37c78` (1 of 29 loaded samples across the three loaded attempts), while TCP :53 stayed in LISTEN throughout. Result-relevant
+  `d273f37c78` (1 of 27 loaded samples across the three loaded attempts), while TCP :53 stayed in LISTEN throughout. Result-relevant
   observation, not a gate: after the 10 s window the Hickory worker holds about 7,000 concurrent upstream UDP
   sockets and releases them over roughly 6 to 8 s; this happens with the default and the 512-response cache
   alike, so it is not a small-cache effect. The "DNS traffic during quiescence" failures are that drain: the
@@ -415,3 +415,34 @@ Decision: unchanged from Amendment 6: one third attempt for each of the four cel
 causes above are properties of the resolver behaviour or of the probe, not reasons to alter a gate or a deadline). A
 cell that fails a third time is declared not measurable for that gate, citing all three attempts and the evidence
 above, as ADR 0036/0039 did.
+
+### Amendment 8 (2026-12-08): third pilot attempts, four cells declared not measurable, study scope reduced to eight cells
+
+Third attempts (budget of Amendments 6 and 7), unchanged gates, stopping rule applied:
+
+| Cell | Attempt 3 raw run | Failed gate |
+| --- | --- | --- |
+| hickory default | `20261207T215458Z-rate-calibration-1199c64eaa` | DNS traffic occurred during the candidate quiescence interval |
+| hickory calibrated | `20261207T215639Z-rate-calibration-ae550e2ea6` | same |
+| powerdns default | `20261207T215824Z-rate-calibration-decdeb2d83` | quiescence sampling reached the deadline (final command timed out at the deadline edge); CLOSE_WAIT sockets with unread data in 23 of 24 samples |
+| powerdns calibrated | `20261207T220010Z-rate-calibration-6068d38313` | same family; CLOSE_WAIT sockets with unread data in 20 of 24 samples before the deadline-edge command failure |
+
+Decision: all four cells are declared **not measurable under the unchanged validity rules** and are removed
+from the campaign scope (their attempts stay archived and are cited, nothing is relaxed, the quiescence budget of 15 s is not lengthened,
+as for ADR 0036 and 0039). Reasons, each with evidence in Amendment 7: Hickory leaves about 7,000 upstream UDP sockets
+draining for several seconds after the window and keeps sending queries into the quiescence interval (three of three
+attempts of both cells, apart from one clock-offset and one probe-artefact failure in the first attempts), and
+PowerDNS leaves resolver-to-authority TCP connections half-closed with unread data past the deadline (four of four
+second/third attempts plus the two first attempts). The capacity-pilot evidence for the eight cells that passed
+(Amendment 6 table) is selected unchanged. The study arm is therefore four resolvers (bind-9.18, bind-9.20,
+unbound, knot-6) x two cache settings = eight cells, 40 pairs, instead of twelve cells and about 60 pairs. The
+control-only calibration results of Hickory (S_min 256) and PowerDNS (S_min 1,024) stay reported in Amendment 4 as
+calibration facts; they have no attack-phase result. Code and config: `ARMS["cacheflush-extension"]` lists the
+four unavailable cells with this status text, and the study recipes `delegation-cacheflush-study.toml` and
+`delegation-cacheflush-calibrated-study.toml` name only the four measurable resolvers (the pilot recipes keep all six as
+the historical record).
+
+Also recorded (a naming difference found while reviewing the implementation, not a measurement change): decision 2 wrote
+the delegation targets as `ns<k>.fake<k>.fake<N>-<token>.` with k = 0..89; the implemented workload uses k = 1..90 and owners
+`attack1..attack10000`. The counts (exactly 90 NS per owner, 10,000 unique owners, unique targets, TTL 86,400) are as
+declared and covered by tests; only the first index differs.

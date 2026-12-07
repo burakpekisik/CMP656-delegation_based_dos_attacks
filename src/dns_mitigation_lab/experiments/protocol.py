@@ -36,7 +36,25 @@ from dns_mitigation_lab.provenance import checked_source_inventory
 from dns_mitigation_lab.workloads.pacing import QUERY_TIMEOUT_SECONDS
 
 RECIPES = ("delegation-study", "delegation-signed-study")
-CACHEFLUSH_RESOLVERS = ("bind-9.18", "bind-9.20", "unbound", "knot-6", "powerdns", "hickory")
+CACHEFLUSH_RESOLVERS = ("bind-9.18", "bind-9.20", "unbound", "knot-6")
+# Pilots exist for these two, but their capacity gates failed three times (ADR 0044 amendment 8).
+CACHEFLUSH_UNAVAILABLE = [
+    {
+        "mode": "unsigned",
+        "resolver": resolver,
+        "profile": "default",
+        "scenario": scenario,
+        "status": status,
+    }
+    for resolver, status in (
+        (
+            "powerdns",
+            "not-measurable: kernel queue gauge (half-closed TCP with unread data) never idle (ADR 0044)",
+        ),
+        ("hickory", "not-measurable: upstream queries continue into the quiescence interval (ADR 0044)"),
+    )
+    for scenario in ("cacheflush-default-cache", "cacheflush-calibrated-cache")
+]
 # Extension arms never alter the frozen five-resolver, 26-cell study contract (ADR 0033).
 ARMS = {
     "study": {
@@ -89,7 +107,7 @@ ARMS = {
         # Pre-declared single rate for every cell (ADR 0044 decision 9): attack, benign, window seconds.
         "parameters": (1000, 10, 10),
         # Cells declared not measurable before freezing; each entry needs evidence in the ADR amendments.
-        "unavailable": [],
+        "unavailable": CACHEFLUSH_UNAVAILABLE,
         "cells": 12,
     },
     "hickory-extension": {
