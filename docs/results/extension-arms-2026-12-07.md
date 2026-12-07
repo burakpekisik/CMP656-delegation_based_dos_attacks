@@ -284,7 +284,7 @@ not be read as the worst case, and no cross-cell ranking of mitigation strength 
 Not a campaign cell. The retained diagnostic `data/pilot/raw/20261207T183431Z-hickory-wildcard-dnssec/` (`scripts/hickory_wildcard_dnssec.py`)
 shows, for the official image and the source default on the same clean signed zones, that the validated sentinel returns AD while the
 namespaced wildcard name returns SERVFAIL (also with CD) and the resolver logs a Bogus nsec1 wildcard proof; the zones verify with
-`dnssec-verify` and all five other resolver families validate the same wildcard. Hickory 0.26.4 owned-signed is therefore a finding, not a
+`dnssec-verify` and all five other resolver selections (four families) validate the same wildcard. Hickory 0.26.4 owned-signed is therefore a finding, not a
 measurement; no signed pilot or campaign was run. Details and the untested upstream main fixes are in docs/resolvers/hickory.md.
 
 ### Registration and publication history (all retained)
