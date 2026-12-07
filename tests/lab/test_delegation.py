@@ -219,3 +219,31 @@ def test_probe_failure_retains_evidence_and_cleans_up_even_if_logs_time_out(
     summary = json.loads(path.read_text())
     assert summary["status"] == "failed" and summary["cleanup"] == "completed"
     assert summary["case"]["served_referrals"] == 1
+
+
+def test_authority_readiness_waits_for_an_authoritative_answer_then_stops(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from dns_mitigation_lab.lab import delegation as module
+    from dns_mitigation_lab.lab.smoke import LabError
+
+    good = (
+        ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 1\n;; flags: qr aa rd; QUERY: 1\n"
+        "b0.b-x.home.lan. 86400 IN A 127.0.0.212\n"
+    )
+    replies = iter(
+        [
+            SimpleNamespace(returncode=9, stdout="", stderr=";; connection timed out"),
+            SimpleNamespace(returncode=0, stdout=good.replace(" aa", ""), stderr=""),
+            SimpleNamespace(returncode=0, stdout=good, stderr=""),
+        ]
+    )
+    monkeypatch.setattr(module.time, "sleep", lambda _: None)
+    out = tmp_path / "authority-readiness.txt"
+    module.wait_authority(lambda: next(replies), out, "b0.b-x.home.lan.", "127.0.0.212")
+    assert out.read_text().count("HEADER") == 2 and "connection timed out" in out.read_text()
+    monkeypatch.setattr(module.time, "monotonic", iter([0, 0, 100, 100]).__next__)
+    with pytest.raises(LabError):
+        module.wait_authority(
+            lambda: SimpleNamespace(returncode=9, stdout="", stderr=""), tmp_path / "x.txt", "n.", "1.1.1.1"
+        )

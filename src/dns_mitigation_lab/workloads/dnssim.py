@@ -169,7 +169,7 @@ def adapt_inputs(
         },
         "referrals": {
             "owners": len(owners),
-            "records": sum(owners.values()),
+            "records": sum(owners.values()) * passes,
             "per_owner": next(iter(owners.values())),
             "namespace": attack_token,
             **({"passes": passes, "pass_namespaces": attack_tokens} if passes > 1 else {}),
