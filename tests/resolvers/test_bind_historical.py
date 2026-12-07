@@ -9,7 +9,7 @@ from dns_mitigation_lab.config import (
     load_config,
     load_resolver_config,
 )
-from dns_mitigation_lab.resolvers.bind import HISTORICAL_BINARIES, HistoricalBindAdapter
+from dns_mitigation_lab.resolvers.bind import DEFAULTS_DUMP, HISTORICAL_BINARIES, HistoricalBindAdapter
 from dns_mitigation_lab.resolvers.factory import create_adapter
 
 VERSIONS = ("9.16.2", "9.16.6", "9.16.33")
@@ -47,7 +47,8 @@ def test_only_the_default_profile_exists(project, profile):
 def test_absent_limits_are_recorded_not_invented(adapter):
     version = f"BIND {adapter.config.version} (Stable Release) <id:unset_id>\n"
     evidence = adapter.inspect(version, "options {};", "recursive-clients 1000;\n")
-    assert evidence["native_limits"]["max-recursion-queries"]["source"] == "absent-in-binary"
+    expected = "absent-in-binary" if DEFAULTS_DUMP[adapter.config.version] else "default-not-observable"
+    assert evidence["native_limits"]["max-recursion-queries"]["source"] == expected
     assert evidence["native_limits"]["recursive-clients"]["value"] == 1000
     assert evidence["historical_control"] is True
 
@@ -55,3 +56,16 @@ def test_absent_limits_are_recorded_not_invented(adapter):
 def test_wrong_running_version_is_rejected(adapter):
     with pytest.raises(ValueError, match="pinned version"):
         adapter.inspect("BIND 9.18.1 (Stable Release)", "options {};", "recursive-clients 1000;\n")
+
+
+def test_binaries_without_a_defaults_dump_skip_named_c_and_say_so(project, tmp_path):
+    adapter = create_adapter(load_resolver_config(load_config(project), "bind-9.16.2"), "default")
+    commands = []
+
+    def execute(command):
+        commands.append(command[0])
+        return "BIND 9.16.2 (Stable Release)\n" if command[1] == "-V" else "options {};\n"
+
+    evidence = adapter.snapshot(execute, tmp_path)
+    assert (tmp_path / "resolver-defaults.conf").read_text().startswith("named -C is not supported")
+    assert evidence["native_limits"]["recursive-clients"]["source"] == "default-not-observable"

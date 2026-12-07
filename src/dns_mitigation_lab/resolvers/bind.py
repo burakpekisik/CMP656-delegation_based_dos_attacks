@@ -171,6 +171,8 @@ HISTORICAL_BINARIES = {
         "/env/bind9_16_33/bin/check/named-checkconf",
     ),
 }
+# `named -C` (built-in defaults) is rejected by the 9.16.2 and 9.16.6 binaries (observed in the pinned image).
+DEFAULTS_DUMP = {"9.16.2": False, "9.16.6": False, "9.16.33": True}
 LIMIT_NAMES = ("max-recursion-queries", "max-query-count", "recursive-clients")
 
 
@@ -190,6 +192,16 @@ class HistoricalBindAdapter(BindAdapter):
         self.canonical_command = (checkconf, "-p", "-x", "/lab/named.conf")
         self.startup_command = (named, "-g", "-n", "1", "-c", "/lab/named.conf")
 
+    def snapshot(self, execute: Execute, run_dir: Path) -> dict:
+        if DEFAULTS_DUMP[self.config.version]:
+            return super().snapshot(execute, run_dir)
+        version = execute(self.version_command)
+        canonical = execute(self.canonical_command)
+        (run_dir / "resolver-version.txt").write_text(version)
+        (run_dir / "resolver-canonical.conf").write_text(canonical)
+        (run_dir / "resolver-defaults.conf").write_text("named -C is not supported by this binary\n")
+        return self.inspect(version, canonical, "")
+
     def control_command(self, action: str) -> list[str]:
         if action not in {"status", "flush"}:
             raise ValueError(f"Unsupported BIND control action: {action}")
@@ -208,7 +220,10 @@ class HistoricalBindAdapter(BindAdapter):
             if len(builtin) > 1 or len(explicit) > 1 or (explicit and not builtin):
                 raise ValueError(f"Cannot establish an unambiguous BIND default for {name}")
             if not builtin:
-                observed[name] = {"value": None, "binary_default": None, "source": "absent-in-binary"}
+                source = (
+                    "absent-in-binary" if DEFAULTS_DUMP[self.config.version] else "default-not-observable"
+                )
+                observed[name] = {"value": None, "binary_default": None, "source": source}
                 continue
             observed[name] = {
                 "value": int(explicit[0] if explicit else builtin[0]),
