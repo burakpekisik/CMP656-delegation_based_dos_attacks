@@ -301,6 +301,11 @@ def main(argv: list[str] | None = None) -> int:
                 "delegation-signed-profile-pilot",
                 "delegation-study",
                 "delegation-signed-study",
+                "delegation-hickory-pilot",
+                "delegation-hickory-signed-pilot",
+                "delegation-hickory-src-pilot",
+                "delegation-hickory-src-signed-pilot",
+                "delegation-hickory-dnssec-check",
             )
         }
     except (ConfigError, PlanError, ProtocolError, CampaignError) as exc:

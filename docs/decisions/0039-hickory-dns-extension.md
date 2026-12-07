@@ -58,8 +58,11 @@ recorded in docs/resolvers/hickory.md as they are measured.
 
 - Smoke: official image and all three variants complete; restart-based cache proof passes (hit 1/1, miss 5/5
   datagrams). Source-default matches the official image on functional and cache checks.
-- Owned-root diagnostic: failed for `hickory` and `hickory-src` default at the benign wildcard answer
-  (details in docs/resolvers/hickory.md). The signed arm is not allowed; no signed pilots were run.
+- Owned-root diagnostic: failed for `hickory` and `hickory-src` default. The two archived dnssec-check runs only record
+  that the namespaced benign control did not resolve. The mechanism (wildcard-expansion answer returns SERVFAIL with a
+  Bogus NSEC proof; sentinel validates with AD) is documented in docs/resolvers/hickory.md and retained in
+  `data/pilot/raw/20261207T183431Z-hickory-wildcard-dnssec` (scripts/hickory_wildcard_dnssec.py). Owned-signed is declared
+  not measurable for v0.26.4; no signed pilots were run.
 - Unsigned capacity pilots: 8 pairs, all passing delivery/headroom/quiescence; the primary knob binds at 25 QPS, so
   the MAX_QUERIES_PER_REQUEST fallback is not triggered. See the table in docs/resolvers/hickory.md.
 - Deviation from decision 5: pre-reset upstream silence is shown by kernel UDP counters in the resolver namespace

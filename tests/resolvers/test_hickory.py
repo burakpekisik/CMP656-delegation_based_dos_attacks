@@ -222,3 +222,31 @@ def test_signed_render_rejects_a_ds_that_does_not_match_the_root_zone(tmp_path):
     other = ds.replace(ds.split()[0], str(int(ds.split()[0]) ^ 1), 1)
     with pytest.raises(ValueError, match="matching the owned DS"):
         adapter().render(tmp_path, "10.77.0.2", dnssec_anchor=other)
+
+
+def test_hickory_task_state_idleness_never_replaces_the_kernel_queue_requirement():
+    from dns_mitigation_lab.experiments.quiescence import LabError, poll_idle
+
+    clock = [0]
+
+    def busy_queues(index, deadline):
+        clock[0] += 1_000_000_000
+        # Hickory-style: native_idle True from task states, but kernel queues are never idle.
+        return {
+            "index": index,
+            "start_monotonic_ns": clock[0],
+            "end_monotonic_ns": clock[0] + 1,
+            "native_idle": True,
+            "queues_idle": False,
+            "native_wall_ns": clock[0],
+        }
+
+    policy = {
+        "budget_seconds": 0.2,
+        "minimum_samples": 3,
+        "minimum_span_seconds": 0,
+        "poll_gap_seconds": 0.01,
+        "capture_guard_seconds": 0.0,
+    }
+    with pytest.raises(LabError):
+        poll_idle(busy_queues, policy=policy)

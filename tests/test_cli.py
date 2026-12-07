@@ -99,3 +99,14 @@ def test_delegation_control_mode_is_dispatched_explicitly(project: Path, monkeyp
     )
     assert calls == [("unbound", "original-loopback")]
     assert json.loads(capsys.readouterr().out)["evidence"] == str(project / "probe-evidence")
+
+
+def test_config_validate_lists_the_hickory_resolvers_and_pilot_experiments(project: Path, capsys):
+    assert main(["config", "validate", "--root", str(project)]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert {"hickory", "hickory-src"} <= set(out["resolvers"])
+    assert {
+        "delegation-hickory-pilot",
+        "delegation-hickory-src-pilot",
+        "delegation-hickory-dnssec-check",
+    } <= set(out["experiments"])

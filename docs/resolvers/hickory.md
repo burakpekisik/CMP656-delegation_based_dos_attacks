@@ -53,19 +53,47 @@ Quiescence still requires the existing kernel socket-queue and capture-silence c
 rules unchanged; re-analysis of four archived unsigned rate pilots (bind-9.20, unbound, knot-6, powerdns) gives
 byte-identical `analysis.json`.
 
-## DNSSEC
+## DNSSEC (owned-signed is not measurable for v0.26.4)
 
 The trust anchor is an explicit owned KSK DNSKEY file derived from the signed root zone and checked against the
 owned DS (`dnssec_policy.ValidateWithStaticKey.path`). The native snapshot records the configured mode only;
-Hickory has no way to read it back. **The owned-root diagnostic failed for both images**: the namespaced benign
-wildcard answer (A212) returns SERVFAIL; the sentinel (non-wildcard) validates with AD. Debug logging shows
-`nsec1 proof ... returning Bogus: no NSEC record matches or covers the wildcard name` from
-`crates/net/src/dnssec/mod.rs:2020` for a wildcard-expansion response whose authority section carries the wildcard's
-own NSEC. Inference (not verified): the expansion arm at lines ~1976-1990 requires an NSEC strictly covering the
-wildcard name, which the existing wildcard owner cannot have. The two failed attempts are retained
-(`data/pilot/raw/20261207T181621Z-dnssec-check-3154689b89`, `.../20261207T181712Z-dnssec-check-8428ad7f0b`). Under the
-protocol decision, the signed arm is therefore not allowed for v0.26.4 with the original benign wildcard workload;
-whether a later commit fixes it is untested.
+Hickory has no way to read it back.
+
+The owned-root diagnostic (`dnssec-check`) failed for both images with only "Namespaced benign control did not
+resolve within the bounded readiness window" (retained: `data/pilot/raw/20261207T181621Z-dnssec-check-3154689b89`
+and `20261207T181712Z-dnssec-check-8428ad7f0b`; the resolver ran with `-q`, so those archives hold no resolver log).
+The mechanism was reproduced afterwards by the committed script `scripts/hickory_wildcard_dnssec.py`; its retained run
+is `data/pilot/raw/20261207T183431Z-hickory-wildcard-dnssec` (manifest.json with sha256 of every file). It reuses the
+clean signed zones of the archived signed pilot `20261206T052744Z-signed-rate-calibration-3f4f6fb408` and runs the
+official image and source-default with `RUST_LOG=warn,hickory_net::dnssec=debug`.
+
+Verified (from that run):
+- Sentinel `firewall.home.lan` with +dnssec: NOERROR with AD, in both images.
+- The namespaced benign wildcard name `b0.b-...-u000007-b.home.lan` (zone answer A 127.0.0.212): SERVFAIL, without
+  AD, in both images, also with +cd and with +dnssec. The resolver logs three times
+  `nsec1 proof for <name>, returning Bogus: no NSEC record matches or covers the wildcard name` and
+  `returning Nsec error ... Bogus`.
+- The same name asked straight of the authority with +dnssec: NOERROR, answer RRSIG with labels field 3 (the name has
+  4 labels, so a wildcard expansion), and the authority section carries `*.b-...-u000007-b.home.lan. NSEC dhcp5.home.lan.`
+  with its RRSIG (`zone-nsec-around-wildcard.txt` shows the chain).
+- The served zone verifies with BIND 9.16.6 `dnssec-verify` (`dnssec-verify-served-authority-zone.txt`, and the archived
+  signing run's `dnssec-verify` calls for both zones returned 0).
+- The same wildcard is validated by the other families: in the archived signed study analyses
+  (`data/study/processed/*-signed-campaign-*-analysis-*`, baseline phases that issue only the benign namespace) the
+  minimum valid-answer success is 1.0 for bind-9.18 (16 pairs), bind-9.20 (17), unbound (20), powerdns (15) and
+  knot-6 (6).
+- Source location of the log text in the tag: `crates/net/src/dnssec/mod.rs:2020` (v0.26.4).
+
+Inferred, not verified: an RFC 4035-valid wildcard expansion proof (the covering NSEC for the query name is present) is
+rejected because the expansion branch at `mod.rs` lines ~1976-1990 calls `find_nsec_covering_record(&wildcard_name, ..)`,
+which requires strict coverage of a name that exists as a wildcard owner. Not tested: any newer code. `git log
+v0.26.4..origin/main` on the upstream repository (main HEAD c20491bdf8e5, fetched 2026-12-07) shows wildcard-related
+NSEC commits that are not in the tag (`eb3c719ad` "Verify wildcard expansion for all RRsets", `d394caf0a` "Clean up old
+positive response wildcard checks", and a later move of the logic into `crates/net/src/dnssec/nsec.rs`). Their effect on
+this case is unknown, and an unreleased commit is not built for the study.
+
+Decision: a validator failure on a valid wildcard answer means the owned-signed arm is not measurable for Hickory
+0.26.4 (a finding, like BIND 9.16.2). No signed pilots were run.
 
 ## Capacity pilots (unsigned, isolated sink, 10 s, benign 5 QPS)
 

@@ -756,6 +756,6 @@ planned contribution is therefore deliberately not fulfilled and must not be rep
 
 Proposal section 2/3: Hickory DNS (Rust) as an optional addition. Implemented adapter, official and
 source-built variants, restart-based cache proof, honest missing gauges, smoke and eight unsigned 25/1,000 QPS
-capacity pilots. The owned-root DNSSEC diagnostic failed for v0.26.4 (benign wildcard marked Bogus), so no signed
+capacity pilots. The owned-root DNSSEC diagnostic failed for v0.26.4 (benign wildcard SERVFAIL, mechanism in docs/resolvers/hickory.md), so no signed
 arm exists. Gaps: no protocol frozen, no repetitions, official build features inferred, 1,000 QPS pairs saturate one
 worker. The frozen study and existing arms are unchanged. See docs/resolvers/hickory.md.
