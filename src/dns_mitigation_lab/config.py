@@ -36,10 +36,17 @@ _SOURCE_LIMITS = {
     "knot-6-src": {"default": 5, "tightened": 2, "relaxed": 20},
     "knot-6-iter": {"default": 100, "tightened": 50, "relaxed": 400},
 }
+# Historical dnssim BIND 9.16 reproduction controls: default configuration only (ADR 0034).
+_HISTORICAL_RESOLVERS = {
+    f"bind-{version}": ("bind", re.escape(version), "shanist/dnssim", None)
+    for version in ("9.16.2", "9.16.6", "9.16.33")
+}
+_RESOLVERS.update(_HISTORICAL_RESOLVERS)
 _RESOLVERS.update(_EXTENSION_RESOLVERS)
 _RESOLVERS.update(_PILOT_ONLY_RESOLVERS)
 SUPPORTED_RESOLVERS = tuple(_RESOLVERS)
 EXTENSION_RESOLVERS = tuple(_EXTENSION_RESOLVERS)
+HISTORICAL_RESOLVERS = tuple(_HISTORICAL_RESOLVERS)
 SOURCE_VARIANT_RESOLVERS = tuple(_SOURCE_LIMITS)
 TARGET_MODES = ("original-loopback", "isolated-sink")
 DNSSEC_MODES = ("unsigned", "owned-signed")

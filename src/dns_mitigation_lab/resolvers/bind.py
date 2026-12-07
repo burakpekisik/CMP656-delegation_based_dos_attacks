@@ -154,3 +154,80 @@ def cache_miss(output: str) -> bool:
         and re.search(r"\bANSWER:\s*0\b", output)
         and not re.search(r"flags:[^;]*\brd\b", output)
     )
+
+
+# Explicit binary paths inside the pinned dnssim image: only 9.16.6 is installed (make install);
+# 9.16.2 and 9.16.33 run from their build trees. Paths are version-proven, never trusted by name.
+HISTORICAL_BINARIES = {
+    "9.16.2": (
+        "/env/bind9_16_2/bin/named/named",
+        "/env/bind9_16_2/bin/rndc/rndc",
+        "/env/bind9_16_2/bin/check/named-checkconf",
+    ),
+    "9.16.6": ("/usr/local/sbin/named", "/usr/local/sbin/rndc", "/usr/local/sbin/named-checkconf"),
+    "9.16.33": (
+        "/env/bind9_16_33/bin/named/named",
+        "/env/bind9_16_33/bin/rndc/rndc",
+        "/env/bind9_16_33/bin/check/named-checkconf",
+    ),
+}
+LIMIT_NAMES = ("max-recursion-queries", "max-query-count", "recursive-clients")
+
+
+class HistoricalBindAdapter(BindAdapter):
+    """Default-only BIND 9.16 controls with explicit binaries and limits that may not exist yet."""
+
+    def __init__(self, config: ResolverConfig, profile: str = "default"):
+        if profile != "default" or set(config.profiles) != {"default"}:
+            raise ConfigError("Historical BIND 9.16 controls support only the default profile")
+        if config.version not in HISTORICAL_BINARIES:
+            raise ConfigError(f"No pinned BIND 9.16 binary layout for {config.version}")
+        super().__init__(config, profile)
+        named, rndc, checkconf = HISTORICAL_BINARIES[config.version]
+        self.rndc = rndc
+        self.version_command = (named, "-V")
+        self.defaults_command = (named, "-C")
+        self.canonical_command = (checkconf, "-p", "-x", "/lab/named.conf")
+        self.startup_command = (named, "-g", "-n", "1", "-c", "/lab/named.conf")
+
+    def control_command(self, action: str) -> list[str]:
+        if action not in {"status", "flush"}:
+            raise ValueError(f"Unsupported BIND control action: {action}")
+        return [self.rndc, "-c", "/lab/rndc.conf", action]
+
+    def inspect(self, version: str, canonical: str, defaults: str) -> dict:
+        """Record observed limits; names a historical binary lacks stay explicit, never invented."""
+        match = re.search(r"^BIND (\d+\.\d+\.\d+)(?=\s|$)", version, re.M)
+        if not match or match[1] != self.config.version:
+            raise ValueError(f"Running BIND does not match pinned version {self.config.version}")
+        observed = {}
+        for name in LIMIT_NAMES:
+            pattern = rf"(?m)^\s*{re.escape(name)}\s+(\d+)\s*;"
+            builtin = re.findall(pattern, defaults)
+            explicit = re.findall(pattern, canonical)
+            if len(builtin) > 1 or len(explicit) > 1 or (explicit and not builtin):
+                raise ValueError(f"Cannot establish an unambiguous BIND default for {name}")
+            if not builtin:
+                observed[name] = {"value": None, "binary_default": None, "source": "absent-in-binary"}
+                continue
+            observed[name] = {
+                "value": int(explicit[0] if explicit else builtin[0]),
+                "binary_default": int(builtin[0]),
+                "source": "explicit" if explicit else "binary-default",
+            }
+        return {
+            "id": self.config.id,
+            "version": match[1],
+            "image": self.config.image,
+            "platform": self.config.platform,
+            "profile": self.profile,
+            "native_limits": observed,
+            "workers": 1,
+            "process_user": "root",
+            "cpu_pinning": False,
+            "dnssec": bool(self.dnssec_anchor),
+            "lab_root_ds": self.dnssec_anchor,
+            "historical_control": True,
+            "binary_paths": list(HISTORICAL_BINARIES[self.config.version]),
+            "configuration_evidence": "named-checkconf -p -x plus named -C; not a full running-state dump",
+        }

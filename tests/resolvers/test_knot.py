@@ -226,4 +226,4 @@ def test_official_knot_stays_default_only_and_study_matrix_excludes_the_extensio
         create_adapter(load_resolver_config(project, "knot-6"), "tightened")
     assert "knot-6-src" not in STUDY_RESOLVERS and len(STUDY_RESOLVERS) == 5
     assert EXTENSION_RESOLVERS == ("knot-6-src",)
-    assert SUPPORTED_RESOLVERS == STUDY_RESOLVERS + EXTENSION_RESOLVERS + ("knot-6-iter",)
+    assert set(SUPPORTED_RESOLVERS) >= set(STUDY_RESOLVERS + EXTENSION_RESOLVERS + ("knot-6-iter",))

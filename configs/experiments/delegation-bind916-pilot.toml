@@ -1,0 +1,15 @@
+schema_version = 1
+
+[experiment]
+id = "delegation-bind916-pilot"
+stage = "pilot"
+resolvers = ["bind-9.16.2", "bind-9.16.6", "bind-9.16.33"]
+profiles = ["default"]
+scenario = "nrdelegation-reproduction"
+target_mode = "isolated-sink"
+
+# Capacity pilots for the historical BIND 9.16 controls (ADR 0034); not campaign repetitions.
+[workload]
+attack_qps = [25, 1000]
+benign_qps = 5
+duration_seconds = 10

@@ -1,14 +1,16 @@
 """Select a concrete adapter without changing native setting or cache semantics."""
 
-from dns_mitigation_lab.config import ConfigError, ResolverConfig
+from dns_mitigation_lab.config import HISTORICAL_RESOLVERS, ConfigError, ResolverConfig
 from dns_mitigation_lab.resolvers.base import ResolverAdapter
-from dns_mitigation_lab.resolvers.bind import BindAdapter
+from dns_mitigation_lab.resolvers.bind import BindAdapter, HistoricalBindAdapter
 from dns_mitigation_lab.resolvers.knot import KnotAdapter
 from dns_mitigation_lab.resolvers.powerdns import PowerDNSAdapter
 from dns_mitigation_lab.resolvers.unbound import UnboundAdapter
 
 
 def create_adapter(config: ResolverConfig, profile: str) -> ResolverAdapter:
+    if config.family == "bind" and config.id in HISTORICAL_RESOLVERS:
+        return HistoricalBindAdapter(config, profile)
     if config.family == "bind":
         return BindAdapter(config, profile)
     if config.family == "unbound":

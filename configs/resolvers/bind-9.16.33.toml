@@ -1,0 +1,12 @@
+schema_version = 1
+
+[resolver]
+id = "bind-9.16.33"
+family = "bind"
+# Historical dnssim reproduction control (ADR 0034): the binary runs from the pinned dnssim image.
+version = "9.16.33"
+image = "shanist/dnssim@sha256:f8dba15a06f255ee6bc9b5eaf58f49c50962066b573267447d15356f489b7d3e"
+platform = "linux/amd64"
+
+# Default only: historical controls are not swept; see ADR 0034.
+[profiles.default]
