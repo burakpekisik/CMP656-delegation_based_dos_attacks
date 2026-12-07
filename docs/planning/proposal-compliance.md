@@ -733,3 +733,13 @@ controls are descriptive only; Knot's loopback emission under full load is unexp
 quiescence is sampled, hardware is a VM, loopback counts are self-directed. Hickory and CacheFlush remain
 optional extensions that were not started. Upstream contribution material is prepared but not sent.
 
+Update after reviewer self-audit (proposal section 3: outcomes relative to an idle baseline plus resolver
+CPU): every extension-arm table now reports baseline and loaded benign success, Δ p50 (ms), Δ send-window CPU
+(pp), capture IPv4 records/input and byte factor with per-run ranges, using the study-2026-12-06
+definitions. The Knot interpretation was corrected from the collected 1,000 QPS data: signed medians are
+non-monotonic in the limit (default 1.69, tightened 0.0452, relaxed 0.0175 upstream queries/input) with
+bimodal per-run values, so knob causality is not established at 1,000 QPS and the earlier budget
+statements are labeled 25 QPS pilot evidence. The results document adds a central-question section
+(historical 9.16.6/9.16.2 as a sensitivity control, 60 s versus 10 s, loopback versus sink; descriptive,
+n=5) and portable figures under `docs/results/published/extensions/`. The package build passes.
+

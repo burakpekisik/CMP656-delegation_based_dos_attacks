@@ -1,0 +1,24 @@
+{
+ "kind": "extension-combined-figures",
+ "inputs_aggregate_directories": {
+  "S": "study-continuation-20261206T152357Z-aggregate-afd264c253",
+  "K": "campaign-20261207T010046Z-700249ffd8e1-aggregate-7d0ef97951",
+  "B": "study-continuation-bind916-20261207T042219Z-aggregate-7bc2a99f04",
+  "L": "campaign-20261207T051808Z-0ed3b0e8cb00-aggregate-14344d0aed",
+  "X": "campaign-20261207T084955Z-b5f4edcbc3d0-aggregate-bc69c940f5",
+  "B162": "campaign-20261207T032630Z-49c9242beacf-aggregate-0499f8b10c"
+ },
+ "files_sha256": {
+  "bind916-vs-current-defaults.pdf": "62f6fbb1901c33c8f07f6b453c0e7b37379a5f7bad549716fef6e62afe7a6fa7",
+  "bind916-vs-current-defaults.png": "1ae3c46b83f086d27ff618070f5e6668e9ade00544002971c0b53ab90357c86b",
+  "bind916-vs-current-defaults.svg": "ebfb52ded4fa7a6378e244d04b3c2b39a4cdbb34efa2b761f22033e0ee197d24",
+  "knot-variant-sweep.pdf": "20d1d78cba387c4e76d66c5cb9b86063a7d046ae3f7ca343fc464685ce9a2e01",
+  "knot-variant-sweep.png": "86a8539620424ee9b7a7d62cd9538cb88d702287c1e82fff15edc31fa57c0f09",
+  "knot-variant-sweep.svg": "1896998a18b26903bd9a617b95310e7ed49cf4782da936be0035eb54eee5b40c",
+  "sixty-vs-ten-second.pdf": "66e3adc8a5b014de84359c7a5306a750ad2cea0ced0d0be1a70a352875465cd0",
+  "sixty-vs-ten-second.png": "72d3d1e167e96377259582685a7ef779ef55ede6018de7d72bd60a4a714c6266",
+  "sixty-vs-ten-second.svg": "01d7b27f3ee65c3854045d69bb4d2c2341b9417fc54dd787626a334225c94509"
+ },
+ "matplotlib": "3.11.2",
+ "note": "Per-run points from verified published aggregates; no fitted trends. Real data only."
+}
