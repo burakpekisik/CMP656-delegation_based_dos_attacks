@@ -223,6 +223,8 @@ class KnotAdapter:
         live_value = live.get("cache", {}).get("size-max")
         if requested is not None and live_value != f"{requested}B":
             raise ValueError("Live Knot cache.size-max differs from the requested value")
+        if requested is None and live_value not in (None, default):
+            raise ValueError("Knot cache.size-max is set although the native default was requested")
         try:
             data_file = int(execute(["stat", "-c", "%s", "/var/cache/knot-resolver/data.mdb"]).strip())
         except Exception:  # noqa: BLE001 - supplementary evidence only; absence is recorded, not guessed

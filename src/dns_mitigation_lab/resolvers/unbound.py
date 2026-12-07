@@ -173,6 +173,8 @@ class UnboundAdapter:
                 requested is not None and requested != int(match[1])
             ):
                 raise ValueError("Running Unbound cache size differs from the requested/configured value")
+            if requested is None and values["configured"] != values["binary_default"]:
+                raise ValueError("Unbound cache size is set although the native default was requested")
             knobs[name] = {"requested": requested, "running": int(match[1]), **values}
         return {"unit": "bytes", "knobs": knobs, "native_floor_bytes": None}
 

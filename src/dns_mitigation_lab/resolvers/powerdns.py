@@ -196,6 +196,8 @@ class PowerDNSAdapter:
             requested = self.cache.get(name)
             if requested is not None and requested != current:
                 raise ValueError("Running PowerDNS cache size differs from the requested value")
+            if requested is None and current != builtin:
+                raise ValueError("PowerDNS cache size is set although the native default was requested")
             knobs[name] = {"requested": requested, "running": current, "binary_default": builtin}
         return {"unit": "entries", "knobs": knobs, "native_floor_entries": None}
 

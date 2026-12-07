@@ -161,3 +161,107 @@ def test_default_plan_binds_cache_setting_and_calibrated_requires_values():
     assert unit["phases"][1]["cacheflush"]["delegations"] == 10000
     assert json.dumps(plan)  # serialisable
     assert len(plan["schedule"]) == 30
+
+
+def large_zone(run_id_counter="u1234567"):
+    run_id = f"p{'a' * 32}-{run_id_counter}-l"
+    selected = phase(warm=100, delegations=10000)
+    selected.update(
+        run_id=run_id,
+        benign_qps=10,
+        attack_qps=1000,
+        duration_seconds=10,
+        benign_namespace="b-" + run_id,
+        attack_namespace="a-" + run_id,
+    )
+    files, meta = adapt_cacheflush(inputs(), selected, "172.30.56.2", "172.30.56.3", sink_ip="172.30.56.6")
+    return selected, files, meta
+
+
+def test_largest_workload_edges():
+    import collections
+
+    import dns.name
+
+    selected, files, meta = large_zone()
+    records = [line.split() for line in files["authority.zone"].splitlines() if " IN NS " in line]
+    assert len(records) == 900_000
+    per_owner = collections.Counter(r[0] for r in records)
+    assert len(per_owner) == 10_000 and set(per_owner.values()) == {90}
+    targets = [r[-1] for r in records]
+    assert len(set(targets)) == len(targets)
+    assert "attack0 " not in files["authority.zone"] and not any(
+        line.startswith("attack0") for line in files["authority.zone"].splitlines()
+    )
+    attack_token = selected["attack_namespace"]
+    warm = meta["cacheflush"]["warm_order"]
+    assert all(attack_token not in name for name in warm) and not set(warm) & set(per_owner)
+    longest = max(records, key=lambda r: len(r[0]) + len(r[-1]))
+    for name in (longest[0], longest[-1], warm[0]):
+        parsed = dns.name.from_text(name)
+        assert all(len(label) <= 63 for label in parsed.labels) and len(parsed.to_wire()) <= 255
+
+
+def test_distinct_run_ids_give_distinct_orders_and_targets():
+    _, files_a, meta_a = large_zone("u000001")
+    _, files_b, meta_b = large_zone("u000002")
+    assert meta_a["cacheflush"]["warm_order"] != meta_b["cacheflush"]["warm_order"]
+    assert files_a["attack.txt"] != files_b["attack.txt"]
+
+
+def test_cache_section_validation():
+    from dns_mitigation_lab.config import ConfigError, _cache_section
+
+    resolvers = ["bind-9.18", "unbound"]
+    ok = {
+        "values": {
+            "bind-9.18": {"max-cache-size": 4194304},
+            "unbound": {"msg-cache-size": 1, "rrset-cache-size": 1},
+        }
+    }
+
+    def exp(scenario="cacheflush-calibrated-cache", dnssec="unsigned", chosen=resolvers):
+        return {"scenario": scenario, "dnssec_mode": dnssec, "resolvers": chosen}
+
+    assert _cache_section(ok, exp())["values"]["bind-9.18"] == {"max-cache-size": 4194304}
+    bad = [
+        (ok, exp("nrdelegation-reproduction")),
+        (ok, exp(dnssec="owned-signed")),
+        ({"values": {"bind-9.18": ok["values"]["bind-9.18"]}}, exp()),
+        ({"values": {**ok["values"], "bind-9.18": {"bogus": 1}}}, exp()),
+        ({"values": {**ok["values"], "bind-9.18": {"max-cache-size": 1.5}}}, exp()),
+        ({"values": {**ok["values"], "bind-9.18": {"max-cache-size": 0}}}, exp()),
+        ({"values": {**ok["values"], "bind-9.18": {"max-cache-size": True}}}, exp()),
+        ({"values": {**ok["values"], "unbound": {"msg-cache-size": 1}}}, exp()),
+        (ok, exp("cacheflush-default-cache")),
+        (ok, exp("cacheflush-calibration")),
+        ({"values": {"nope": {"x": 1}}}, exp(chosen=["nope"])),
+    ]
+    for section, experiment in bad:
+        with pytest.raises(ConfigError):
+            _cache_section(section, experiment)
+    assert _cache_section(None, exp("cacheflush-default-cache")) == {"values": {}}
+
+
+def test_first_size_pass_is_an_upper_bound_and_not_found_reaches_the_stop():
+    first = cc.search("hickory", lambda size: {"valid": True, "all_hits": True})
+    assert first["s_min"] == 1 and first["s_min_is_upper_bound"] is True and first["study_size"] == 2
+    seen = []
+    failing = cc.search("hickory", lambda size: seen.append(size) or {"valid": True, "all_hits": False})
+    assert failing["status"] == "not-found" and seen == cc.sizes("hickory") and seen[-1] == 2 * 1_048_576
+
+
+def test_failure_after_two_clean_runs_resets_the_size_and_history_keeps_every_run():
+    script = iter(
+        [
+            {"valid": True, "all_hits": True},
+            {"valid": False, "all_hits": False},  # invalid: retained, never counts
+            {"valid": True, "all_hits": True},
+            {"valid": True, "all_hits": False},  # fails the size after two clean runs
+        ]
+        + [{"valid": True, "all_hits": True}] * 3
+    )
+    result = cc.search("knot-6", lambda size: next(script))
+    assert result["s_min"] == 16384 and result["s_min_is_upper_bound"] is False
+    assert [h["size"] for h in result["history"]] == [8192] * 4 + [16384] * 3
+    assert sum(not h["valid"] for h in result["history"]) == 1
