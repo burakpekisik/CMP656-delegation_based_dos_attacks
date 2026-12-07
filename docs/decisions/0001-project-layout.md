@@ -1,3 +1,5 @@
+> Status: Superseded by ADR 0002 (accepted foundation); historical record. The package became `dns_mitigation_lab` and the `reports/` and `validation/` directories were not adopted as proposed.
+
 # Decision 0001: Project layout
 
 Date: 2026-12-05

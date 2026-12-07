@@ -20,8 +20,10 @@ native worker needs resuming for this completed study. The paragraphs below reta
 implementation milestones; their earlier pending/draft statements are not the current result.
 
 Extension arms (2026-12-07, separate from the 130-pair study): lab-built Knot source variants (30 pairs),
-historical BIND 9.16 controls (20 pairs; 9.16.2 not measurable), original-loopback topology (65 pairs) and a
-60 s six-pass sensitivity arm (65 pairs). Read [extension results](docs/results/extension-arms-2026-12-07.md),
+historical BIND 9.16 controls (20 pairs; 9.16.2 not measurable), original-loopback topology (65 pairs), a
+60 s six-pass sensitivity arm (65 pairs) and the Hickory DNS arm (unsigned, 15 pairs; source-built relaxed and owned-signed declared not
+measurable, ADR 0039/0041). Results docs now also report p95 tail latency of successful answers (ADR 0040), and every decision is
+listed with its reason in [methodology rationale](docs/planning/methodology-rationale.md). Read [extension results](docs/results/extension-arms-2026-12-07.md),
 ADR 0033 to 0038 and their limits (self-directed loopback targets; Knot loopback emission unexplained).
 
 Implement Ali Burak Pekışık's CMP656 proposal, **Delegation-Based Amplification Attacks on DNS
@@ -200,9 +202,10 @@ possible failure point is not claimed.
   separate feature branches/commits. Campaign readiness still requires actual methodology validation.
 - Commits may be made autonomously: one English Conventional Commit sentence, without AI attribution
   or co-author trailers. `.claude/settings.json` disables Claude commit/PR attribution for this repo.
-- Preserve pre-existing changes. In the initial session, root `CLAUDE.md`, `README.md` and
-  `docs/decisions/0001-project-layout.md` were already deleted in the working tree. Do not restore
-  them or include their deletion in a commit unless the owner requests it.
+- Preserve pre-existing changes. Owner decision 2026-12-07 on the three files deleted in the working tree
+  at the start: root `CLAUDE.md` stays deleted on purpose (stale foundation-day content that would conflict with
+  `.claude/CLAUDE.md`); `README.md` was rewritten to describe the current project; `docs/decisions/0001-project-layout.md`
+  was restored unchanged and marked superseded by ADR 0002. Other unrelated working-tree changes are still left alone.
 - Record accepted architectural decisions in `docs/decisions/` when the discussion resolves them.
   Keep proposals clearly marked until then. Add executable commands only when they exist.
 
