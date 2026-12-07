@@ -71,6 +71,10 @@ class Captures:
             "sink-capture": ("sink", "sink"),
             "client": ("client", "benign"),
         }
+        # The original-loopback topology has no sink; the resolver capture ('-i any') observes
+        # both the lab interface and the resolver namespace's loopback in one pcap.
+        if "sink-capture" not in context["containers"]:
+            del self.roles["sink-capture"]
         self.started = []
 
     def start(self):

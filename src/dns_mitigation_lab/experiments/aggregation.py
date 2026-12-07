@@ -44,7 +44,8 @@ def kernel_origin(state: dict) -> dict | None:
     ):
         raise CampaignError("Campaign kernel origin lacks a registered native phase")
     phase = "idle-baseline" if run.endswith("-b") else "loaded"
-    stdout = Path(attempts[0]["raw"]) / phase / "sink-kernel/01.stdout"
+    base = Path(attempts[0]["raw"]) / phase
+    stdout = base / ("sink-kernel" if (base / "sink-kernel").exists() else "loopback-kernel") / "01.stdout"
     if digest(stdout) != reference["native_stdout_sha256"]:
         raise CampaignError("Campaign origin native kernel stdout changed")
     return {"path": str(stdout), "sha256": reference["native_stdout_sha256"]}

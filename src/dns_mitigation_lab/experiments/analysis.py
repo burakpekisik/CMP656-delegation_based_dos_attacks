@@ -46,7 +46,8 @@ def sha256(path: Path) -> str:
 
 
 def archived_addresses(containers: list, manifest: dict) -> dict:
-    needed = {"root", "authority", "resolver", "client", "attack-client", "sink"}
+    loopback = manifest["target_policy"]["mode"] == "original-loopback"
+    needed = {"root", "authority", "resolver", "client", "attack-client"} | (set() if loopback else {"sink"})
     result = {}
     subnet = IPv4Network(manifest["network"]["subnet"])
     for container in containers:
@@ -66,11 +67,14 @@ def archived_addresses(containers: list, manifest: dict) -> dict:
         result[role] = address
     if result.keys() != needed or len(set(result.values())) != len(needed):
         raise AnalysisError("Missing or overlapping archived role addresses")
-    if (
+    if loopback:
+        if manifest["target_policy"]["sink_address"] is not None:
+            raise AnalysisError("Original-loopback treatment must not declare a sink")
+    elif (
         manifest["target_policy"]["mode"] != "isolated-sink"
         or result["sink"] != manifest["target_policy"]["sink_address"]
     ):
-        raise AnalysisError("Analysis currently requires the explicit isolated-sink treatment")
+        raise AnalysisError("Analysis requires the explicit isolated-sink or original-loopback treatment")
     return result
 
 
@@ -241,18 +245,25 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
         if observations != phase["observations"] or observations["status"] != "completed":
             raise AnalysisError("Incomplete or inconsistent observation evidence")
         kernel = None
-        if ("sink_kernel" in phase) != (directory / "sink-kernel").exists():
-            raise AnalysisError("Sink kernel evidence cannot be omitted from its phase summary")
-        if "sink_kernel" in phase:
+        loopback = bundle["target_policy"]["mode"] == "original-loopback"
+        kernel_key, kernel_dir = (
+            ("loopback_kernel", "loopback-kernel") if loopback else ("sink_kernel", "sink-kernel")
+        )
+        if (kernel_key in phase) != (directory / kernel_dir).exists():
+            raise AnalysisError("Kernel evidence cannot be omitted from its phase summary")
+        if kernel_key in phase:
             kernel = verify_sink(
                 directory,
                 phase,
                 containers,
                 resources_requested=observations["resources"].get("status") != "not-requested",
                 upstream_image=bundle["upstream"]["image"],
+                topology="loopback" if loopback else "sink",
             )
-        if set(observations["captures"]) != {"resolver", "sink", "benign"}:
-            raise AnalysisError("Analysis requires all three independent capture points")
+        if set(observations["captures"]) != (
+            {"resolver", "benign"} if loopback else {"resolver", "sink", "benign"}
+        ):
+            raise AnalysisError("Analysis requires every independent capture point of its topology")
         for label, capture in observations["captures"].items():
             path = record(directory / "evidence" / (label + ".pcap"))
             if inputs[str(path.relative_to(root))] != capture["sha256"]:
@@ -331,7 +342,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
                 "quiescence": quiescence,
                 "runtime_affinity": runtime,
                 **({"dnssec": dnssec} if policy is not None else {}),
-                **({"sink_kernel": kernel} if kernel is not None else {}),
+                **({kernel_key: kernel} if kernel is not None else {}),
                 **({"calibration": assess_calibration(directory, delivery, set(ids))} if calibration else {}),
             }
         )
@@ -343,7 +354,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
     if {str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()} != inputs.keys():
         raise AnalysisError("Raw evidence inventory changed during analysis")
     baseline, loaded = (p["client"] for p in phases)
-    kernel_pair = paired_sink_settings(phases)
+    kernel_pair = paired_sink_settings(phases, kernel_key)
     contract = validate_study(root, original, plan, unit, phases) if study else None
     a, b = baseline["median_valid_client_latency_seconds"], loaded["median_valid_client_latency_seconds"]
     report = {
@@ -367,7 +378,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
         "bounded_delivery_valid": all(p["delivery"]["status"] == "passed" for p in phases),
         "raw_run_id": original["run_id"],
         **({"dnssec_policy": policy} if policy is not None else {}),
-        **({"sink_kernel_pair": kernel_pair} if kernel_pair is not None else {}),
+        **({kernel_key + "_pair": kernel_pair} if kernel_pair is not None else {}),
         "selection": {k: unit[k] for k in ("resolver", "profile", "repetition", "scenario")},
         "phases": phases,
         "paired_benign": {

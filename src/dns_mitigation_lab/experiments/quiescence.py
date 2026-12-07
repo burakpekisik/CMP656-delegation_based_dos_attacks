@@ -307,7 +307,7 @@ def verify_quiet_capture(directory: Path, observed: dict, captures: dict) -> dic
     verify_samples(directory, observed)
     start, guard = observed["quiet_start_wall_ns"], observed["guard_completed_wall_ns"]
     counts, closing = {}, {}
-    if set(captures) != {"resolver", "sink", "benign"}:
+    if set(captures) not in ({"resolver", "sink", "benign"}, {"resolver", "benign"}):
         raise ValueError("Missing independent quiescence capture point")
     for label, capture in captures.items():
         process = capture["process"]

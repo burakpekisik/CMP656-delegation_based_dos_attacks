@@ -76,3 +76,67 @@ def test_input_type_must_match_the_archived_query_file(pair_archive):
 )
 def test_namespace_scope_includes_ns_target_tlds_without_substring_false_matches(name, expected):
     assert namespace(name, "b-run", "a-run") == expected
+
+
+def _loopback_archive(tmp_path, *, received=True):
+    import dns.message
+
+    from tests.measurements.conftest import datagram, native_output, pcap
+
+    run_id = "run"
+    bname, aname = "b0.b-run.home.lan.", "attack0.a-run.home.lan."
+    directory = tmp_path / "loaded"
+    (directory / "workload").mkdir(parents=True)
+    (directory / "workload/benign.txt").write_text(bname + " A\n")
+    (directory / "workload/attack.txt").write_text(aname + " A\n")
+    for stream, name in (("benign", bname), ("attack", aname)):
+        folder = directory / "events" / stream
+        folder.mkdir(parents=True)
+        (folder / "stdout.txt").write_text(native_output(name))
+    resolver = ADDR["resolver"]
+    frames = [
+        datagram(dns.message.make_query(bname, "A", id=1), ADDR["client"], resolver, 10000, 53, 10),
+        datagram(dns.message.make_query(aname, "A", id=2), ADDR["attack-client"], resolver, 11000, 53, 11),
+    ]
+    target = dns.message.make_query("ns0.fake0.fake0-a-run.", "A", id=3)
+    out = datagram(target, "127.0.0.1", "127.0.0.89", 23000, 53, 11.2)
+    host = datagram(target, "127.0.0.1", "127.0.0.89", 23000, 53, 11.2001)
+
+    def with_type(frame, kind):
+        return frame[0], kind.to_bytes(2, "big") + frame[1][2:]
+
+    frames.append(with_type(out, 4))
+    if received:
+        frames.append(with_type(host, 0))
+    pcap(directory / "evidence/resolver.pcap", frames)
+    manifest = {
+        "run_id": run_id,
+        "phase": "loaded",
+        "target_policy": {
+            "mode": "original-loopback",
+            "effective_address": "127.0.0.89",
+            "sink_address": None,
+        },
+    }
+    addresses = {k: v for k, v in ADDR.items() if k != "sink"}
+    return directory, manifest, addresses
+
+
+def test_original_loopback_targets_use_one_capture_with_emitted_received_cross_check(tmp_path):
+    directory, manifest, addresses = _loopback_archive(tmp_path)
+    loaded = analyze_amplification(directory, manifest, addresses)
+    assert loaded["upstream_dns_queries"]["loopback"]["attack.udp"] == 1
+    assert loaded["target_udp_corroboration"] == {"emitted": 1, "received": 1, "matched": True}
+    # Duplicate observation directions of the same packet are never summed.
+    assert loaded["outgoing_transport"]["loopback"]["attack"]["packets"] == 1
+    assert loaded["expansion"]["tagged_target_dns_queries_per_attack_input"] == 1
+    assert loaded["loopback_target"]["address"] == "127.0.0.89"
+    assert "sink" not in loaded["upstream_dns_queries"]
+
+
+def test_unreceived_loopback_emission_is_a_visible_coverage_issue(tmp_path):
+    directory, manifest, addresses = _loopback_archive(tmp_path, received=False)
+    loaded = analyze_amplification(directory, manifest, addresses)
+    assert not loaded["target_udp_corroboration"]["matched"]
+    assert loaded["expansion"]["tagged_target_dns_queries_per_attack_input"] is None
+    assert loaded["coverage"]["issues"]

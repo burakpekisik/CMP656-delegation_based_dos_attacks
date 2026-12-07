@@ -704,3 +704,9 @@ repetitions. Official image and these lab builds must not be pooled.
 Historical BIND 9.16 controls (proposal: original 9.16 variants kept as reproduction controls)
 get a separate extension protocol arm with 5 cells (ADR 0036). 9.16.2 unsigned is recorded as not
 measurable under the unchanged validity rules; remaining gap: collection pending.
+
+## 2026-12-07 original-loopback arm (code)
+
+Proposal topology kept the original loopback wildcard targets; the main study substituted an
+isolated sink (Q04). ADR 0037 adds a 13-cell unsigned loopback arm with its own analyzer path and
+kernel observations. Remaining gap: native pilots and collection.

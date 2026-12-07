@@ -387,7 +387,8 @@ class CampaignSession:
             spec["attempt_id"] + "-u"
         ):
             raise CampaignError("Prepared kernel observation belongs to a different active attempt")
-        record = prepared["summary"]["sink_kernel"]
+        loopback = "loopback_kernel" in prepared["summary"]
+        record = prepared["summary"]["loopback_kernel" if loopback else "sink_kernel"]
         observed = record["observation"]
         expected = self.protocol["environment"]
         topology = json.loads((Path(spec["raw"]) / "docker-host-topology.json").read_text())
@@ -395,11 +396,12 @@ class CampaignSession:
             record["status"] != "completed"
             or observed["status"] != "passed"
             or record["image"] != self.protocol["upstream"]["image"]
-            or record["container_id"] != prepared["containers"]["sink"]["Id"]
+            or record["container_id"] != prepared["containers"]["capture" if loopback else "sink"]["Id"]
             or observed["kernel"] != expected["host"]["accounting_host"]["KernelVersion"]
             or prepared["placement"] != expected["placement"]
             or topology != expected["topology"]
-            or set(observed["values"]) != set(self.protocol["validity_policy"]["sink_kernel"]["keys"])
+            or set(observed["values"])
+            != set(self.protocol["validity_policy"]["loopback_kernel" if loopback else "sink_kernel"]["keys"])
         ):
             raise CampaignError("Prepared native kernel/topology differs from frozen study conditions")
         reference = state["kernel_reference"]

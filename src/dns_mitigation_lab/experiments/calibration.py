@@ -14,9 +14,11 @@ def validate_calibration(plan: dict, unit: dict, *, expected_stage="pilot") -> N
     if (
         expected_stage not in {"pilot", "study"}
         or plan["stage"] != expected_stage
-        or plan["target_policy"]["mode"] != "isolated-sink"
+        or plan["target_policy"]["mode"] not in ("isolated-sink", "original-loopback")
     ):
-        raise PlanError("Controlled rate execution requires its explicit stage and isolated lab sink")
+        raise PlanError(
+            "Controlled rate execution requires its explicit stage and a lab-owned target treatment"
+        )
     baseline, loaded = unit["phases"]
     if (
         baseline["phase"] != "idle-baseline"
