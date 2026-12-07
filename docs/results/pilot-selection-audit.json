@@ -1,0 +1,3873 @@
+[
+  {
+    "campaigns": [
+      "campaign-20261207T032630Z-49c9242beacf",
+      "campaign-20261207T042225Z-3b2ee84ad171"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "bind-9.16.6"
+    },
+    "flags": [
+      "passing-rerun-after-nonpassing"
+    ],
+    "kind": "mitigation-cost-historical-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.16.6",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "reasons": [
+            "Unsupported BIND activity version"
+          ],
+          "status": "failed"
+        },
+        "raw": "20261207T022552Z-rate-calibration-eaa360fc19"
+      }
+    ],
+    "protocol_id": "protocol-0f5f19c968f93becff7aa28e",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.16.6",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T023307Z-rate-calibration-859f62cbbe-analysis-aa9393ce45",
+          "analyzer": "ce7c608c",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T023307Z-rate-calibration-859f62cbbe"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T032630Z-49c9242beacf",
+      "campaign-20261207T042225Z-3b2ee84ad171"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "bind-9.16.33"
+    },
+    "flags": [
+      "passing-rerun-after-nonpassing"
+    ],
+    "kind": "mitigation-cost-historical-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.16.33",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "reasons": [
+            "Unsupported BIND activity version"
+          ],
+          "status": "failed"
+        },
+        "raw": "20261207T022635Z-rate-calibration-bfeee58996"
+      }
+    ],
+    "protocol_id": "protocol-0f5f19c968f93becff7aa28e",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.16.33",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T023602Z-rate-calibration-3585e5fba6-analysis-743b6abaa7",
+          "analyzer": "1f9016cd",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T023602Z-rate-calibration-3585e5fba6"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T032630Z-49c9242beacf",
+      "campaign-20261207T042225Z-3b2ee84ad171"
+    ],
+    "cell": {
+      "mode": "owned-signed",
+      "profile": "default",
+      "resolver": "bind-9.16.2"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-historical-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-0f5f19c968f93becff7aa28e",
+    "selected": [
+      {
+        "key": [
+          "owned-signed",
+          "bind-9.16.2",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T031258Z-signed-rate-calibration-f045d1e7d4-analysis-59f4d8da37",
+          "analyzer": "1f9016cd",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T031258Z-signed-rate-calibration-f045d1e7d4"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T032630Z-49c9242beacf",
+      "campaign-20261207T042225Z-3b2ee84ad171"
+    ],
+    "cell": {
+      "mode": "owned-signed",
+      "profile": "default",
+      "resolver": "bind-9.16.6"
+    },
+    "flags": [
+      "passing-rerun-after-nonpassing"
+    ],
+    "kind": "mitigation-cost-historical-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "owned-signed",
+          "bind-9.16.6",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "reasons": [
+            "Client measurement validation failed: Client DNS exercise requires exclusively UDP peer traffic"
+          ],
+          "status": "failed"
+        },
+        "raw": "20261207T025026Z-signed-rate-calibration-771bb506c3"
+      }
+    ],
+    "protocol_id": "protocol-0f5f19c968f93becff7aa28e",
+    "selected": [
+      {
+        "key": [
+          "owned-signed",
+          "bind-9.16.6",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T030735Z-signed-rate-calibration-b94871f36f-analysis-8894c62060",
+          "analyzer": "1f9016cd",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T030735Z-signed-rate-calibration-b94871f36f"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T032630Z-49c9242beacf",
+      "campaign-20261207T042225Z-3b2ee84ad171"
+    ],
+    "cell": {
+      "mode": "owned-signed",
+      "profile": "default",
+      "resolver": "bind-9.16.33"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-historical-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-0f5f19c968f93becff7aa28e",
+    "selected": [
+      {
+        "key": [
+          "owned-signed",
+          "bind-9.16.33",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T024511Z-signed-rate-calibration-cb93e853f9-analysis-aced5ddb77",
+          "analyzer": "ce7c608c",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T024511Z-signed-rate-calibration-cb93e853f9"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T084955Z-b5f4edcbc3d0"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "bind-9.18"
+    },
+    "flags": [
+      "passing-rerun-after-nonpassing",
+      "selected-not-first-valid"
+    ],
+    "kind": "mitigation-cost-sensitivity-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.18",
+          "default",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "reasons": [
+            "Served referral count differs from the complete materialized workload"
+          ],
+          "status": "failed"
+        },
+        "raw": "20261207T070127Z-rate-calibration-f7fa490952"
+      },
+      {
+        "key": [
+          "unsigned",
+          "bind-9.18",
+          "default",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T073745Z-rate-calibration-426c9a7f60-analysis-7c9f0f3c63",
+          "analyzer": "38a94b31",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T073745Z-rate-calibration-426c9a7f60"
+      }
+    ],
+    "protocol_id": "protocol-254128acf136a8cb95833ff4",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.18",
+          "default",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T083327Z-rate-calibration-92dcdc84f9-analysis-ab2f5fa462",
+          "analyzer": "6fea7044",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T083327Z-rate-calibration-92dcdc84f9"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T084955Z-b5f4edcbc3d0"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "tightened",
+      "resolver": "bind-9.18"
+    },
+    "flags": [
+      "passing-rerun-after-nonpassing",
+      "selected-not-first-valid"
+    ],
+    "kind": "mitigation-cost-sensitivity-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.18",
+          "tightened",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "reasons": [
+            "Served referral count differs from the complete materialized workload"
+          ],
+          "status": "failed"
+        },
+        "raw": "20261207T070132Z-rate-calibration-36416ef6e1"
+      },
+      {
+        "key": [
+          "unsigned",
+          "bind-9.18",
+          "tightened",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T074135Z-rate-calibration-ea242edbf0-analysis-a2c06314f0",
+          "analyzer": "38a94b31",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T074135Z-rate-calibration-ea242edbf0"
+      }
+    ],
+    "protocol_id": "protocol-254128acf136a8cb95833ff4",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.18",
+          "tightened",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T083719Z-rate-calibration-6eda22a021-analysis-f20ea82ac7",
+          "analyzer": "6fea7044",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T083719Z-rate-calibration-6eda22a021"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T084955Z-b5f4edcbc3d0"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "relaxed",
+      "resolver": "bind-9.18"
+    },
+    "flags": [
+      "passing-rerun-after-nonpassing",
+      "selected-not-first-valid"
+    ],
+    "kind": "mitigation-cost-sensitivity-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.18",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "reasons": [
+            "Served referral count differs from the complete materialized workload"
+          ],
+          "status": "failed"
+        },
+        "raw": "20261207T070111Z-rate-calibration-cee558442a"
+      },
+      {
+        "key": [
+          "unsigned",
+          "bind-9.18",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T072615Z-rate-calibration-1b64fb29fc-analysis-f6d8cbd04c",
+          "analyzer": "38a94b31",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T072615Z-rate-calibration-1b64fb29fc"
+      }
+    ],
+    "protocol_id": "protocol-254128acf136a8cb95833ff4",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.18",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T082151Z-rate-calibration-0dfc73e91e-analysis-06a3a9dd0a",
+          "analyzer": "6fea7044",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T082151Z-rate-calibration-0dfc73e91e"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T084955Z-b5f4edcbc3d0"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "bind-9.20"
+    },
+    "flags": [
+      "passing-rerun-after-nonpassing",
+      "selected-not-first-valid"
+    ],
+    "kind": "mitigation-cost-sensitivity-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.20",
+          "default",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "reasons": [
+            "Served referral count differs from the complete materialized workload"
+          ],
+          "status": "failed"
+        },
+        "raw": "20261207T070049Z-rate-calibration-120ccdaa64"
+      },
+      {
+        "key": [
+          "unsigned",
+          "bind-9.20",
+          "default",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T071404Z-rate-calibration-388e4a67e0-analysis-4dc6f0309a",
+          "analyzer": "38a94b31",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T071404Z-rate-calibration-388e4a67e0"
+      }
+    ],
+    "protocol_id": "protocol-254128acf136a8cb95833ff4",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.20",
+          "default",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T080612Z-rate-calibration-ea816e09a6-analysis-ca8b1eb077",
+          "analyzer": "6fea7044",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T080612Z-rate-calibration-ea816e09a6"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T084955Z-b5f4edcbc3d0"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "tightened",
+      "resolver": "bind-9.20"
+    },
+    "flags": [
+      "passing-rerun-after-nonpassing",
+      "selected-not-first-valid"
+    ],
+    "kind": "mitigation-cost-sensitivity-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.20",
+          "tightened",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "reasons": [
+            "Served referral count differs from the complete materialized workload"
+          ],
+          "status": "failed"
+        },
+        "raw": "20261207T070028Z-rate-calibration-5792005f95"
+      },
+      {
+        "key": [
+          "unsigned",
+          "bind-9.20",
+          "tightened",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T070259Z-rate-calibration-2730a05c1c-analysis-7e09233ed7",
+          "analyzer": "38a94b31",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T070259Z-rate-calibration-2730a05c1c"
+      }
+    ],
+    "protocol_id": "protocol-254128acf136a8cb95833ff4",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.20",
+          "tightened",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T075037Z-rate-calibration-a0680f99e0-analysis-ce47c2472e",
+          "analyzer": "6fea7044",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T075037Z-rate-calibration-a0680f99e0"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T084955Z-b5f4edcbc3d0"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "relaxed",
+      "resolver": "bind-9.20"
+    },
+    "flags": [
+      "passing-rerun-after-nonpassing",
+      "selected-not-first-valid"
+    ],
+    "kind": "mitigation-cost-sensitivity-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.20",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "reasons": [
+            "Served referral count differs from the complete materialized workload"
+          ],
+          "status": "failed"
+        },
+        "raw": "20261207T070121Z-rate-calibration-e87431a4e5"
+      },
+      {
+        "key": [
+          "unsigned",
+          "bind-9.20",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T073357Z-rate-calibration-ea0c8390d5-analysis-c15d1876f2",
+          "analyzer": "38a94b31",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T073357Z-rate-calibration-ea0c8390d5"
+      }
+    ],
+    "protocol_id": "protocol-254128acf136a8cb95833ff4",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.20",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T082937Z-rate-calibration-0e66223f1a-analysis-fe08912e0f",
+          "analyzer": "6fea7044",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T082937Z-rate-calibration-0e66223f1a"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T084955Z-b5f4edcbc3d0"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "unbound"
+    },
+    "flags": [
+      "passing-rerun-after-nonpassing",
+      "selected-not-first-valid"
+    ],
+    "kind": "mitigation-cost-sensitivity-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "unsigned",
+          "unbound",
+          "default",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "reasons": [
+            "Served referral count differs from the complete materialized workload"
+          ],
+          "status": "failed"
+        },
+        "raw": "20261207T070105Z-rate-calibration-035a3efcfc"
+      },
+      {
+        "key": [
+          "unsigned",
+          "unbound",
+          "default",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T072223Z-rate-calibration-9e5157629f-analysis-f1ce03c31e",
+          "analyzer": "38a94b31",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T072223Z-rate-calibration-9e5157629f"
+      }
+    ],
+    "protocol_id": "protocol-254128acf136a8cb95833ff4",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "unbound",
+          "default",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T081756Z-rate-calibration-247b84b895-analysis-a6510e6433",
+          "analyzer": "6fea7044",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T081756Z-rate-calibration-247b84b895"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T084955Z-b5f4edcbc3d0"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "tightened",
+      "resolver": "unbound"
+    },
+    "flags": [
+      "passing-rerun-after-nonpassing",
+      "selected-not-first-valid"
+    ],
+    "kind": "mitigation-cost-sensitivity-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "unsigned",
+          "unbound",
+          "tightened",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "reasons": [
+            "Served referral count differs from the complete materialized workload"
+          ],
+          "status": "failed"
+        },
+        "raw": "20261207T070116Z-rate-calibration-349359e8c9"
+      },
+      {
+        "key": [
+          "unsigned",
+          "unbound",
+          "tightened",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T073004Z-rate-calibration-4c9a586a03-analysis-3c43ec43a9",
+          "analyzer": "38a94b31",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T073004Z-rate-calibration-4c9a586a03"
+      }
+    ],
+    "protocol_id": "protocol-254128acf136a8cb95833ff4",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "unbound",
+          "tightened",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T082542Z-rate-calibration-4768f9a768-analysis-f729c9a6a6",
+          "analyzer": "6fea7044",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T082542Z-rate-calibration-4768f9a768"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T084955Z-b5f4edcbc3d0"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "relaxed",
+      "resolver": "unbound"
+    },
+    "flags": [
+      "passing-rerun-after-nonpassing",
+      "selected-not-first-valid"
+    ],
+    "kind": "mitigation-cost-sensitivity-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "unsigned",
+          "unbound",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "reasons": [
+            "Served referral count differs from the complete materialized workload"
+          ],
+          "status": "failed"
+        },
+        "raw": "20261207T070039Z-rate-calibration-7986df6f14"
+      },
+      {
+        "key": [
+          "unsigned",
+          "unbound",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T070939Z-rate-calibration-f9e8f9df86-analysis-773a9626a6",
+          "analyzer": "38a94b31",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T070939Z-rate-calibration-f9e8f9df86"
+      }
+    ],
+    "protocol_id": "protocol-254128acf136a8cb95833ff4",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "unbound",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T075824Z-rate-calibration-297cd41e53-analysis-a674c2ea72",
+          "analyzer": "6fea7044",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T075824Z-rate-calibration-297cd41e53"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T084955Z-b5f4edcbc3d0"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "knot-6"
+    },
+    "flags": [
+      "passing-rerun-after-nonpassing",
+      "selected-not-first-valid"
+    ],
+    "kind": "mitigation-cost-sensitivity-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "unsigned",
+          "knot-6",
+          "default",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "reasons": [
+            "Served referral count differs from the complete materialized workload"
+          ],
+          "status": "failed"
+        },
+        "raw": "20261207T070100Z-rate-calibration-cbbebbbd18"
+      },
+      {
+        "key": [
+          "unsigned",
+          "knot-6",
+          "default",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T071826Z-rate-calibration-6448d2c542-analysis-377aeca0bb",
+          "analyzer": "38a94b31",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T071826Z-rate-calibration-6448d2c542"
+      }
+    ],
+    "protocol_id": "protocol-254128acf136a8cb95833ff4",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "knot-6",
+          "default",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T081357Z-rate-calibration-c8ffede66a-analysis-b45729e4b8",
+          "analyzer": "6fea7044",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T081357Z-rate-calibration-c8ffede66a"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T084955Z-b5f4edcbc3d0"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "powerdns"
+    },
+    "flags": [
+      "passing-rerun-after-nonpassing"
+    ],
+    "kind": "mitigation-cost-sensitivity-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "unsigned",
+          "powerdns",
+          "default",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "reasons": [
+            "Served referral count differs from the complete materialized workload"
+          ],
+          "status": "failed"
+        },
+        "raw": "20261207T070044Z-rate-calibration-51fbe0bfe9"
+      },
+      {
+        "key": [
+          "unsigned",
+          "powerdns",
+          "default",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "reasons": [
+            "Namespaced benign control did not resolve within the bounded readiness window"
+          ],
+          "status": "failed"
+        },
+        "raw": "20261207T071331Z-rate-calibration-235364d292"
+      },
+      {
+        "key": [
+          "unsigned",
+          "powerdns",
+          "default",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T080219Z-rate-calibration-0a26c15798-analysis-f7b34717b4",
+          "analyzer": "6fea7044",
+          "reasons": [
+            "delivery",
+            "loaded:calibration",
+            "loaded:delivery"
+          ],
+          "status": "invalid"
+        },
+        "raw": "20261207T080219Z-rate-calibration-0a26c15798",
+        "supplied_to_protocol_but_ineligible": [
+          "invalid-bounded-delivery",
+          "loaded:calibration"
+        ]
+      }
+    ],
+    "protocol_id": "protocol-254128acf136a8cb95833ff4",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "powerdns",
+          "default",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T084340Z-rate-calibration-270bcc57bc-analysis-7cbd33df7e",
+          "analyzer": "6fea7044",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T084340Z-rate-calibration-270bcc57bc"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T084955Z-b5f4edcbc3d0"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "tightened",
+      "resolver": "powerdns"
+    },
+    "flags": [
+      "passing-rerun-after-nonpassing"
+    ],
+    "kind": "mitigation-cost-sensitivity-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "unsigned",
+          "powerdns",
+          "tightened",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "reasons": [
+            "Served referral count differs from the complete materialized workload"
+          ],
+          "status": "failed"
+        },
+        "raw": "20261207T070055Z-rate-calibration-28c089d6e7"
+      },
+      {
+        "key": [
+          "unsigned",
+          "powerdns",
+          "tightened",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "reasons": [
+            "Namespaced benign control did not resolve within the bounded readiness window"
+          ],
+          "status": "failed"
+        },
+        "raw": "20261207T071752Z-rate-calibration-8e998a68b0"
+      }
+    ],
+    "protocol_id": "protocol-254128acf136a8cb95833ff4",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "powerdns",
+          "tightened",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T081002Z-rate-calibration-8c65efd365-analysis-5c27c4ab24",
+          "analyzer": "6fea7044",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T081002Z-rate-calibration-8c65efd365"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T084955Z-b5f4edcbc3d0"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "relaxed",
+      "resolver": "powerdns"
+    },
+    "flags": [
+      "passing-rerun-after-nonpassing"
+    ],
+    "kind": "mitigation-cost-sensitivity-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "unsigned",
+          "powerdns",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "reasons": [
+            "Served referral count differs from the complete materialized workload"
+          ],
+          "status": "failed"
+        },
+        "raw": "20261207T070033Z-rate-calibration-4067a318cf"
+      },
+      {
+        "key": [
+          "unsigned",
+          "powerdns",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "reasons": [
+            "Namespaced benign control did not resolve within the bounded readiness window"
+          ],
+          "status": "failed"
+        },
+        "raw": "20261207T070906Z-rate-calibration-e39e3ed8cc"
+      }
+    ],
+    "protocol_id": "protocol-254128acf136a8cb95833ff4",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "powerdns",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          60,
+          6
+        ],
+        "outcome": {
+          "analysis": "20261207T075427Z-rate-calibration-a2145e7b30-analysis-4d62e5f91d",
+          "analyzer": "6fea7044",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T075427Z-rate-calibration-a2145e7b30"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T010046Z-700249ffd8e1"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "knot-6-src"
+    },
+    "flags": [
+      "passing-rerun-after-nonpassing",
+      "selected-not-first-valid"
+    ],
+    "kind": "mitigation-cost-extension-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "unsigned",
+          "knot-6-src",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "reasons": [
+            "Cannot materialize workload: Cannot validate planned phase: Parser sources changed since package import; restart with a fresh Python interpreter"
+          ],
+          "status": "failed"
+        },
+        "raw": "20261206T233203Z-rate-calibration-2d857beaac"
+      },
+      {
+        "key": [
+          "unsigned",
+          "knot-6-src",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T233543Z-rate-calibration-28adcb17e7-analysis-4864987d24",
+          "analyzer": "2ed8656d",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T233543Z-rate-calibration-28adcb17e7"
+      }
+    ],
+    "protocol_id": "protocol-4c9733adc6ae3a8947750b6e",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "knot-6-src",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T002338Z-rate-calibration-254f981558-analysis-e0599cd2f4",
+          "analyzer": "eb9b6afc",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T002338Z-rate-calibration-254f981558"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T010046Z-700249ffd8e1"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "tightened",
+      "resolver": "knot-6-src"
+    },
+    "flags": [
+      "selected-not-first-valid"
+    ],
+    "kind": "mitigation-cost-extension-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "unsigned",
+          "knot-6-src",
+          "tightened",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T233831Z-rate-calibration-365868d8ac-analysis-efab9acef5",
+          "analyzer": "727b6254",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T233831Z-rate-calibration-365868d8ac"
+      }
+    ],
+    "protocol_id": "protocol-4c9733adc6ae3a8947750b6e",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "knot-6-src",
+          "tightened",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T002634Z-rate-calibration-97f863f1ae-analysis-b8dfdaa87f",
+          "analyzer": "efeeeefe",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T002634Z-rate-calibration-97f863f1ae"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T010046Z-700249ffd8e1"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "relaxed",
+      "resolver": "knot-6-src"
+    },
+    "flags": [
+      "selected-not-first-valid"
+    ],
+    "kind": "mitigation-cost-extension-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "unsigned",
+          "knot-6-src",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T234122Z-rate-calibration-e901aead30-analysis-9d5f1b47c9",
+          "analyzer": "727b6254",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T234122Z-rate-calibration-e901aead30"
+      }
+    ],
+    "protocol_id": "protocol-4c9733adc6ae3a8947750b6e",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "knot-6-src",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T002930Z-rate-calibration-6c189f2a6e-analysis-c782b19578",
+          "analyzer": "efeeeefe",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T002930Z-rate-calibration-6c189f2a6e"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T010046Z-700249ffd8e1"
+    ],
+    "cell": {
+      "mode": "owned-signed",
+      "profile": "default",
+      "resolver": "knot-6-src"
+    },
+    "flags": [
+      "selected-not-first-valid"
+    ],
+    "kind": "mitigation-cost-extension-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "owned-signed",
+          "knot-6-src",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T234524Z-signed-rate-calibration-5b840b1fc9-analysis-c8ef3d0fb5",
+          "analyzer": "2ed8656d",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T234524Z-signed-rate-calibration-5b840b1fc9"
+      }
+    ],
+    "protocol_id": "protocol-4c9733adc6ae3a8947750b6e",
+    "selected": [
+      {
+        "key": [
+          "owned-signed",
+          "knot-6-src",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T003337Z-signed-rate-calibration-f9277795b4-analysis-a87ddf71ee",
+          "analyzer": "efeeeefe",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T003337Z-signed-rate-calibration-f9277795b4"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T010046Z-700249ffd8e1"
+    ],
+    "cell": {
+      "mode": "owned-signed",
+      "profile": "tightened",
+      "resolver": "knot-6-src"
+    },
+    "flags": [
+      "selected-not-first-valid"
+    ],
+    "kind": "mitigation-cost-extension-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "owned-signed",
+          "knot-6-src",
+          "tightened",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T235034Z-signed-rate-calibration-b7f72823f4-analysis-9de2fb257b",
+          "analyzer": "727b6254",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T235034Z-signed-rate-calibration-b7f72823f4"
+      }
+    ],
+    "protocol_id": "protocol-4c9733adc6ae3a8947750b6e",
+    "selected": [
+      {
+        "key": [
+          "owned-signed",
+          "knot-6-src",
+          "tightened",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T003858Z-signed-rate-calibration-852c336172-analysis-aad78226ab",
+          "analyzer": "eb9b6afc",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T003858Z-signed-rate-calibration-852c336172"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T010046Z-700249ffd8e1"
+    ],
+    "cell": {
+      "mode": "owned-signed",
+      "profile": "relaxed",
+      "resolver": "knot-6-src"
+    },
+    "flags": [
+      "selected-not-first-valid"
+    ],
+    "kind": "mitigation-cost-extension-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "owned-signed",
+          "knot-6-src",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T235546Z-signed-rate-calibration-36f3ddad60-analysis-d4e702b8bc",
+          "analyzer": "727b6254",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T235546Z-signed-rate-calibration-36f3ddad60"
+      }
+    ],
+    "protocol_id": "protocol-4c9733adc6ae3a8947750b6e",
+    "selected": [
+      {
+        "key": [
+          "owned-signed",
+          "knot-6-src",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T004421Z-signed-rate-calibration-f7e1c8e1c9-analysis-cb9225ce31",
+          "analyzer": "efeeeefe",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T004421Z-signed-rate-calibration-f7e1c8e1c9"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "bind-9.18"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.18",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T061152Z-rate-calibration-10e7dea93a-analysis-c47f24de7a",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T061152Z-rate-calibration-10e7dea93a"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "tightened",
+      "resolver": "bind-9.18"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.18",
+          "tightened",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T061302Z-rate-calibration-593f696902-analysis-d87492e179",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T061302Z-rate-calibration-593f696902"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "relaxed",
+      "resolver": "bind-9.18"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.18",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T060821Z-rate-calibration-71e3f6c46a-analysis-3422376628",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T060821Z-rate-calibration-71e3f6c46a"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "bind-9.20"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.20",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T060326Z-rate-calibration-596496aa00-analysis-1c907ac037",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T060326Z-rate-calibration-596496aa00"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "tightened",
+      "resolver": "bind-9.20"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.20",
+          "tightened",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T055836Z-rate-calibration-ea63660b1c-analysis-7b4cdb11aa",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T055836Z-rate-calibration-ea63660b1c"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "relaxed",
+      "resolver": "bind-9.20"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.20",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T061042Z-rate-calibration-4f412d1212-analysis-f18fbd1f0e",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T061042Z-rate-calibration-4f412d1212"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "unbound"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "unbound",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T060709Z-rate-calibration-cfc1e08454-analysis-4f556bfd60",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T060709Z-rate-calibration-cfc1e08454"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "tightened",
+      "resolver": "unbound"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "unbound",
+          "tightened",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T060931Z-rate-calibration-1f50e4d402-analysis-4f6184be74",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T060931Z-rate-calibration-1f50e4d402"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "relaxed",
+      "resolver": "unbound"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "unbound",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T060101Z-rate-calibration-71c498b587-analysis-20e92ab1ff",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T060101Z-rate-calibration-71c498b587"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "knot-6"
+    },
+    "flags": [
+      "selected-not-first-valid"
+    ],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "unsigned",
+          "knot-6",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T010348Z-rate-calibration-53cdd7ddc9-analysis-ea649627de",
+          "analyzer": "f8cf07dc",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T010348Z-rate-calibration-53cdd7ddc9"
+      }
+    ],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "knot-6",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T060549Z-rate-calibration-52fc5d0399-analysis-f08a905a8c",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T060549Z-rate-calibration-52fc5d0399"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "powerdns"
+    },
+    "flags": [
+      "selected-not-first-valid"
+    ],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "unsigned",
+          "powerdns",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T010708Z-rate-calibration-4225ec2a51-analysis-f63c660f9f",
+          "analyzer": "f8cf07dc",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T010708Z-rate-calibration-4225ec2a51"
+      }
+    ],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "powerdns",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T060212Z-rate-calibration-75f9ae3820-analysis-8f32185b81",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T060212Z-rate-calibration-75f9ae3820"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "tightened",
+      "resolver": "powerdns"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "powerdns",
+          "tightened",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T060435Z-rate-calibration-6e127d0e8b-analysis-ad686db514",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T060435Z-rate-calibration-6e127d0e8b"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "relaxed",
+      "resolver": "powerdns"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "powerdns",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T055944Z-rate-calibration-91e2bc3553-analysis-cf84e458ef",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T055944Z-rate-calibration-91e2bc3553"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "owned-signed",
+      "profile": "default",
+      "resolver": "bind-9.18"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "owned-signed",
+          "bind-9.18",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T105517Z-signed-rate-calibration-1c2ac2e4b5-analysis-89551ffb60",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T105517Z-signed-rate-calibration-1c2ac2e4b5"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "owned-signed",
+      "profile": "tightened",
+      "resolver": "bind-9.18"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "owned-signed",
+          "bind-9.18",
+          "tightened",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T110500Z-signed-rate-calibration-e4aa640242-analysis-6b6a9cbcf7",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T110500Z-signed-rate-calibration-e4aa640242"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "owned-signed",
+      "profile": "relaxed",
+      "resolver": "bind-9.18"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "owned-signed",
+          "bind-9.18",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T104253Z-signed-rate-calibration-c87bf214bb-analysis-650b5a3b92",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T104253Z-signed-rate-calibration-c87bf214bb"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "owned-signed",
+      "profile": "default",
+      "resolver": "bind-9.20"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "owned-signed",
+          "bind-9.20",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T071610Z-signed-rate-calibration-e4f947a1b9-analysis-aa39c7413d",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T071610Z-signed-rate-calibration-e4f947a1b9"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "owned-signed",
+      "profile": "tightened",
+      "resolver": "bind-9.20"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "owned-signed",
+          "bind-9.20",
+          "tightened",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T061412Z-signed-rate-calibration-c252460568-analysis-8a92c1b906",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T061412Z-signed-rate-calibration-c252460568"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "owned-signed",
+      "profile": "relaxed",
+      "resolver": "bind-9.20"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "owned-signed",
+          "bind-9.20",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T105148Z-signed-rate-calibration-672d0ebc50-analysis-1ca0c7023f",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T105148Z-signed-rate-calibration-672d0ebc50"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "owned-signed",
+      "profile": "default",
+      "resolver": "unbound"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "owned-signed",
+          "unbound",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T103822Z-signed-rate-calibration-23861d47c9-analysis-1f85c5353f",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T103822Z-signed-rate-calibration-23861d47c9"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "owned-signed",
+      "profile": "tightened",
+      "resolver": "unbound"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "owned-signed",
+          "unbound",
+          "tightened",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T104651Z-signed-rate-calibration-0070f893a0-analysis-a572cf204f",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T104651Z-signed-rate-calibration-0070f893a0"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "owned-signed",
+      "profile": "relaxed",
+      "resolver": "unbound"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "owned-signed",
+          "unbound",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T062105Z-signed-rate-calibration-df0c2ae2db-analysis-a00bd07358",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T062105Z-signed-rate-calibration-df0c2ae2db"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "owned-signed",
+      "profile": "default",
+      "resolver": "knot-6"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "owned-signed",
+          "knot-6",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T100440Z-signed-rate-calibration-71b84eee33-analysis-ca3ba38627",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T100440Z-signed-rate-calibration-71b84eee33"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "owned-signed",
+      "profile": "default",
+      "resolver": "powerdns"
+    },
+    "flags": [
+      "passing-rerun-after-nonpassing"
+    ],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [
+      {
+        "key": [
+          "owned-signed",
+          "powerdns",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T062433Z-signed-rate-calibration-eec0edd4e2-analysis-d9056cf393",
+          "analyzer": "78f76944",
+          "reasons": [
+            "delivery",
+            "loaded:calibration",
+            "loaded:delivery"
+          ],
+          "status": "invalid"
+        },
+        "raw": "20261206T062433Z-signed-rate-calibration-eec0edd4e2"
+      }
+    ],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "owned-signed",
+          "powerdns",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T065729Z-signed-rate-calibration-3c3fd0fe4e-analysis-7edf2cf9a4",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T065729Z-signed-rate-calibration-3c3fd0fe4e"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "owned-signed",
+      "profile": "tightened",
+      "resolver": "powerdns"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "owned-signed",
+          "powerdns",
+          "tightened",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T071945Z-signed-rate-calibration-a85384ca3a-analysis-6afdfa1ef7",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T071945Z-signed-rate-calibration-a85384ca3a"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261206T112911Z-66c90bb25170",
+      "campaign-20261206T113516Z-ecb8d0e1889b",
+      "campaign-20261206T114340Z-ae18f666b6b1",
+      "campaign-20261206T152415Z-de87269bf143",
+      "campaign-20261206T162309Z-4bb5a0ec19b3"
+    ],
+    "cell": {
+      "mode": "owned-signed",
+      "profile": "relaxed",
+      "resolver": "powerdns"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-4e0ee1c51c2bc17f9d0be795",
+    "selected": [
+      {
+        "key": [
+          "owned-signed",
+          "powerdns",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261206T061735Z-signed-rate-calibration-58e357a08c-analysis-56386e6957",
+          "analyzer": "74bfd597",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261206T061735Z-signed-rate-calibration-58e357a08c"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T050645Z-a62d5aac7c11"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "bind-9.18"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-a0dbbda59e63e4f827a486a8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.18",
+          "default",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T050103Z-rate-calibration-40bea6d1e2-analysis-c09c1bf224",
+          "analyzer": "149ed385",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T050103Z-rate-calibration-40bea6d1e2"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T050645Z-a62d5aac7c11"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "tightened",
+      "resolver": "bind-9.18"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-a0dbbda59e63e4f827a486a8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.18",
+          "tightened",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T050223Z-rate-calibration-f6020194e6-analysis-abe0bce91c",
+          "analyzer": "cd5270f3",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T050223Z-rate-calibration-f6020194e6"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T050645Z-a62d5aac7c11"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "relaxed",
+      "resolver": "bind-9.18"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-a0dbbda59e63e4f827a486a8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.18",
+          "relaxed",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T045659Z-rate-calibration-a6b30f8c8e-analysis-fd71bf7325",
+          "analyzer": "149ed385",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T045659Z-rate-calibration-a6b30f8c8e"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T050645Z-a62d5aac7c11"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "bind-9.20"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-a0dbbda59e63e4f827a486a8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.20",
+          "default",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T045119Z-rate-calibration-18fbc649c3-analysis-edbbb795e9",
+          "analyzer": "149ed385",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T045119Z-rate-calibration-18fbc649c3"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T050645Z-a62d5aac7c11"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "tightened",
+      "resolver": "bind-9.20"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-a0dbbda59e63e4f827a486a8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.20",
+          "tightened",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T044546Z-rate-calibration-d33fd21b2a-analysis-840a239b62",
+          "analyzer": "149ed385",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T044546Z-rate-calibration-d33fd21b2a"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T050645Z-a62d5aac7c11"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "relaxed",
+      "resolver": "bind-9.20"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-a0dbbda59e63e4f827a486a8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.20",
+          "relaxed",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T045944Z-rate-calibration-209c8c93aa-analysis-9b670ec943",
+          "analyzer": "149ed385",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T045944Z-rate-calibration-209c8c93aa"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T050645Z-a62d5aac7c11"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "unbound"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-a0dbbda59e63e4f827a486a8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "unbound",
+          "default",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T045535Z-rate-calibration-d7128035c0-analysis-ea4f09704f",
+          "analyzer": "cd5270f3",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T045535Z-rate-calibration-d7128035c0"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T050645Z-a62d5aac7c11"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "tightened",
+      "resolver": "unbound"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-a0dbbda59e63e4f827a486a8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "unbound",
+          "tightened",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T045820Z-rate-calibration-c6d535771f-analysis-f0e3276c06",
+          "analyzer": "cd5270f3",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T045820Z-rate-calibration-c6d535771f"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T050645Z-a62d5aac7c11"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "relaxed",
+      "resolver": "unbound"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-a0dbbda59e63e4f827a486a8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "unbound",
+          "relaxed",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T044827Z-rate-calibration-c995f48851-analysis-b0db741e18",
+          "analyzer": "149ed385",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T044827Z-rate-calibration-c995f48851"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T050645Z-a62d5aac7c11"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "knot-6"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-a0dbbda59e63e4f827a486a8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "knot-6",
+          "default",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T045403Z-rate-calibration-b2b80eaacd-analysis-87cc3a83ce",
+          "analyzer": "149ed385",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T045403Z-rate-calibration-b2b80eaacd"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T050645Z-a62d5aac7c11"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "powerdns"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-a0dbbda59e63e4f827a486a8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "powerdns",
+          "default",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T044950Z-rate-calibration-0934c03dbc-analysis-e7ee72dd15",
+          "analyzer": "48353696",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T044950Z-rate-calibration-0934c03dbc"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T050645Z-a62d5aac7c11"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "tightened",
+      "resolver": "powerdns"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-a0dbbda59e63e4f827a486a8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "powerdns",
+          "tightened",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T045238Z-rate-calibration-4b876735a4-analysis-e6516e7745",
+          "analyzer": "cd5270f3",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T045238Z-rate-calibration-4b876735a4"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T050645Z-a62d5aac7c11"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "relaxed",
+      "resolver": "powerdns"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-a0dbbda59e63e4f827a486a8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "powerdns",
+          "relaxed",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T044705Z-rate-calibration-93517f92fe-analysis-c84a2f403e",
+          "analyzer": "cd5270f3",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T044705Z-rate-calibration-93517f92fe"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T184030Z-c29a603ad69b",
+      "campaign-20261207T184938Z-48c2228558bd"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "hickory"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-hickory-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-cbd99aa6347120e28e9bfa99",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "hickory",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T182043Z-rate-calibration-985003dfec-analysis-ef6bf9104a",
+          "analyzer": "78e846ef",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T182043Z-rate-calibration-985003dfec"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T184030Z-c29a603ad69b",
+      "campaign-20261207T184938Z-48c2228558bd"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "hickory-src"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-hickory-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-cbd99aa6347120e28e9bfa99",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "hickory-src",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T182307Z-rate-calibration-8a4932c090-analysis-5180468a3c",
+          "analyzer": "78e846ef",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T182307Z-rate-calibration-8a4932c090"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T184030Z-c29a603ad69b",
+      "campaign-20261207T184938Z-48c2228558bd"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "tightened",
+      "resolver": "hickory-src"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-hickory-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-cbd99aa6347120e28e9bfa99",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "hickory-src",
+          "tightened",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T182526Z-rate-calibration-861dda16c4-analysis-31708ee7dd",
+          "analyzer": "78e846ef",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T182526Z-rate-calibration-861dda16c4"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T184030Z-c29a603ad69b",
+      "campaign-20261207T184938Z-48c2228558bd"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "relaxed",
+      "resolver": "hickory-src"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-hickory-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-cbd99aa6347120e28e9bfa99",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "hickory-src",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T182748Z-rate-calibration-07942066f2-analysis-c40e291ae1",
+          "analyzer": "78e846ef",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T182748Z-rate-calibration-07942066f2"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T051808Z-0ed3b0e8cb00"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "bind-9.18"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-eaee1c42dc6b44df8be726e8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.18",
+          "default",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T050103Z-rate-calibration-40bea6d1e2-analysis-c09c1bf224",
+          "analyzer": "149ed385",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T050103Z-rate-calibration-40bea6d1e2"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T051808Z-0ed3b0e8cb00"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "tightened",
+      "resolver": "bind-9.18"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-eaee1c42dc6b44df8be726e8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.18",
+          "tightened",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T050223Z-rate-calibration-f6020194e6-analysis-abe0bce91c",
+          "analyzer": "cd5270f3",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T050223Z-rate-calibration-f6020194e6"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T051808Z-0ed3b0e8cb00"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "relaxed",
+      "resolver": "bind-9.18"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-eaee1c42dc6b44df8be726e8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.18",
+          "relaxed",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T045659Z-rate-calibration-a6b30f8c8e-analysis-fd71bf7325",
+          "analyzer": "149ed385",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T045659Z-rate-calibration-a6b30f8c8e"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T051808Z-0ed3b0e8cb00"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "bind-9.20"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-eaee1c42dc6b44df8be726e8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.20",
+          "default",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T045119Z-rate-calibration-18fbc649c3-analysis-edbbb795e9",
+          "analyzer": "149ed385",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T045119Z-rate-calibration-18fbc649c3"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T051808Z-0ed3b0e8cb00"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "tightened",
+      "resolver": "bind-9.20"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-eaee1c42dc6b44df8be726e8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.20",
+          "tightened",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T044546Z-rate-calibration-d33fd21b2a-analysis-840a239b62",
+          "analyzer": "149ed385",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T044546Z-rate-calibration-d33fd21b2a"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T051808Z-0ed3b0e8cb00"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "relaxed",
+      "resolver": "bind-9.20"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-eaee1c42dc6b44df8be726e8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "bind-9.20",
+          "relaxed",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T045944Z-rate-calibration-209c8c93aa-analysis-9b670ec943",
+          "analyzer": "149ed385",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T045944Z-rate-calibration-209c8c93aa"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T051808Z-0ed3b0e8cb00"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "unbound"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-eaee1c42dc6b44df8be726e8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "unbound",
+          "default",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T045535Z-rate-calibration-d7128035c0-analysis-ea4f09704f",
+          "analyzer": "cd5270f3",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T045535Z-rate-calibration-d7128035c0"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T051808Z-0ed3b0e8cb00"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "tightened",
+      "resolver": "unbound"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-eaee1c42dc6b44df8be726e8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "unbound",
+          "tightened",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T045820Z-rate-calibration-c6d535771f-analysis-f0e3276c06",
+          "analyzer": "cd5270f3",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T045820Z-rate-calibration-c6d535771f"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T051808Z-0ed3b0e8cb00"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "relaxed",
+      "resolver": "unbound"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-eaee1c42dc6b44df8be726e8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "unbound",
+          "relaxed",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T044827Z-rate-calibration-c995f48851-analysis-b0db741e18",
+          "analyzer": "149ed385",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T044827Z-rate-calibration-c995f48851"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T051808Z-0ed3b0e8cb00"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "knot-6"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-eaee1c42dc6b44df8be726e8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "knot-6",
+          "default",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T045403Z-rate-calibration-b2b80eaacd-analysis-87cc3a83ce",
+          "analyzer": "149ed385",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T045403Z-rate-calibration-b2b80eaacd"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T051808Z-0ed3b0e8cb00"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "powerdns"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-eaee1c42dc6b44df8be726e8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "powerdns",
+          "default",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T044950Z-rate-calibration-0934c03dbc-analysis-e7ee72dd15",
+          "analyzer": "48353696",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T044950Z-rate-calibration-0934c03dbc"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T051808Z-0ed3b0e8cb00"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "tightened",
+      "resolver": "powerdns"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-eaee1c42dc6b44df8be726e8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "powerdns",
+          "tightened",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T045238Z-rate-calibration-4b876735a4-analysis-e6516e7745",
+          "analyzer": "cd5270f3",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T045238Z-rate-calibration-4b876735a4"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T051808Z-0ed3b0e8cb00"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "relaxed",
+      "resolver": "powerdns"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-loopback-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-eaee1c42dc6b44df8be726e8",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "powerdns",
+          "relaxed",
+          "original-loopback",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T044705Z-rate-calibration-93517f92fe-analysis-c84a2f403e",
+          "analyzer": "cd5270f3",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T044705Z-rate-calibration-93517f92fe"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T183958Z-4b4b67479fc9"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "hickory"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-hickory-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-f0a2b22e6f19f58c79892890",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "hickory",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T182043Z-rate-calibration-985003dfec-analysis-ef6bf9104a",
+          "analyzer": "78e846ef",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T182043Z-rate-calibration-985003dfec"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T183958Z-4b4b67479fc9"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "default",
+      "resolver": "hickory-src"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-hickory-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-f0a2b22e6f19f58c79892890",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "hickory-src",
+          "default",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T182307Z-rate-calibration-8a4932c090-analysis-5180468a3c",
+          "analyzer": "78e846ef",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T182307Z-rate-calibration-8a4932c090"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T183958Z-4b4b67479fc9"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "tightened",
+      "resolver": "hickory-src"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-hickory-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-f0a2b22e6f19f58c79892890",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "hickory-src",
+          "tightened",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T182526Z-rate-calibration-861dda16c4-analysis-31708ee7dd",
+          "analyzer": "78e846ef",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T182526Z-rate-calibration-861dda16c4"
+      }
+    ],
+    "selected_not_found": []
+  },
+  {
+    "campaigns": [
+      "campaign-20261207T183958Z-4b4b67479fc9"
+    ],
+    "cell": {
+      "mode": "unsigned",
+      "profile": "relaxed",
+      "resolver": "hickory-src"
+    },
+    "flags": [],
+    "kind": "mitigation-cost-hickory-protocol",
+    "other_attempts": [],
+    "protocol_id": "protocol-f0a2b22e6f19f58c79892890",
+    "selected": [
+      {
+        "key": [
+          "unsigned",
+          "hickory-src",
+          "relaxed",
+          "isolated-sink",
+          1000,
+          10,
+          1
+        ],
+        "outcome": {
+          "analysis": "20261207T182748Z-rate-calibration-07942066f2-analysis-c40e291ae1",
+          "analyzer": "78e846ef",
+          "reasons": [],
+          "status": "valid"
+        },
+        "raw": "20261207T182748Z-rate-calibration-07942066f2"
+      }
+    ],
+    "selected_not_found": []
+  }
+]

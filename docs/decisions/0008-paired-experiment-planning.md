@@ -35,3 +35,16 @@ planned cache-reset requirements cannot replace actual runtime evidence.
 After every meaningful change, compare the result with the original proposal and maintain the
 [compliance map](../planning/proposal-compliance.md) and local checkpoint log. See
 [planner documentation](../experiments/planning.md) for commands, format and remaining limitations.
+
+## Amendment 2026-12-07 (retrospective): why the baseline precedes the load
+
+This reason was NOT written in this ADR when it was accepted on 2026-12-05; it is recorded now at the reviewer's decision.
+The idle baseline runs before the loaded phase so that attack after-effects cannot contaminate the reference phase. Fresh
+namespaces, the native cache reset and its proof, and bounded quiescence do not remove every after-effect: pending or backlog work,
+name-server and infrastructure caches, memory growth, connection state, and CPU-frequency or scheduler state can survive them.
+Direct evidence from this project that load leaves such effects: the post-load backlog of Hickory source relaxed (late SERVFAIL replies
+after the quiescence candidate, ADR 0039) and of BIND 9.16.2 (ADR 0036).
+
+Cost: the order is not counterbalanced. Time and order effects (warm-up, scheduler drift) can therefore bias the loaded-minus-baseline
+difference. This is already disclosed as the likely reason for the small negative delta p50 seen in most cells; no experiment here separates
+an order effect from a real effect.
