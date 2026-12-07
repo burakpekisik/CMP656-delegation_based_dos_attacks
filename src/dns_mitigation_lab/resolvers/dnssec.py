@@ -225,7 +225,11 @@ def verify_snapshot(directory: Path, family: str, anchor: str | None) -> dict:
         texts.append(text)
         commands.append(item["command"])
     if family == "bind":
-        expected = [["named-checkconf", "-p", "-x", "/lab/named.conf"]]
+        # Historical 9.16 builds run named-checkconf from an explicit path; the arguments stay fixed.
+        tool = commands[0][0] if commands and commands[0] else ""
+        expected = [[tool, "-p", "-x", "/lab/named.conf"]]
+        if tool.rsplit("/", 1)[-1] != "named-checkconf":
+            raise ValueError("Archived BIND DNSSEC command is not named-checkconf")
         parsed = bind_configuration(texts[0], anchor)
     elif family == "unbound":
         expected = [
