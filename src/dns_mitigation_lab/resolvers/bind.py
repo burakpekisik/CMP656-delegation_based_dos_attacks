@@ -181,6 +181,7 @@ class HistoricalBindAdapter(BindAdapter):
 
     # A flooded historical resolver may stay busy after load; wait is explicit, bounded and logged.
     control_plane_wait_seconds = 60
+    control_plane_probe = ("status", "recursing")
 
     def __init__(self, config: ResolverConfig, profile: str = "default"):
         if profile != "default" or set(config.profiles) != {"default"}:

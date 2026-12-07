@@ -76,11 +76,10 @@ def wait_for_control_plane(context: dict, seconds: float, *, gap_seconds: float 
     attempts = []
     start = time.monotonic_ns()
     deadline = start + round(seconds * 1e9)
-    command = [
-        "docker",
-        "exec",
-        context["containers"]["resolver"]["Id"],
-        *context["adapter"].control_command("status"),
+    adapter = context["adapter"]
+    commands = [
+        ["docker", "exec", context["containers"]["resolver"]["Id"], *adapter.control_command(action)]
+        for action in getattr(adapter, "control_plane_probe", ("status",))
     ]
     while True:
         entry = {
@@ -90,7 +89,8 @@ def wait_for_control_plane(context: dict, seconds: float, *, gap_seconds: float 
         }
         remaining = (deadline - time.monotonic_ns()) / 1e9
         try:
-            _checked(command, env=context["env"], timeout=max(0.5, min(3, remaining)))
+            for command in commands:  # every native command the activity snapshot will issue
+                _checked(command, env=context["env"], timeout=max(0.5, min(3, remaining)))
             entry["status"] = "answered"
         except (LabError, OSError) as exc:
             entry.update(status="failed", error=str(exc))
