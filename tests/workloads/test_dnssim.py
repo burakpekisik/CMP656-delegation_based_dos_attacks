@@ -296,6 +296,7 @@ def test_multi_pass_replays_original_rows_in_disjoint_fresh_namespaces(inputs):
     assert [f".{benign_base}-p{k}.home.lan." in row for k, row in enumerate(benign)] == [True] * 3
     wildcards = [r for r in files["authority.zone"].splitlines() if r.startswith("*.")]
     assert len(wildcards) == 3 and metadata["referrals"]["pass_namespaces"][2] == f"{base}-p2"
+    assert metadata["referrals"]["records"] == 12  # served NS records across all passes
 
 
 def test_single_pass_and_invalid_pass_counts(inputs):
