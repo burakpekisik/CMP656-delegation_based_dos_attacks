@@ -53,3 +53,18 @@ The proposal lists Hickory DNS (Rust) as an optional addition. Verified 2026-12-
 
 Tightened/relaxed cells are compared only with source-default. Interpretation limits and results are
 recorded in docs/resolvers/hickory.md as they are measured.
+
+## Amendment 2026-12-07: pilot-gate outcome (recorded after the pilots)
+
+- Smoke: official image and all three variants complete; restart-based cache proof passes (hit 1/1, miss 5/5
+  datagrams). Source-default matches the official image on functional and cache checks.
+- Owned-root diagnostic: failed for `hickory` and `hickory-src` default at the benign wildcard answer
+  (details in docs/resolvers/hickory.md). The signed arm is not allowed; no signed pilots were run.
+- Unsigned capacity pilots: 8 pairs, all passing delivery/headroom/quiescence; the primary knob binds at 25 QPS, so
+  the MAX_QUERIES_PER_REQUEST fallback is not triggered. See the table in docs/resolvers/hickory.md.
+- Deviation from decision 5: pre-reset upstream silence is shown by kernel UDP counters in the resolver namespace
+  (observers idle in preflight), plus pcap corroboration in smoke.
+- Quiescence rule for Hickory: task-state sampling replaces the missing gauge; four archived analyses of other
+  families re-analyse byte-identically.
+
+Evidence (ignored data/, local): smoke raw 20261207T181446Z-e6665757 (official), 20261207T181501Z-0ad22cf2, 20261207T181510Z-6851644f, 20261207T181519Z-bebf2e6b (source default/tightened/relaxed); failed diagnostics 20261207T181621Z-dnssec-check-3154689b89 and 20261207T181712Z-dnssec-check-8428ad7f0b; pilots (in run order: hickory 25/1000, src default 25/1000, tightened 25/1000, relaxed 25/1000): 20261207T181934Z-rate-calibration-2382560b2b, 20261207T182043Z-rate-calibration-985003dfec, 20261207T182157Z-rate-calibration-f7a57d9a54, 20261207T182307Z-rate-calibration-8a4932c090, 20261207T182416Z-rate-calibration-9c45f97692, 20261207T182526Z-rate-calibration-861dda16c4, 20261207T182637Z-rate-calibration-95023a5f39, 20261207T182748Z-rate-calibration-07942066f2.

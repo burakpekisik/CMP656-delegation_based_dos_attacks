@@ -751,3 +751,11 @@ Proposal section 3 lists offering the extended lab upstream as a planned contrib
 owner decided not to submit it. The prepared material under `contrib/dnssim-extension` stays in the
 repository as documentation of the extension; no fork, push or maintainer contact took place. This
 planned contribution is therefore deliberately not fulfilled and must not be reported as completed.
+
+## 2026-12-07 Hickory DNS optional extension (ADR 0039)
+
+Proposal section 2/3: Hickory DNS (Rust) as an optional addition. Implemented adapter, official and
+source-built variants, restart-based cache proof, honest missing gauges, smoke and eight unsigned 25/1,000 QPS
+capacity pilots. The owned-root DNSSEC diagnostic failed for v0.26.4 (benign wildcard marked Bogus), so no signed
+arm exists. Gaps: no protocol frozen, no repetitions, official build features inferred, 1,000 QPS pairs saturate one
+worker. The frozen study and existing arms are unchanged. See docs/resolvers/hickory.md.

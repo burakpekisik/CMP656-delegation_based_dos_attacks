@@ -1,0 +1,13 @@
+schema_version = 1
+
+[experiment]
+id = "delegation-hickory-dnssec-check"
+stage = "pilot"
+resolvers = ["hickory", "hickory-src"]
+profiles = ["default"]
+scenario = "nrdelegation-reproduction"
+target_mode = "isolated-sink"
+dnssec_mode = "owned-signed"
+
+# No native workload stream or measurement rate: diagnostic DNS probes only.
+[workload]
