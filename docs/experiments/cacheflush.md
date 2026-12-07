@@ -57,3 +57,7 @@ outputs are archived under the pilot processed directory in `cacheflush-calibrat
 Scenarios `cacheflush-default-cache`, `cacheflush-calibrated-cache`, `cacheflush-calibration`; arm
 `cacheflush-extension` (protocol kind `mitigation-cost-cacheflush-protocol`), default profile, unsigned, six
 resolvers, five valid pairs per cell. Calibrated recipes are added after the searches (ADR 0044 amendment 1).
+
+## Operations log
+
+- 2026-12-07 to 08: smoke (six resolvers, default cache) and control-only searches; one failed smoke run (code defect, retained) and Knot search re-runs under ADR 0044 amendments 2 and 3. Results and run ids: ADR 0044 amendment 4.

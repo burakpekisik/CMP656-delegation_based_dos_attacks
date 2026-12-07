@@ -135,3 +135,6 @@ Gaps found when this document was written (2026-12-07) and what was done:
 | Two miss fractions (of answered and of warm set) | Keeps failures visible as a separate legitimate-client cost |
 | PowerDNS search stop equals largest doubling not above 2 x default | Rule declared before computing the number; prose estimate corrected in amendment 1 |
 | Knot results never called LRU | v6.5.1 can clear the whole LMDB cache; log markers recorded as secondary evidence |
+| Native cache-open refusal counts as a failed size (amendment 2) | Deterministic property of the size, proven from the retained resolver log; identical infrastructure passes at larger sizes |
+| Three consecutive warm-proof failures fail the size (amendment 3) | The pipeline's own native cache proof says nothing is retained; three runs guard against a one-off fluke |
+| Calibrated sizes may be search-bound limited (amendment 4) | BIND, Unbound and PowerDNS passed at their declared start; reported as an upper bound, not a measured knee |

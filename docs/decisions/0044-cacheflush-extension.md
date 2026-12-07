@@ -278,3 +278,27 @@ occurrence could be a fluke, hence the same three-run bound the search already u
 immediate classification. This only moves the search past sizes that cannot work; it cannot make a size pass.
 All runs stay archived and the aborted second search is cited as the trigger. Code: `warm_proof_failed` flag
 and the `size_failed` history entry in `experiments/cache_calibration.py` (unit-tested).
+
+### Amendment 4 (2026-12-08): smoke and calibration results (control-only runs, no attack traffic)
+
+Smoke (default cache, one control run per resolver; 100/100 hits, warm-up proof passed, 900,000-NS authority
+zone loaded within readiness, every warm name fetched upstream by its exact qname for all six resolvers, so
+qname minimization does not hide the full-name query): the first attempt
+`20261207T203921Z-cacheflush-calibration-e9c819c5fa` failed on a code defect (the preparation address table has
+no sink; the warm-up looked it up) and is retained as a failed run; fixed in commit 1edcaa1 (the sink address
+now comes from the hashed workload manifest) and the six smoke runs followed. All search records are in
+`data/pilot/processed/cacheflush-calibration/`; each raw run is `data/pilot/raw/<id>-cacheflush-calibration-*`.
+
+| Resolver | Unit | S_min | Study size (2 x S_min) | Runs | Note |
+| --- | --- | --- | --- | --- | --- |
+| bind-9.18 | bytes | 2,097,152 | 4,194,304 | 3 | S_min equals the silent 2 MiB floor, so it is an upper bound (s_min_is_upper_bound) |
+| bind-9.20 | bytes | 2,097,152 | 4,194,304 | 3 | same floor remark |
+| unbound | bytes (each of msg and rrset) | 65,536 | 131,072 | 3 | declared start already passed; upper bound |
+| knot-6 | bytes | 131,072 | 262,144 | 10 (third search) | 8,192 and 16,384 refused natively (Amendment 2); 32,768 warm-proof failures x3 (Amendment 3); 65,536 gave 88 hits / 12 misses; first search aborted (3 readiness failures), second aborted (three warm-proof failures), both archived |
+| powerdns | entries (record; packet = half) | 1,024 | 2,048 | 3 | declared start already passed; upper bound |
+| hickory | responses | 256 | 512 | 11 | sizes 1 to 128 gave 0 to 55 hits of 100; 256 passed three times |
+
+Inference, labelled as such: the small S_min values for BIND, Unbound and PowerDNS mean that 100 small answers
+fit in the smallest cache the search was allowed to try, so for those resolvers the calibrated size is limited
+by the declared lower bound, not by a measured knee. Calibrated sizes are used exactly as declared (2 x S_min).
+The calibrated recipes are `configs/experiments/delegation-cacheflush-calibrated-{pilot,study}.toml`.
