@@ -17,7 +17,7 @@ from dns_mitigation_lab.config import ProjectConfig, load_resolver_config
 from dns_mitigation_lab.experiments.affinity import assign_cores, docker_topology, observe_affinity
 from dns_mitigation_lab.experiments.plans import PlanError, validated_phase
 from dns_mitigation_lab.experiments.probes import build_task_probe
-from dns_mitigation_lab.lab.delegation import wait_benign
+from dns_mitigation_lab.lab.delegation import wait_authority, wait_benign
 from dns_mitigation_lab.lab.kernel import snapshot_sink
 from dns_mitigation_lab.lab.loopback import tool_versions
 from dns_mitigation_lab.lab.query import positive_probe
@@ -284,6 +284,31 @@ def _phase(
             return _checked(compose + ["exec", "-T", "client", *command], env=env, timeout=15)
 
         benign = (bundle / "benign.txt").read_text().split()[0]
+        if phase.get("passes", 1) > 1:
+            # A multi-pass authority zone holds hundreds of thousands of NS records and loads for
+            # seconds; some resolvers throttle an authority that fails early, so wait for it first.
+            wait_authority(
+                lambda: _run(
+                    compose
+                    + [
+                        "exec",
+                        "-T",
+                        "client",
+                        "dig",
+                        "@" + addresses["authority"],
+                        benign,
+                        "A",
+                        "+norecurse",
+                        "+time=1",
+                        "+tries=1",
+                    ],
+                    env=env,
+                    timeout=5,
+                ),
+                directory / "authority-readiness.txt",
+                benign,
+                bundle_data["workload"]["benign"]["expected_a"],
+            )
         wait_benign(
             lambda: _run(
                 compose

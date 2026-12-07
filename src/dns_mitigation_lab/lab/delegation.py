@@ -113,6 +113,33 @@ def wait_benign(query, output: Path, name: str, address: str) -> None:
     raise LabError("Namespaced benign control did not resolve within the bounded readiness window")
 
 
+def valid_authoritative(text: str, name: str, address: str) -> bool:
+    return bool(
+        "status: NOERROR" in text
+        and re.search(r"flags:[^;]*\baa\b", text)
+        and re.search(rf"(?mi)^{re.escape(name)}\s+\d+\s+IN\s+A\s+{re.escape(address)}\s*$", text)
+    )
+
+
+def wait_authority(query, output: Path, name: str, address: str, seconds: int = 90) -> None:
+    """Wait for a large authority zone to load before any resolver can mark it unreachable."""
+    deadline = time.monotonic() + seconds
+    while True:
+        try:
+            reply = query()
+            text = reply.stdout + reply.stderr
+            accepted = reply.returncode == 0 and valid_authoritative(reply.stdout, name, address)
+        except LabError as exc:
+            text, accepted = "Readiness command failed: " + str(exc), False
+        with output.open("a") as stream:
+            stream.write(text + "\n")
+        if accepted:
+            return
+        if time.monotonic() >= deadline:
+            raise LabError("Authority did not serve the namespaced benign name within its readiness window")
+        time.sleep(0.5)
+
+
 def verify_delegation(
     project: ProjectConfig, resolver_id: str | None = None, mode: str = "isolated-sink"
 ) -> Path:
