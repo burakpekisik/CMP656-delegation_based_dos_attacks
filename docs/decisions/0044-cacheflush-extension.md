@@ -3,6 +3,8 @@
 Status: accepted for the extension arm; every decision below is pre-declared before any native run,
 calibration or pilot of this arm. The frozen 130-pair study, the existing extension arms and their
 protocols are unchanged. Design: [CacheFlush design](../planning/cacheflush-design.md).
+Source-code evidence rule (coordinator, gate 1): line numbers come from raw files fetched with curl or a local
+clone and grepped, never from WebFetch summaries.
 Rule for this file: each decision states what was decided, the concrete reason and the evidence it rests on.
 Amendments recorded later (outcomes, re-runs, not-measurable declarations) are appended under
 "Amendments" with run ids and reasons, never edited into this text.
@@ -21,7 +23,7 @@ All commands were run against the pinned local images; nothing is assumed from m
 
 | Resolver | Native knob(s) and unit | Default (evidence) | Floor / acceptance (evidence) |
 | --- | --- | --- | --- |
-| BIND 9.18.50, 9.20.31 | `max-cache-size` (bytes; `K/M/G` or `%`) | `named -C`: 9.18 `max-cache-size 90%;` (line 101), 9.20 `max-cache-size default;` (line 99). Both are physical-memory based and far above this workload (host 15.6 GiB). | Floor 2,097,152 B, from the exact pinned tags (re-fetched 2026-12-07): `https://gitlab.isc.org/isc-projects/bind9/-/raw/v9.18.50/lib/dns/cache.c` defines `DNS_CACHE_MINSIZE 2097152U` at line 60 and clamps `if (size != 0U && size < DNS_CACHE_MINSIZE) size = DNS_CACHE_MINSIZE;` in `dns_cache_setcachesize` (lines 902-908 depending on how the fetched text is counted; the coordinator's count is 907-908); `.../v9.20.31/lib/dns/cache.c` defines it at line 55 with the clamp at lines 268-270. `named -g` at 1k and 2M both start without any log message in both versions, so the clamp is silent. The search therefore starts at the floor. The second `max-cache-size 2M;` printed by `named -C` (9.18.50 line 201, 9.20.31 line 193) belongs to the built-in `view "_bind" chaos` (9.18.50 line 197, 9.20.31 line 189), the CHAOS-class view, not to the recursive IN view; the recursive view's value is the options-level `90%` / `default`. |
+| BIND 9.18.50, 9.20.31 | `max-cache-size` (bytes; `K/M/G` or `%`) | `named -C`: 9.18 `max-cache-size 90%;` (line 101), 9.20 `max-cache-size default;` (line 99). Both are physical-memory based and far above this workload (host 15.6 GiB). | Floor 2,097,152 B, from the exact pinned tags (re-fetched 2026-12-07): `https://gitlab.isc.org/isc-projects/bind9/-/raw/v9.18.50/lib/dns/cache.c` defines `DNS_CACHE_MINSIZE 2097152U` at line 60 and clamps `if (size != 0U && size < DNS_CACHE_MINSIZE) size = DNS_CACHE_MINSIZE;` in `dns_cache_setcachesize` (lines 907-908; checked with curl+grep on the raw file, not a fetch summary); `.../v9.20.31/lib/dns/cache.c` defines it at line 55 with the clamp at lines 268-269 (same method). `named -g` at 1k and 2M both start without any log message in both versions, so the clamp is silent. The search therefore starts at the floor. The second `max-cache-size 2M;` printed by `named -C` (9.18.50 line 201, 9.20.31 line 193) belongs to the built-in `view "_bind" chaos` (9.18.50 line 197, 9.20.31 line 189), the CHAOS-class view, not to the recursive IN view; the recursive view's value is the options-level `90%` / `default`. |
 | Unbound 1.26.2 | `msg-cache-size` and `rrset-cache-size` (bytes) | 4,194,304 each (ratio 1:1), slabs 4 each. Source of the evidence: `unbound-checkconf -o msg-cache-size <file>` and `-o rrset-cache-size <file>` where `<file>` was a two-line config (`server:` with `chroot: ""` and `username: ""`), the same content the lab writes as `/lab/unbound.defaults.conf` (resolvers/unbound.py), i.e. the binary compiled-in default. The pinned klutchell image also ships its own `unbound.conf` with different values (coordinator's check: msg-cache-size 64m, rrset-cache-size 128m, prefetch yes, serve-expired yes); the lab never uses it: `resolvers/unbound.py` writes `/lab/unbound.conf` from scratch (no cache-size lines, `serve-expired: no`, `prefetch: no`). In this arm "native default" for Unbound means the lab's generated configuration with the knob unset, so the binary default 4 MiB applies, not the image's bundled file | No enforced floor found: `unbound-checkconf -o msg-cache-size` returns 1, 1024, 102400, 1048576 for configured 1, 1k, 100k, 1m. No documented floor was found; this is an absence of evidence, not a proof. Effective running values are readable with `unbound-control get_option`. The image has no shell; binaries are called directly. |
 | Knot Resolver 6.5.1 (worker 6.5.1.dev1+80609f) | `cache.size-max` (pattern `^\d+(B|K|M|G)$`) | `kresctl schema`: `100M` | Floor 8192 B verified from the binary: `size-max` 4K made `policy-loader` exit with `invalid cache size specified, it must be in range <8192, (18446744073709551615UL)>`; 1M started and `data.mdb` was 978,944 bytes (the LMDB file is slightly below the request; rounding is recorded per run). Manager `kresctl validate` accepted every value including 1B, so validation alone is not evidence of the floor. Defaults also: `cache.ttl-max` 1d, GC threshold 80 %, release 10 %. |
 | PowerDNS Recursor 5.4.9 | `recordcache.max_entries` (legacy `max-cache-entries`) and `packetcache.max_entries` (legacy `max-packetcache-entries`), entries | `--config=default`: 1,000,000 and 500,000 (ratio 0.5); both caches have 1024 shards; `recordcache.max_ttl`/`packetcache.ttl` 86400 | Value 10 was accepted and read back as the running value by `rec_control get-parameter recordcache.max_entries` and `packetcache.max_entries`; no floor message. Per-shard allocation is not documented here, so very small values are an empirical question for the control runs. |
@@ -34,16 +36,27 @@ Consequences recorded from the evidence:
 - Hickory's `moka` cache admits and evicts through a TinyLFU-style policy, not a strict LRU; this is stated from
   the library's documented behaviour and is not verified here. The result is reported as observed eviction, not
   as LRU eviction.
-- Knot's cache is an LMDB store with a separate garbage collector (`kres-cache-gc`, schema defaults: interval 1 s,
-  threshold 80 %, release 10 %), not an LRU of entries. Behaviour when the LMDB map is full, read from the
-  CZ-NIC/knot-resolver v6.0.9 sources (`lib/cache/cdb_lmdb.c`; the pinned build is 6.5.1.dev1+80609f, so this is
-  a neighbouring tag, not the pinned one): `cdb_write` aborts the transaction and returns `kr_error(ENOSPC)`
-  without retry; `lmdb_error` maps `MDB_MAP_FULL`/`MDB_TXN_FULL` to ENOSPC and logs nothing for the cache; in
-  `lib/cache/api.c` stash errors are ignored ("we ignore cache-stashing errors"). `cdb_clear` exists as a
-  separate recovery path and was not found to be called from the write functions. So a full map is expected to
-  show as new entries silently not being stored (misses) and, when the GC runs, as evictions; no log line is
-  guaranteed. Whether the pinned 6.5.1 calls a clear on ENOSPC elsewhere was not verified. Such behaviour must be
-  read from the observed hit/miss pattern and the `cache-gc` log lines, not assumed.
+- Knot's cache is an LMDB store plus a separate garbage collector (`kres-cache-gc`, run by the manager;
+  schema defaults from `kresctl schema`: interval 1 s, threshold 80 %, release 10 %), not an LRU of entries.
+  What a full LMDB map does, read from a local clone of the exact tag v6.5.1 (HEAD
+  dc7030fd6bf93e22feb52f8956477f8c55626441, the commit the lab's knot-src builds pin, ADR 0033), file
+  `lib/cache/entry_list.c`, function `cache_write_or_clear` (line 159): a failed write with ENOSPC and cache
+  usage above 90 % jumps straight to recovery (lines 170-172, comment "Cache seems overfull. Maybe kres-cache-gc
+  service doesn't work."); other write errors log `LMDB refusing writes (ignored for 5-9s)` (line 188) and are
+  ignored for 5-9 s, after which recovery runs (line 197); recovery calls `kr_cache_clear(cache)` and logs
+  `stuck cache cleared` (line 205), or logs `CRITICAL: clearing cache failed` and `abort()`s (lines 201-203). The
+  function is used by the entry writers at lines 277 and 297. `lib/cache/cdb_lmdb.c:744` carries the comment
+  "we're likely to be forced to cache clear anyway". Consequence: under a full map the Knot cache can be cleared
+  as a whole, so every warm entry vanishes at once; a Knot miss pattern may therefore reflect whole-cache
+  clearing and must never be described as LRU eviction. Presence in the pinned worker: the pinned image's
+  `kresd` is 6.5.1.dev1+80609f (commit 80609f is not resolvable from GitHub, so its source was not read);
+  `grep -a -c` on the image's `/usr/lib/libkres.so.9` (sha256
+  00ea6639b5502a0b2ef74b39d8dda9e37bca2681240a6180896ef42486a21f2a) finds `stuck cache cleared`, `LMDB refusing
+  writes`, `clearing cache failed` and `failed backend write` once each (the `kresd` binary itself contains none;
+  the image has no `strings`). So the pinned binary contains this code path, but its exact source lines for
+  80609f are not verified. How it shows up: those log lines in each phase's `containers.log` (decision 15) and an
+  all-miss pattern; every run records whether `stuck cache cleared`, `LMDB refusing writes` or `CRITICAL` occurred,
+  as secondary evidence, and the results report it.
 
 ## Decisions
 
@@ -176,7 +189,8 @@ Each decision has the form: decision; reason; evidence.
     `docker compose logs`, preflight.py `_phase` finally-block), which includes the resolver's own output for all six
     resolvers (BIND `-g` stderr, Unbound `-d`, Knot manager/cache-gc, PowerDNS loglevel 4, Hickory `-q` warnings
     and errors only). Nothing extra needs adding. Content (BIND record-limit rejections like Q05, Knot
-    cache-gc lines, resolver errors) is read as secondary evidence only; absence of a line is not evidence of absence.
+    `stuck cache cleared` / `LMDB refusing writes` / `CRITICAL` and cache-gc lines, resolver errors) is read as
+    secondary evidence only and is counted per run; absence of a line is not evidence of absence.
 16. Calibration cost bound (worst case: every size below the stop bound fails; start values from the table):
     BIND 2 MiB to 256 MiB = 8 sizes: 7 failing runs + 3 passing = 10 runs per BIND version (20 for two);
     Unbound 64 KiB to 8 MiB = 8 sizes: 10; Knot 8 KiB to 128 MiB (stop bound 2 x 100M = 200M, the largest
