@@ -292,7 +292,7 @@ def analyze_amplification(directory: Path, manifest: dict, addresses: dict) -> d
             {
                 "loopback_target": {
                     "address": loop_address,
-                    "udp_query_observation": "one resolver-namespace capture; lo packets counted once (host-incoming)",
+                    "udp_query_observation": "one resolver capture; lo packets counted once (host-incoming)",
                     "tcp_segments_to_target": loop_tcp["segments"],
                 }
             }
