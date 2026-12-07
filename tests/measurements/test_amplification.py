@@ -149,3 +149,35 @@ def test_unreceived_loopback_emission_is_a_visible_coverage_issue(tmp_path):
     assert not loaded["target_udp_corroboration"]["matched"]
     assert loaded["expansion"]["tagged_target_dns_queries_per_attack_input"] is None
     assert loaded["coverage"]["issues"]
+
+
+def test_microsecond_timestamp_inversion_does_not_reorder_a_clients_query_stream(tmp_path):
+    import dns.message
+
+    from tests.measurements.conftest import datagram
+
+    directory, manifest, addresses = _loopback_archive(tmp_path, emitted=False)
+    names = ["attack0.a-run.home.lan.", "attack1.a-run.home.lan."]
+    (directory / "workload/attack.txt").write_text("".join(n + " A\n" for n in names))
+    resolver = addresses["resolver"]
+    # The second query is captured first in the file but carries an earlier (inverted) timestamp.
+    frames = [
+        datagram(
+            dns.message.make_query(names[0], "A", id=1), addresses["attack-client"], resolver, 1, 53, 11.0
+        ),
+        datagram(
+            dns.message.make_query(names[1], "A", id=2), addresses["attack-client"], resolver, 1, 53, 10.9999
+        ),
+    ]
+    import struct
+
+    raw = b"\xd4\xc3\xb2\xa1" + struct.pack("<HHiiII", 2, 4, 0, 0, 262144, 113)
+    for stamp, data in frames:  # keep the capture (file) order; the shared helper sorts by time
+        raw += (
+            struct.pack("<IIII", int(stamp), round((stamp - int(stamp)) * 1e6), len(data), len(data)) + data
+        )
+    (directory / "evidence/resolver.pcap").write_bytes(raw)
+    # The sequence passes the immutable-prefix check in capture order; the later count check is the
+    # synthetic native output's fixed single query, proving the prefix stage no longer rejects it.
+    with pytest.raises(MeasurementError, match="counts disagree"):
+        analyze_amplification(directory, manifest, addresses)
