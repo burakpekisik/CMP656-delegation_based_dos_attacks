@@ -47,6 +47,7 @@ ARMS = {
     },
 }
 RUNTIME_INPUTS = ("lab/compose.yaml", "lab/task-affinity.c", "pyproject.toml", "uv.lock")
+ARM_BY_KIND = {spec["kind"]: name for name, spec in ARMS.items()}
 LAB_BUILD_KEYS = ("image", "kresd-sha256", "libkres-sha256")
 EXTENSION_BOUNDARIES = {
     "knot-src-extension": {
@@ -437,7 +438,7 @@ def read_protocol_snapshot(directory: Path, *, require_frozen: bool = True) -> d
         or manifest["status"] != "completed"
         or manifest["protocol_sha256"] != digest(directory / "protocol.json")
         or result["schema_version"] != 1
-        or result["kind"] != "mitigation-cost-protocol"
+        or result["kind"] not in ARM_BY_KIND
     ):
         raise ProtocolError("Protocol publication is incomplete or changed")
     identity = {k: v for k, v in result.items() if k != "protocol_id"}
@@ -451,7 +452,9 @@ def read_protocol_snapshot(directory: Path, *, require_frozen: bool = True) -> d
 def load_frozen_protocol(project: ProjectConfig, directory: Path) -> dict:
     try:
         result = read_protocol_snapshot(directory)
-        current = build_protocol(project, [Path(e["analysis"]) for e in result["capacity_evidence"]])
+        current = build_protocol(
+            project, [Path(e["analysis"]) for e in result["capacity_evidence"]], ARM_BY_KIND[result["kind"]]
+        )
         if encoded(current) != encoded(result) or result["execution_ready"] is not True:
             raise ProtocolError("Protocol is draft, stale or inconsistent with current immutable evidence")
         return result

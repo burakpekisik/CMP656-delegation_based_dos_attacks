@@ -251,3 +251,21 @@ def test_campaign_cli_inspects_progress_and_reports_bad_registration_without_tra
     )
     error = capsys.readouterr().err
     assert "Traceback" not in error and "Cannot register" in error
+
+
+def test_knot_source_extension_registers_thirty_pairs_without_touching_the_study_contract(extension_matrix):
+    project, analyses = extension_matrix
+    protocol = write_protocol(project, analyses, arm="knot-src-extension")
+    directory = module.register_campaign(project, protocol)
+    manifest, schedule, frozen = module.load_campaign(project, directory)
+    assert frozen["kind"] == "mitigation-cost-extension-protocol" and frozen["status"] == "frozen"
+    assert len(schedule["units"]) == 30 and schedule["unavailable"] == []
+    assert {u["resolver"] for u in schedule["units"]} == {"knot-6-src"}
+    assert {(u["mode"], u["profile"]) for u in schedule["units"]} == {
+        (m, p) for m in ("unsigned", "owned-signed") for p in ("default", "tightened", "relaxed")
+    }
+    assert {u["experiment"] for u in schedule["units"]} == {
+        "delegation-knot-src-study",
+        "delegation-knot-src-signed-study",
+    }
+    assert schedule["maximum_attempts_per_pair"] == 3 and not manifest["campaign_complete"]

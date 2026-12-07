@@ -15,7 +15,8 @@ from uuid import uuid4
 from dns_mitigation_lab.config import ProjectConfig, load_experiment_config
 from dns_mitigation_lab.experiments.planning import build_plan
 from dns_mitigation_lab.experiments.protocol import (
-    RECIPES,
+    ARM_BY_KIND,
+    ARMS,
     digest,
     encoded,
     inventory,
@@ -110,7 +111,8 @@ def register_campaign(project: ProjectConfig, protocol: Path, output: Path | Non
         for name in ("protocol.json", "manifest.json"):
             with (directory / "protocol" / name).open("xb") as stream:
                 stream.write((protocol / name).read_bytes())
-        plans = {name: build_plan(project, load_experiment_config(project, name)) for name in RECIPES}
+        recipes = ARMS[ARM_BY_KIND[frozen["kind"]]]["recipes"]
+        plans = {name: build_plan(project, load_experiment_config(project, name)) for name in recipes}
         selected, unavailable = combined_schedule(plans, frozen["seed"])
         if len(selected) != frozen["required_campaign_pairs"] or len({r["pair_id"] for r in selected}) != len(
             selected
@@ -178,7 +180,8 @@ def load_campaign(
         else load_frozen_protocol(project, directory / "protocol")
     )
     schedule = json.loads((directory / "schedule.json").read_text())
-    plans = {name: json.loads((directory / "plans" / (name + ".json")).read_text()) for name in RECIPES}
+    recipes = ARMS[ARM_BY_KIND[frozen["kind"]]]["recipes"]
+    plans = {name: json.loads((directory / "plans" / (name + ".json")).read_text()) for name in recipes}
     selected, unavailable = combined_schedule(plans, frozen["seed"])
     if (
         schedule["campaign_id"] != manifest["campaign_id"]

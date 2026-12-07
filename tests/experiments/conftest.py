@@ -16,13 +16,23 @@ from dns_mitigation_lab.provenance import checked_source_inventory
 @pytest.fixture
 def capacity_matrix(project, tmp_path):
     """Synthetic archive joins test protocol logic; they are not native DNS measurements."""
+    return build_matrix(project, tmp_path, "study")
+
+
+@pytest.fixture
+def extension_matrix(project, tmp_path):
+    """Synthetic capacity archives for the separate Knot source-variant arm."""
+    return build_matrix(project, tmp_path, "knot-src-extension")
+
+
+def build_matrix(project, tmp_path, arm):
     root = Path(__file__).resolve().parents[2]
     for name in ("lab/compose.yaml", "lab/task-affinity.c", "pyproject.toml", "uv.lock"):
         target = project / name
         target.parent.mkdir(parents=True, exist_ok=True)
         copy2(root / name, target)
     config = load_config(project)
-    recipe, required, parameters = module.recipe_state(config)
+    recipe, required, parameters = module.recipe_state(config, arm)
     paths = []
     for index, cell in enumerate(required):
         raw = tmp_path / "synthetic-raw" / f"attempt-{index}"
@@ -57,9 +67,22 @@ def capacity_matrix(project, tmp_path):
         native = copy.deepcopy(recipe["resolvers"][cell["resolver"]])
         native["profile"] = cell["profile"]
         native.update(cpu=0, cpu_pinning=True, workers=1, process_user="synthetic-user")
-        if cell["resolver"] == "knot-6":
+        if cell["resolver"].startswith("knot-6"):
             native["manager_version"] = "6.5.1"
-        native["native_limits"] = {k: {"value": v} for k, v in native["profiles"][cell["profile"]].items()}
+        pinned = native["profiles"][cell["profile"]]
+        native["image"] = pinned.get("image", native["image"])
+        native["native_limits"] = {
+            k: {"value": v} for k, v in pinned.items() if k not in module.LAB_BUILD_KEYS
+        }
+        if "kresd-sha256" in pinned:
+            limit = pinned.get("kr-nsaddr-limit", 5)
+            native["native_limits"]["kr-nsaddr-limit"] = {"value": limit}
+            native["source_variant"] = {
+                "kresd_sha256": pinned["kresd-sha256"],
+                "libkres_sha256": pinned["libkres-sha256"],
+                "limit_knob": "kr-nsaddr-limit",
+                "limit": limit,
+            }
         phases = []
         for name in ("idle-baseline", "loaded"):
             evidence = raw / name / "evidence"
