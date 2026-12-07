@@ -70,6 +70,30 @@ def analyze_amplification(directory: Path, manifest: dict, addresses: dict) -> d
     def target_key(packet, source, destination, message):
         return (packet.source, source, packet.destination, destination, message.id, *question(message))
 
+    # Client inputs are validated in capture (file) order: per-interface kernel timestamps can invert
+    # by microseconds, which must not reorder a single generator's sequential query stream.
+    for p in packets:
+        client = {addresses["client"]: "benign", addresses["attack-client"]: "attack"}.get(p.source)
+        if not client or p.fragmented or p.protocol != 17 or p.destination != resolver:
+            continue
+        source, destination, payload = udp(p)
+        if destination != 53:
+            continue
+        message = decode(payload)
+        if message.flags & dns.flags.QR:
+            continue
+        label, qname, qtype, qclass = scope(message)
+        if label != client:
+            raise MeasurementError("Incoming stream namespace does not match its generator address")
+        n = len(incoming[client])
+        if (
+            message.opcode() != 0
+            or n >= len(expected_questions[client])
+            or (qname, qtype, qclass) != expected_questions[client][n]
+        ):
+            raise MeasurementError("Captured input differs from its immutable query-file prefix")
+        incoming[client].append({"timestamp_ns": p.timestamp_ns, "ipv4_bytes": p.ip_length})
+
     for p, direction in sorted(zip(packets, directions, strict=True), key=lambda x: x[0].timestamp_ns):
         if loopback and p.destination == loop_address and p.source.startswith("127."):
             # The loopback interface records each packet once as host-incoming (observed natively in
@@ -127,16 +151,7 @@ def analyze_amplification(directory: Path, manifest: dict, addresses: dict) -> d
             continue
         label, qname, qtype, qclass = scope(message)
         if p.destination == resolver and destination == 53 and client:
-            if label != client:
-                raise MeasurementError("Incoming stream namespace does not match its generator address")
-            n = len(incoming[client])
-            if (
-                message.opcode() != 0
-                or n >= len(expected_questions[client])
-                or (qname, qtype, qclass) != expected_questions[client][n]
-            ):
-                raise MeasurementError("Captured input differs from its immutable query-file prefix")
-            incoming[client].append({"timestamp_ns": p.timestamp_ns, "ipv4_bytes": p.ip_length})
+            continue  # validated in capture order by the input pre-pass above
         if p.source == resolver and p.destination in upstream and destination == 53:
             role = upstream[p.destination]
             counts[role][label + ".udp"] += 1
