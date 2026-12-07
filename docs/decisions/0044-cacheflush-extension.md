@@ -261,3 +261,20 @@ archived and are cited as the trigger; the Knot search is then re-run unchanged 
 so 8,192 is recorded as a failed size with the log proof and the doubling continues. No threshold, gate or
 stop rule changed, and no attack-phase metric exists in any control run. Code: `unusable_cache_evidence` in
 `experiments/cache_calibration.py` (unit-tested).
+
+### Amendment 3 (2026-12-08, after the second Knot search, before the third)
+
+The Knot search re-run under Amendment 2 recorded 8,192 B and 16,384 B as failed sizes (native cache-open
+refusal), then at 32,768 B three consecutive runs failed with the pipeline's own "Native cache warm proof
+failed" (raw runs `20261207T210739Z-cacheflush-calibration-0fbbcbd595`, `...210806Z-...-937fba8aed`,
+`...210834Z-...-ec702d3b19`; archived search `data/pilot/processed/cacheflush-calibration/20261207T210901Z-knot-6-search.json`).
+The resolver started and answered the cold probe, but the repeated probe was not served from its cache: the
+cache cannot retain even the preflight probe answer chain at that size.
+
+Decision: three consecutive `warm proof failed` runs at the same size fail that size and the doubling
+continues; any other mix of invalid runs still aborts. Reason: the failure is the native cache-counter proof
+of the standard pipeline reporting that nothing is retained, a deterministic property of the size, but a single
+occurrence could be a fluke, hence the same three-run bound the search already uses for invalid runs and no
+immediate classification. This only moves the search past sizes that cannot work; it cannot make a size pass.
+All runs stay archived and the aborted second search is cited as the trigger. Code: `warm_proof_failed` flag
+and the `size_failed` history entry in `experiments/cache_calibration.py` (unit-tested).

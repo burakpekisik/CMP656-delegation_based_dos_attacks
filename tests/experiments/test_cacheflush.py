@@ -280,3 +280,16 @@ def test_native_cache_refusal_is_a_failed_size_only_with_log_proof(tmp_path):
     (phase / "containers.log").write_text("something else\n")
     assert cc.unusable_cache_evidence(message) is None
     assert cc.unusable_cache_evidence("other failure; phase evidence preserved at /x;") is None
+
+
+def test_three_consecutive_warm_proof_failures_fail_the_size_instead_of_aborting():
+    def run(size):
+        if size < 32768:
+            return {"valid": True, "all_hits": False}
+        return {"valid": False, "all_hits": False, "warm_proof_failed": size == 32768}
+
+    result = cc.search("knot-6", run)
+    assert result["status"] == "aborted" and "65536" in result["reason"]
+    assert {"size": 32768, "size_failed": "warm-proof-failed-3-consecutive"} in result["history"]
+    other = cc.search("knot-6", lambda size: {"valid": False, "all_hits": False, "warm_proof_failed": False})
+    assert other["status"] == "aborted" and other["history"][-1]["size"] == 8192

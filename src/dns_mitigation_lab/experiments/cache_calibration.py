@@ -89,6 +89,11 @@ def search(resolver: str, run_control) -> dict:
                 invalid_here += 1
                 invalid_total += 1
                 if invalid_here >= INFRASTRUCTURE_RETRIES:
+                    recent = history[-INFRASTRUCTURE_RETRIES:]
+                    if all(item.get("warm_proof_failed") for item in recent):
+                        # ADR 0044 amendment 3: the native cache cannot retain even the probe answer.
+                        history.append({"size": size, "size_failed": "warm-proof-failed-3-consecutive"})
+                        break
                     return {
                         "status": "aborted",
                         "reason": f"{INFRASTRUCTURE_RETRIES} invalid control runs at size {size}",
@@ -276,6 +281,12 @@ def run_and_analyze(project: ProjectConfig, resolver: str, size: int | None, pla
                 "error": "native cache refused: " + message[:200],
                 "raw": raw,
             }
-        return {"valid": False, "all_hits": False, "error": "native run failed: " + message[:300], "raw": raw}
+        return {
+            "valid": False,
+            "all_hits": False,
+            "warm_proof_failed": "Native cache warm proof failed" in message,
+            "error": "native run failed: " + message[:300],
+            "raw": raw,
+        }
     outcome = analyze_control(project, Path(info["raw"]))
     return {**outcome, "plan": info["plan"], "raw": info["raw"]}
