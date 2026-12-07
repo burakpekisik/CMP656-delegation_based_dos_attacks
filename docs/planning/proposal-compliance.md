@@ -744,3 +744,10 @@ statements are labeled 25 QPS pilot evidence. The results document adds a centra
 (historical 9.16.6/9.16.2 as a sensitivity control, 60 s versus 10 s, loopback versus sink; descriptive,
 n=5) and portable figures under `docs/results/published/extensions/`. The package build passes.
 
+
+## 2026-12-07 owner decision: no upstream submission
+
+Proposal section 3 lists offering the extended lab upstream as a planned contribution. On 2026-12-07 the
+owner decided not to submit it. The prepared material under `contrib/dnssim-extension` stays in the
+repository as documentation of the extension; no fork, push or maintainer contact took place. This
+planned contribution is therefore deliberately not fulfilled and must not be reported as completed.
