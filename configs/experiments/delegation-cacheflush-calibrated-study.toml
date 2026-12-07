@@ -1,0 +1,39 @@
+schema_version = 1
+
+[experiment]
+id = "delegation-cacheflush-calibrated-study"
+stage = "study"
+resolvers = ["bind-9.18", "bind-9.20", "unbound", "knot-6", "powerdns", "hickory"]
+profiles = ["default"]
+scenario = "cacheflush-calibrated-cache"
+target_mode = "isolated-sink"
+dnssec_mode = "unsigned"
+
+# CacheFlush extension arm, calibrated-cache cells (ADR 0044 decision 7 and amendments 1 to 3). Every value is
+# 2 x the smallest size that kept all 100 warm names cached in three consecutive control-only runs; the
+# searches are archived under data/pilot/processed/cacheflush-calibration/ (search ids in the ADR results).
+# Native units differ per resolver (bytes, entries, responses) and are never compared across resolvers.
+[workload]
+attack_qps = [1000]
+benign_qps = 10
+duration_seconds = 10
+
+[cache.values."bind-9.18"]
+max-cache-size = 4194304
+
+[cache.values."bind-9.20"]
+max-cache-size = 4194304
+
+[cache.values.unbound]
+msg-cache-size = 131072
+rrset-cache-size = 131072
+
+[cache.values."knot-6"]
+"cache.size-max" = 262144
+
+[cache.values.powerdns]
+"recordcache.max_entries" = 2048
+"packetcache.max_entries" = 1024
+
+[cache.values.hickory]
+response_cache_size = 512
