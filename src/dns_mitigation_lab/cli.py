@@ -164,6 +164,9 @@ def main(argv: list[str] | None = None) -> int:
     cache_cal.add_argument("--root", type=Path, default=Path.cwd())
     cache_cal.add_argument("--resolver", choices=tuple(CACHE_KNOBS), required=True)
     cache_cal.add_argument("--size", type=int, help="Run one control at this size, no search")
+    cache_cal.add_argument(
+        "--default-cache", action="store_true", help="One smoke control, all cache knobs unset"
+    )
     cache_cal.add_argument("--analyze", type=Path, help="Re-evaluate one archived control run offline")
     cache_cal.add_argument("--plan-dir", type=Path, default=Path(".tmp/cacheflush/plans"))
     workload = commands.add_parser("workload", help="Materialize namespaced original dnssim inputs")
@@ -261,7 +264,7 @@ def main(argv: list[str] | None = None) -> int:
                 plan_dir = args.plan_dir if args.plan_dir.is_absolute() else project.root / args.plan_dir
                 if args.analyze:
                     print(json.dumps(cc.analyze_control(project, args.analyze), indent=2))
-                elif args.size:
+                elif args.size or args.default_cache:
                     outcome = cc.run_and_analyze(project, args.resolver, args.size, plan_dir)
                     print(json.dumps(outcome, indent=2))
                 else:

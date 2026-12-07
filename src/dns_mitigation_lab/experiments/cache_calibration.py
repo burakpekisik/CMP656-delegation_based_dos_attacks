@@ -126,12 +126,13 @@ def wait_for_memory(minimum_kib: int = MINIMUM_AVAILABLE_MEMORY_KIB, *, timeout:
         time.sleep(30)
 
 
-def control_run(project: ProjectConfig, resolver: str, size: int, plan_dir: Path) -> dict:
+def control_run(project: ProjectConfig, resolver: str, size: int | None, plan_dir: Path) -> dict:
     """Execute one control-only baseline run natively (serialized under the shared lab lock)."""
     experiment = load_experiment_config(project, RECIPE)
     plan = build_plan(project, experiment)
     unit = next(u for u in plan["schedule"] if u["resolver"] == resolver and u["repetition"] == 1)
-    unit["cache_setting"]["knobs"] = knobs_for(resolver, size)
+    # size None is the smoke control: every cache knob stays unset (native default cache).
+    unit["cache_setting"]["knobs"] = {} if size is None else knobs_for(resolver, size)
     plan_dir.mkdir(parents=True, exist_ok=True)
     plan_path = plan_dir / (plan["plan_id"] + ".json")
     with plan_path.open("x") as stream:
@@ -231,7 +232,7 @@ def analyze_control(project: ProjectConfig, raw: Path) -> dict:
         return {"valid": False, "all_hits": False, "error": f"{type(exc).__name__}: {exc}", "raw": str(raw)}
 
 
-def run_and_analyze(project: ProjectConfig, resolver: str, size: int, plan_dir: Path) -> dict:
+def run_and_analyze(project: ProjectConfig, resolver: str, size: int | None, plan_dir: Path) -> dict:
     """One archived control run plus its gate evaluation; native failures are retained as invalid runs."""
     from dns_mitigation_lab.lab.smoke import LabError
 

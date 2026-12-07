@@ -104,7 +104,10 @@ def run_warmup(context: dict) -> dict:
         "queries": parsed,
     }
     (evidence / "warmup.json").write_text(json.dumps(warmup, indent=2) + "\n")
-    upstream = {context["addresses"][k]: k for k in ("root", "authority", "sink")}
+    upstream = {context["addresses"][k]: k for k in ("root", "authority")}
+    if bundle["target_policy"].get("sink_address"):
+        # The preparation address table has no sink; the hashed workload manifest names the lab-owned one.
+        upstream[bundle["target_policy"]["sink_address"]] = "sink"
     queries = upstream_queries(evidence / "warmup.pcap", context["addresses"]["resolver"], upstream)
     verdict = check_warmup(spec, warmup, queries)
     if verdict["status"] != "passed":
