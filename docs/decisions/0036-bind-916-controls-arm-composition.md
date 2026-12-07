@@ -29,11 +29,22 @@ Late-reply ICMP and the bounded control-plane wait (ADR 0035) apply to this arm 
 ## Amendment (2026-12-07): 9.16.2 owned-signed is not measurable either
 
 During collection a planned pair for 9.16.2 owned-signed (repetition 4) failed all three attempts
-because the named process stopped serving or answering control commands under load: an rndc
-`recursing` read timed out, the socket snapshot found no live DNS listeners, and an rndc `status`
-call timed out after 3 s. This is the resolver's own behaviour under load, not a Docker/host fault
-(other pairs ran cleanly on the same host), and no validity criterion was weakened. All attempts and
-the single valid 9.16.2 signed pair are retained and reported descriptively.
+under load. Retained raw evidence (named log, control-channel replies, quiescence socket/native
+samples, cleanup log) shows named did not crash in any attempt. There is no assertion, abort or
+fatal line in any log, named answered rndc `recursing` until the end of each log, the container was
+stopped only by the harness cleanup, and attack queries were still pending in the last native
+samples. Per attempt:
+
+- rndc `cat /tmp/named.recursing` via docker exec timed out after 0.12 s (named alive).
+- The last quiescence socket sample showed no UDP :53 listener while the TCP :53 listeners stayed
+  and the UDP table held about 16,100 sockets; the previous sample still had both (alive, UDP
+  listener momentarily absent; cause not established).
+- rndc `status` timed out after 3 s although named had answered `recursing` seconds earlier
+  (alive but slow on the control plane).
+
+So the cell fails the control-plane and listener validity checks (hung or slow, alive), not by a
+crash; no CVE mapping is claimed. A fourth failed attempt elsewhere was a 0.36 s docker-exec
+timeout in the socket-table probe; its pair later succeeded. No validity criterion was weakened.
 
 The cell is declared not measurable under the validity rules. The remaining four cells (9.16.6 and
 9.16.33, unsigned and signed; 20 pairs) are completed by a finite continuation
