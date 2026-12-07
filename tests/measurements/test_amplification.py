@@ -78,7 +78,7 @@ def test_namespace_scope_includes_ns_target_tlds_without_substring_false_matches
     assert namespace(name, "b-run", "a-run") == expected
 
 
-def _loopback_archive(tmp_path, *, received=True):
+def _loopback_archive(tmp_path, *, received=True, emitted=True):
     import dns.message
 
     from tests.measurements.conftest import datagram, native_output, pcap
@@ -105,7 +105,8 @@ def _loopback_archive(tmp_path, *, received=True):
     def with_type(frame, kind):
         return frame[0], kind.to_bytes(2, "big") + frame[1][2:]
 
-    frames.append(with_type(out, 4))
+    if emitted:
+        frames.append(with_type(out, 4))
     if received:
         frames.append(with_type(host, 0))
     pcap(directory / "evidence/resolver.pcap", frames)
@@ -120,6 +121,14 @@ def _loopback_archive(tmp_path, *, received=True):
     }
     addresses = {k: v for k, v in ADDR.items() if k != "sink"}
     return directory, manifest, addresses
+
+
+def test_original_loopback_packets_seen_once_as_host_incoming_are_counted_once(tmp_path):
+    directory, manifest, addresses = _loopback_archive(tmp_path, emitted=False)
+    loaded = analyze_amplification(directory, manifest, addresses)
+    assert loaded["upstream_dns_queries"]["loopback"]["attack.udp"] == 1
+    assert loaded["target_udp_corroboration"]["matched"] is True
+    assert loaded["expansion"]["tagged_target_dns_queries_per_attack_input"] == 1
 
 
 def test_original_loopback_targets_use_one_capture_with_emitted_received_cross_check(tmp_path):
@@ -140,3 +149,35 @@ def test_unreceived_loopback_emission_is_a_visible_coverage_issue(tmp_path):
     assert not loaded["target_udp_corroboration"]["matched"]
     assert loaded["expansion"]["tagged_target_dns_queries_per_attack_input"] is None
     assert loaded["coverage"]["issues"]
+
+
+def test_microsecond_timestamp_inversion_does_not_reorder_a_clients_query_stream(tmp_path):
+    import dns.message
+
+    from tests.measurements.conftest import datagram
+
+    directory, manifest, addresses = _loopback_archive(tmp_path, emitted=False)
+    names = ["attack0.a-run.home.lan.", "attack1.a-run.home.lan."]
+    (directory / "workload/attack.txt").write_text("".join(n + " A\n" for n in names))
+    resolver = addresses["resolver"]
+    # The second query is captured first in the file but carries an earlier (inverted) timestamp.
+    frames = [
+        datagram(
+            dns.message.make_query(names[0], "A", id=1), addresses["attack-client"], resolver, 1, 53, 11.0
+        ),
+        datagram(
+            dns.message.make_query(names[1], "A", id=2), addresses["attack-client"], resolver, 1, 53, 10.9999
+        ),
+    ]
+    import struct
+
+    raw = b"\xd4\xc3\xb2\xa1" + struct.pack("<HHiiII", 2, 4, 0, 0, 262144, 113)
+    for stamp, data in frames:  # keep the capture (file) order; the shared helper sorts by time
+        raw += (
+            struct.pack("<IIII", int(stamp), round((stamp - int(stamp)) * 1e6), len(data), len(data)) + data
+        )
+    (directory / "evidence/resolver.pcap").write_bytes(raw)
+    # The sequence passes the immutable-prefix check in capture order; the later count check is the
+    # synthetic native output's fixed single query, proving the prefix stage no longer rejects it.
+    with pytest.raises(MeasurementError, match="counts disagree"):
+        analyze_amplification(directory, manifest, addresses)
