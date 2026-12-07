@@ -359,10 +359,7 @@ def inspect_capacity(
                 or observed["image"] != pinned["image"]
                 or variant.get("limit_knob") != "hickory-glueless-follow"
                 or observed["native_limits"]["MAX_GLUELESS_FOLLOW"]["value"] != variant["limit"]
-                or (
-                    cell["profile"] != "default"
-                    and variant["limit"] != pinned["hickory-glueless-follow"]
-                )
+                or (cell["profile"] != "default" and variant["limit"] != pinned["hickory-glueless-follow"])
             ):
                 reasons.append(phase["phase"] + ":lab-build-identity-differs")
         elif variant is not None:
