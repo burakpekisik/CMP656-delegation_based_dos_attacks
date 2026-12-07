@@ -215,7 +215,8 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
         if native["id"] != unit["resolver"] or native["profile"] != unit["profile"]:
             raise AnalysisError("Archived native selection differs from the plan")
         pinned = plan["resolvers"][unit["resolver"]]
-        if any(native[k] != pinned[k] for k in ("version", "image", "platform")):
+        expected_image = pinned["profiles"][unit["profile"]].get("image", pinned["image"])
+        if any(native[k] != pinned[k] for k in ("version", "platform")) or native["image"] != expected_image:
             raise AnalysisError("Archived native build differs from the pinned selection")
         dnssec = None
         if policy is not None:

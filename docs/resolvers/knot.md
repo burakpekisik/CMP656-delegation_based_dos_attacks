@@ -83,3 +83,17 @@ in `cache-before.txt` / `cache-after.txt`. See [ADR 0006](../decisions/0006-knot
 
 Knot intervention scope is explicitly default-only under [ADR 0023](../decisions/0023-default-only-knot-intervention.md). Unsupported profiles stay visible; the literal three-profile
 coverage gap is disclosed. All other native selections retain their own budget sweeps.
+
+## Lab-built KR_ITER_LIMIT variants (extension arm)
+
+The extension resolver `knot-6-src` ([ADR 0033](../decisions/0033-source-built-knot-budget-variants.md))
+uses `lab/knot/Dockerfile` to rebuild kresd, libkres and modules from the v6.5.1 tag over the pinned
+official image. Default 100 (unmodified control), tightened 50, relaxed 400. These are lab builds,
+not factory binaries; the official `knot-6` cells and the frozen study are unchanged. Each image
+carries `/usr/share/knot-resolver-lab-provenance` (source commit, patched define, objdump compare
+immediate in `qr_task_step`, package versions, logs, hash manifest). The adapter verifies the kresd
+sha256, commit, define and compare immediate before measurement. Apt packages are not version-pinned;
+exact build package versions are recorded in `build-packages.txt` instead. Kresd binaries rebuilt
+twice were byte-identical. Build the images with
+`docker build -f lab/knot/Dockerfile --build-arg ITER_LIMIT=<n> -t cmp656/knot-src:<profile> lab/knot`
+and tag them `cmp656/knot-src-<profile>:lab`; the toml pins the local image IDs.

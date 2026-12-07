@@ -686,3 +686,15 @@ corrupt/stale artifacts and pilot exclusion. They are not native observations. R
 start no DNS; native study dispatch/recovery, campaign-wide kernel equality, actual minimum-five
 repetitions and aggregate reports remain. See [checkpoints](../experiments/campaign-checkpoints.md)
 and [ADR0027](../decisions/0027-immutable-study-registration-and-checkpoints.md).
+
+## Knot source-built budget variants (extension, 2026-12-07)
+
+Proposal requirement: default/tightened/relaxed limits per resolver. ADR0033 adds lab-built Knot
+v6.5.1 workers varying only `KR_ITER_LIMIT` (100/50/400) as an extension arm. Evidence: smoke checks
+for official knot-6 and the three variants pass with equivalent configuration/cache behaviour;
+a separate `knot-src-extension` protocol arm (six cells) leaves the 26-cell study contract intact.
+Twelve capacity pilot pairs (25 and 1,000 QPS, unsigned and signed, one per profile) completed and
+were analyzed under `data/pilot`. At 25 QPS all profiles show about 5.8 tagged upstream queries per
+attack input, so `KR_ITER_LIMIT` is not shown binding; another guard (probably the no-NS-address limit)
+appears dominant. Remaining: decision on a second knob, extension capacity freeze, registration and
+repetitions. Official image and these lab builds must not be pooled.
