@@ -11,6 +11,12 @@ comparable in purpose to the native BIND/Unbound knobs. The current adapter supp
 and rejects `tightened`/`relaxed`. UDP response rate limiting addresses a different mechanism; it
 must not be silently substituted and described as a delegation query-budget sweep.
 
+Extension (2026-12-07): the controlled source-built variants named below were built and collected
+(ADR 0033, 30 of 30 pairs): lab-built Knot 6.5.1 varying compile-time `KR_COUNT_NO_NSADDR_LIMIT`
+(default 5, tightened 2, relaxed 20). They are not factory binaries and do not replace the default-only
+official-image result; the `KR_ITER_LIMIT` knob proved non-binding. See
+[extension results](results/extension-arms-2026-12-07.md).
+
 Reopen criteria: inspect the pinned worker's source and documented control interfaces for a
 suitable native intervention. If none exists, explicitly refine the protocol with a default-only Knot
 comparison plus clearly scoped alternative mitigation experiments, or justify controlled source-built
@@ -67,6 +73,12 @@ The pinned root zone has `* IN A 127.0.0.89`.
 Consequently, out-of-zone NS names in the original referral workload receive that loopback address.
 The default materializer preserves that record. The separate opt-in `isolated-sink` treatment now
 remaps only this wildcard to a fixed lab-owned address; it does not alter the original source checkout.
+
+Extension (2026-12-07): the original-loopback topology was collected as a separate arm (ADR 0037, 13
+unsigned cells, 65 of 65 pairs). BIND and Unbound emit no tagged target traffic at full load; PowerDNS and
+Knot do, as self-directed attempts. Knot's full-load emission differs from the single-referral diagnostic
+and is unexplained. The sink treatment stays the primary study; the loopback arm and a 60 s sensitivity
+arm (ADR 0038) are comparisons, not replacements.
 
 The [bounded loopback audit](experiments/loopback-audit.md) now verifies the current default-profile
 listeners and transport in isolated resolver namespaces. BIND binds assigned loopback address

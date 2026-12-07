@@ -716,3 +716,20 @@ kernel observations. Remaining gap: native pilots and collection.
 Proposal windows are short controlled sends; ADR 0038 adds a 60 s six-pass sensitivity arm (13
 unsigned cells, 65 pairs) with per-pass fresh namespaces. Remaining gap: native pilots and
 collection.
+
+## 2026-12-07 extension arms: collected results and remaining gaps
+
+Rechecked against `.tmp/proposal-extracted.txt` (original PDF text). Proposal items now addressed beyond the
+130-pair study: default/tightened/relaxed limits for Knot through lab-built source variants (ADR0033, 30 of
+30 pairs, not factory binaries); the original BIND 9.16.2, 9.16.6 and 9.16.33 variants as historical
+controls (ADR0034/0036, 20 of 20 measurable pairs; 9.16.2 unsigned and owned-signed declared not measurable
+under the unchanged validity rules, evidence retained, named alive but unresponsive rather than crashed);
+the original loopback-address topology (ADR0037, 65 of 65 pairs) alongside the isolated-sink primary
+treatment; and a 60 s six-pass sensitivity window (ADR0038, 65 of 65 pairs). Late-reply ICMP is a separate
+client failure (ADR0035). Results: [extension arms](../results/extension-arms-2026-12-07.md).
+
+Remaining gaps: Knot factory-image tightened/relaxed profiles stay unavailable (ADR0023); the BIND 9.16.2
+controls are descriptive only; Knot's loopback emission under full load is unexplained; windows are bounded,
+quiescence is sampled, hardware is a VM, loopback counts are self-directed. Hickory and CacheFlush remain
+optional extensions that were not started. Upstream contribution material is prepared but not sent.
+

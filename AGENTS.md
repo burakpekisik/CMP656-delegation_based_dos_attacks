@@ -19,6 +19,11 @@ Rejected attempts, unavailable Knot profiles and interpretation limits remain vi
 native worker needs resuming for this completed study. The paragraphs below retain historical
 implementation milestones; their earlier pending/draft statements are not the current result.
 
+Extension arms (2026-12-07, separate from the 130-pair study): lab-built Knot source variants (30 pairs),
+historical BIND 9.16 controls (20 pairs; 9.16.2 not measurable), original-loopback topology (65 pairs) and a
+60 s six-pass sensitivity arm (65 pairs). Read [extension results](docs/results/extension-arms-2026-12-07.md),
+ADR 0033 to 0038 and their limits (self-directed loopback targets; Knot loopback emission unexplained).
+
 Implement Ali Burak Pekışık's CMP656 proposal, **Delegation-Based Amplification Attacks on DNS
 Recursive Resolvers: A 2026 Cross-Version and Cross-Implementation Measurement Study**.
 The main contribution is the cost of resolver mitigations to legitimate clients, measured alongside
