@@ -1,6 +1,7 @@
 """Validate native client completions against expected answers at the client network boundary."""
 
 import statistics
+import struct
 from collections import Counter, defaultdict, deque
 from pathlib import Path
 
@@ -55,6 +56,43 @@ def answer_kind(message, qname: str, expected: str) -> str:
     return "valid-expected-answer"
 
 
+def late_reply_icmp(packet, resolver_ip: str, client_ip: str) -> dict:
+    """Accept only a complete ICMP port-unreachable quoting a resolver reply to this client."""
+    payload = packet.payload
+    if packet.fragmented or len(payload) < 8 + 20 or payload[0] != 3 or payload[1] != 3:
+        raise MeasurementError("Unsupported client ICMP message")
+    quoted = payload[8:]
+    ihl = (quoted[0] & 15) * 4
+    if quoted[0] >> 4 != 4 or ihl < 20 or len(quoted) < ihl + 8 or quoted[9] != 17:
+        raise MeasurementError("Unsupported client ICMP quotation")
+    source = ".".join(str(b) for b in quoted[12:16])
+    destination = ".".join(str(b) for b in quoted[16:20])
+    sport, dport, length, _ = struct.unpack("!HHHH", quoted[ihl : ihl + 8])
+    datagram = quoted[ihl + 8 :]
+    if source != resolver_ip or destination != client_ip or sport != 53 or len(datagram) != length - 8:
+        raise MeasurementError("Client ICMP does not quote a complete resolver reply to this client")
+    message = decode(datagram)
+    q = question(message)
+    if not message.flags & dns.flags.QR:
+        raise MeasurementError("Client ICMP quotes a DNS query, not a reply")
+    return {"port": dport, "id": message.id, "qname": q[0], "ns": packet.timestamp_ns}
+
+
+def match_late_reply_icmp(icmp: list[dict], late_replies: list[dict]) -> int:
+    """One-to-one match to captured replies that arrived after the deadline; anything else is invalid."""
+    available = list(late_replies)
+    for item in icmp:
+        for reply in available:
+            if (reply["port"], reply["id"], reply["qname"]) == (item["port"], item["id"], item["qname"]) and (
+                reply["ns"] <= item["ns"]
+            ):
+                available.remove(reply)
+                break
+        else:
+            raise MeasurementError("Client ICMP matches no captured late resolver reply")
+    return len(icmp)
+
+
 def analyze_client(directory: Path, resolver_ip: str, client_ip: str, *, timeout_seconds=2) -> dict:
     native = parse_dnsperf((directory / "events/benign/stdout.txt").read_text())
     names = [line.split()[0].lower() for line in (directory / "workload/benign.txt").read_text().splitlines()]
@@ -63,11 +101,15 @@ def analyze_client(directory: Path, resolver_ip: str, client_ip: str, *, timeout
     by_id = defaultdict(list)
     last_name = {}
     malformed, unmatched, duplicates, late = 0, 0, 0, 0
+    icmp, late_replies = [], []
     for frame in sorted(read_pcap(directory / "evidence/benign.pcap"), key=lambda frame: frame.timestamp_ns):
         packet = ipv4(frame)
         outgoing = packet.source == client_ip and packet.destination == resolver_ip
         incoming = packet.source == resolver_ip and packet.destination == client_ip
         if not (outgoing or incoming):
+            continue
+        if packet.protocol == 1 and outgoing:
+            icmp.append(late_reply_icmp(packet, resolver_ip, client_ip))
             continue
         if packet.protocol != 17:
             raise MeasurementError("Client DNS exercise requires exclusively UDP peer traffic")
@@ -120,6 +162,9 @@ def analyze_client(directory: Path, resolver_ip: str, client_ip: str, *, timeout
                 raise MeasurementError("Ambiguous reused endpoint/DNS-ID/question")
             if not live:
                 late += 1
+                late_replies.append(
+                    {"port": destination, "id": message.id, "qname": q[0], "ns": packet.timestamp_ns}
+                )
                 continue
             item = live[0]
             if item["response"] is not None:
@@ -130,6 +175,7 @@ def analyze_client(directory: Path, resolver_ip: str, client_ip: str, *, timeout
                 "rcode": dns.rcode.to_text(message.rcode()),
                 "kind": answer_kind(message, item["qname"], expected),
             }
+    late_icmp = match_late_reply_icmp(icmp, late_replies)
     if len(requests) != native["sent"]:
         raise MeasurementError("Client capture/native sent counts differ")
     responses = defaultdict(deque)
@@ -168,6 +214,10 @@ def analyze_client(directory: Path, resolver_ip: str, client_ip: str, *, timeout
         else:
             failures[response["kind"]] += 1
     failures["timeout"] = native["lost"]
+    if late_icmp:
+        # Matched ICMP proves the reply reached the closed client socket after the deadline.
+        failures["timeout"] -= late_icmp
+        failures["late_reply_after_deadline"] = late_icmp
     return {
         "status": "validated-bounded-client-observations",
         "campaign_valid": False,
@@ -188,6 +238,7 @@ def analyze_client(directory: Path, resolver_ip: str, client_ip: str, *, timeout
         ),
         "valid_expected_answers": len(samples),
         "valid_answer_success_rate": len(samples) / native["sent"],
+        **({"late_reply_icmp_matched": late_icmp} if late_icmp else {}),
         "failures": dict(failures),
         "malformed_response_packets": malformed,
         "unmatched_response_packets": unmatched,

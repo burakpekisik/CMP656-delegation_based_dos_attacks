@@ -259,3 +259,46 @@ def test_capture_quiet_interval_keeps_all_three_points_and_rejects_clock_gaps(mo
         if mode == "fin":
             assert checked["tcp_close_ack_records_after_candidate"]["resolver"] == 1
         assert not checked["campaign_valid"] and checked["outstanding_work_drain"] == "not-verified"
+
+
+def control_context():
+    class Adapter:
+        control_plane_wait_seconds = 60
+
+        @staticmethod
+        def control_command(action):
+            return ["rndc", action]
+
+    return {"containers": {"resolver": {"Id": "abc"}}, "adapter": Adapter(), "env": {}}
+
+
+def test_control_plane_wait_logs_every_attempt_and_stops_at_the_first_answer(monkeypatch):
+    calls = []
+
+    def checked(command, **kwargs):
+        calls.append(command)
+        if len(calls) < 3:
+            raise module.LabError("timed out after 3 seconds")
+        return "ok"
+
+    monkeypatch.setattr(module, "_checked", checked)
+    monkeypatch.setattr(module.time, "sleep", lambda _: None)
+    result = module.wait_for_control_plane(control_context(), 60)
+    assert result["status"] == "answered" and [a["status"] for a in result["attempts"]] == [
+        "failed",
+        "failed",
+        "answered",
+    ]
+    assert all(a["end_monotonic_ns"] >= a["start_monotonic_ns"] for a in result["attempts"])
+
+
+def test_control_plane_wait_that_never_answers_is_unresponsive_after_the_bound(monkeypatch):
+    def checked(command, **kwargs):
+        raise module.LabError("timed out")
+
+    clock = iter(range(0, 10**12, 25 * 10**9))
+    monkeypatch.setattr(module, "_checked", checked)
+    monkeypatch.setattr(module.time, "sleep", lambda _: None)
+    monkeypatch.setattr(module.time, "monotonic_ns", lambda: next(clock))
+    result = module.wait_for_control_plane(control_context(), 60)
+    assert result["status"] == "unresponsive" and len(result["attempts"]) >= 1

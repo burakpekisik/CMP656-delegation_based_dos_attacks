@@ -188,3 +188,68 @@ def test_native_parser_rejects_truncated_statistics_and_unaccounted_completions(
     ):
         with pytest.raises(MeasurementError):
             parse_dnsperf(broken)
+
+
+def icmp_frame(reply_frame, stamp, *, kind=3, code=3, cut=None, source=CLIENT):
+    """Client->resolver ICMP quoting the given resolver->client reply frame (IP header onward)."""
+    quoted = reply_frame[1][16:]
+    if cut is not None:
+        quoted = quoted[:cut]
+    payload = struct.pack("!BBHI", kind, code, 0, 0) + quoted
+
+    def ip(x):
+        return bytes(int(part) for part in x.split("."))
+
+    header = struct.pack(
+        "!BBHHHBBH4s4s", 0x45, 0, len(payload) + 20, 0, 0, 64, 1, 0, ip(source), ip(RESOLVER)
+    )
+    return stamp, b"\0" * 14 + b"\x08\0" + header + payload
+
+
+def late_scenario(tmp_path, mutate=None):
+    q = query("b1.test.home.lan.", 7)
+    reply = frame(response(q), 13.5, reply=True)  # 2.5 s after the query: past the 2 s deadline
+    frames = [frame(q, 11), reply, icmp_frame(reply, 13.5001)]
+    if mutate:
+        frames = mutate(frames, reply)
+    return evidence(tmp_path, [q], frames, [])
+
+
+def test_matched_icmp_for_a_late_reply_is_a_separate_legitimate_failure(tmp_path):
+    result = analyze_client(late_scenario(tmp_path), RESOLVER, CLIENT)
+    assert result["failures"] == {"late_reply_after_deadline": 1, "timeout": 0}
+    assert result["late_reply_icmp_matched"] == 1 and result["valid_expected_answers"] == 0
+    assert result["late_response_packets"] == 1 and result["native_lost"] == 1
+
+
+@pytest.mark.parametrize("case", ["wrong-id", "truncated", "wrong-code", "no-late-reply"])
+def test_unmatched_foreign_or_truncated_icmp_stays_invalid(tmp_path, case):
+    def mutate(frames, reply):
+        if case == "wrong-id":
+            other = frame(response(query("b1.test.home.lan.", 8)), 13.5, reply=True)
+            return [frames[0], reply, icmp_frame(other, 13.5001)]
+        if case == "truncated":
+            return [frames[0], reply, icmp_frame(reply, 13.5001, cut=40)]
+        if case == "wrong-code":
+            return [frames[0], reply, icmp_frame(reply, 13.5001, code=1)]
+        return [frames[0], icmp_frame(reply, 13.5001)]  # ICMP without any captured reply
+
+    with pytest.raises(MeasurementError):
+        analyze_client(late_scenario(tmp_path, mutate), RESOLVER, CLIENT)
+
+
+def test_traffic_without_icmp_keeps_the_archived_output_shape(tmp_path):
+    q = query("b0.test.home.lan.", 1)
+    frames = [frame(q, 10), frame(response(q), 10.005, reply=True)]
+    result = analyze_client(
+        evidence(tmp_path, [q], frames, [("NOERROR", "b0.test.home.lan.", 0.01)]), RESOLVER, CLIENT
+    )
+    assert "late_reply_icmp_matched" not in result and "late_reply_after_deadline" not in result["failures"]
+
+
+def test_icmp_from_a_foreign_address_is_outside_the_client_boundary_and_never_counts(tmp_path):
+    def mutate(frames, reply):
+        return [frames[0], reply, icmp_frame(reply, 13.5001, source="172.30.56.99")]
+
+    result = analyze_client(late_scenario(tmp_path, mutate), RESOLVER, CLIENT)
+    assert result["failures"] == {"timeout": 1} and "late_reply_icmp_matched" not in result

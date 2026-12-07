@@ -67,6 +67,48 @@ def poll_idle(sample, *, policy: dict | None = None) -> dict:
     raise LabError("Native/kernel quiescence deadline exceeded; partial rounds retained")
 
 
+def wait_for_control_plane(context: dict, seconds: float, *, gap_seconds: float = 1.0) -> dict:
+    """Bounded, fully logged wait for a still-busy resolver's native control plane (historical arm only).
+
+    Every attempt keeps its wall and monotonic brackets. This does not relax any quiescence rule: the
+    normal sampled idle policy starts only after the control plane has answered.
+    """
+    attempts = []
+    start = time.monotonic_ns()
+    deadline = start + round(seconds * 1e9)
+    command = [
+        "docker",
+        "exec",
+        context["containers"]["resolver"]["Id"],
+        *context["adapter"].control_command("status"),
+    ]
+    while True:
+        entry = {
+            "attempt": len(attempts),
+            "start_wall_ns": time.time_ns(),
+            "start_monotonic_ns": time.monotonic_ns(),
+        }
+        remaining = (deadline - time.monotonic_ns()) / 1e9
+        try:
+            _checked(command, env=context["env"], timeout=max(0.5, min(3, remaining)))
+            entry["status"] = "answered"
+        except (LabError, OSError) as exc:
+            entry.update(status="failed", error=str(exc))
+        entry.update(end_wall_ns=time.time_ns(), end_monotonic_ns=time.monotonic_ns())
+        attempts.append(entry)
+        if entry["status"] == "answered":
+            break
+        if time.monotonic_ns() >= deadline:
+            break
+        time.sleep(min(gap_seconds, max(0, (deadline - time.monotonic_ns()) / 1e9)))
+    return {
+        "status": "answered" if attempts[-1]["status"] == "answered" else "unresponsive",
+        "maximum_wait_seconds": seconds,
+        "waited_seconds": (time.monotonic_ns() - start) / 1e9,
+        "attempts": attempts,
+    }
+
+
 def observe_quiescence(context: dict) -> dict:
     root = context["directory"] / "evidence/quiescence"
     root.mkdir()
@@ -132,6 +174,11 @@ def observe_quiescence(context: dict) -> dict:
         return item
 
     try:
+        wait = getattr(context["adapter"], "control_plane_wait_seconds", 0)
+        if wait:
+            state["control_plane_wait"] = wait_for_control_plane(context, wait)
+            if state["control_plane_wait"]["status"] != "answered":
+                raise LabError("control-plane unresponsive after load")
         state.update(poll_idle(sample))
         return state
     except BaseException as exc:

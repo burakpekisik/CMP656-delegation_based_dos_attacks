@@ -179,6 +179,9 @@ LIMIT_NAMES = ("max-recursion-queries", "max-query-count", "recursive-clients")
 class HistoricalBindAdapter(BindAdapter):
     """Default-only BIND 9.16 controls with explicit binaries and limits that may not exist yet."""
 
+    # A flooded historical resolver may stay busy after load; wait is explicit, bounded and logged.
+    control_plane_wait_seconds = 60
+
     def __init__(self, config: ResolverConfig, profile: str = "default"):
         if profile != "default" or set(config.profiles) != {"default"}:
             raise ConfigError("Historical BIND 9.16 controls support only the default profile")
