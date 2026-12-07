@@ -10,6 +10,7 @@ from pathlib import Path
 
 from dns_mitigation_lab.config import (
     EXTENSION_RESOLVERS,
+    HICKORY_RESOLVERS,
     HISTORICAL_RESOLVERS,
     STUDY_RESOLVERS,
     ProjectConfig,
@@ -72,10 +73,28 @@ ARMS = {
         "resolvers": EXTENSION_RESOLVERS,
         "cells": 6,
     },
+    "hickory-extension": {
+        "kind": "mitigation-cost-hickory-protocol",
+        "recipes": ("delegation-hickory-study", "delegation-hickory-src-study"),
+        "resolvers": HICKORY_RESOLVERS,
+        "recipe_resolvers": {
+            "delegation-hickory-study": ("hickory",),
+            "delegation-hickory-src-study": ("hickory-src",),
+        },
+        # Owned-signed is not measurable on 0.26.4 (wildcard NSEC proof, ADR 0039).
+        "modes": {"unsigned"},
+        "cells": 4,
+    },
 }
 RUNTIME_INPUTS = ("lab/compose.yaml", "lab/task-affinity.c", "pyproject.toml", "uv.lock")
 ARM_BY_KIND = {spec["kind"]: name for name, spec in ARMS.items()}
-LAB_BUILD_KEYS = ("image", "kresd-sha256", "libkres-sha256")
+LAB_BUILD_KEYS = (
+    "image",
+    "kresd-sha256",
+    "libkres-sha256",
+    "hickory-sha256",
+    "hickory-glueless-follow",
+)
 EXTENSION_BOUNDARIES = {
     "sixty-second-sensitivity": {
         "duration": (
@@ -99,6 +118,13 @@ EXTENSION_BOUNDARIES = {
         "bind": (
             "historical dnssim BIND 9.16 reproduction controls, default profile only (ADR0034); "
             "late-reply ICMP is a separate client failure (ADR0035); 9.16.2 unsigned not measurable"
+        )
+    },
+    "hickory-extension": {
+        "hickory": (
+            "official image `hickory` (default only) and lab-built v0.26.4 `hickory-src` varying "
+            "compile-time MAX_GLUELESS_FOLLOW only (ADR0039); never pooled; owned-signed not measurable "
+            "on 0.26.4; no cache flush, so cache reset is a supervised process restart"
         )
     },
     "knot-src-extension": {
@@ -326,7 +352,20 @@ def inspect_capacity(
             if observed["native_limits"][knob]["value"] != value:
                 reasons.append(phase["phase"] + ":native-budget-differs")
         variant = observed.get("source_variant")
-        if variant is not None:
+        if variant is not None and observed["family"] == "hickory":
+            pinned = native["profiles"][cell["profile"]]
+            if (
+                variant.get("binary_sha256") != pinned["hickory-sha256"]
+                or observed["image"] != pinned["image"]
+                or variant.get("limit_knob") != "hickory-glueless-follow"
+                or observed["native_limits"]["MAX_GLUELESS_FOLLOW"]["value"] != variant["limit"]
+                or (
+                    cell["profile"] != "default"
+                    and variant["limit"] != pinned["hickory-glueless-follow"]
+                )
+            ):
+                reasons.append(phase["phase"] + ":lab-build-identity-differs")
+        elif variant is not None:
             pinned = native["profiles"][cell["profile"]]
             if (
                 variant.get("kresd_sha256") != pinned["kresd-sha256"]
@@ -410,6 +449,16 @@ def build_protocol(project: ProjectConfig, analyses: list[Path], arm: str = "stu
                 }
             ]
             if arm == "bind-916-controls"
+            else [
+                {
+                    "mode": "owned-signed",
+                    "resolver": name,
+                    "profile": "default",
+                    "status": "not-measurable: wildcard NSEC proof returns SERVFAIL on 0.26.4 (ADR 0039)",
+                }
+                for name in ("hickory", "hickory-src")
+            ]
+            if arm == "hickory-extension"
             else [],
             "missing_capacity_cells": missing,
             "missing_runtime_inputs": missing_runtime,

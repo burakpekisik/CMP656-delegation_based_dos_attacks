@@ -25,6 +25,12 @@ def extension_matrix(project, tmp_path):
     return build_matrix(project, tmp_path, "knot-src-extension")
 
 
+@pytest.fixture
+def hickory_matrix(project, tmp_path):
+    """Synthetic capacity archives for the separate Hickory arm."""
+    return build_matrix(project, tmp_path, "hickory-extension")
+
+
 def build_matrix(project, tmp_path, arm):
     root = Path(__file__).resolve().parents[2]
     for name in ("lab/compose.yaml", "lab/task-affinity.c", "pyproject.toml", "uv.lock"):
@@ -81,6 +87,14 @@ def build_matrix(project, tmp_path, arm):
                 "kresd_sha256": pinned["kresd-sha256"],
                 "libkres_sha256": pinned["libkres-sha256"],
                 "limit_knob": "kr-nsaddr-limit",
+                "limit": limit,
+            }
+        if "hickory-sha256" in pinned:
+            limit = pinned.get("hickory-glueless-follow", 5)
+            native["native_limits"]["MAX_GLUELESS_FOLLOW"] = {"value": limit}
+            native["source_variant"] = {
+                "binary_sha256": pinned["hickory-sha256"],
+                "limit_knob": "hickory-glueless-follow",
                 "limit": limit,
             }
         phases = []

@@ -103,6 +103,7 @@ def main(argv: list[str] | None = None) -> int:
         choices=(
             "study",
             "knot-src-extension",
+            "hickory-extension",
             "bind-916-controls",
             "original-loopback",
             "sixty-second-sensitivity",

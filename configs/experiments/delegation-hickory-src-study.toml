@@ -1,0 +1,17 @@
+schema_version = 1
+
+[experiment]
+id = "delegation-hickory-src-study"
+stage = "study"
+resolvers = ["hickory-src"]
+profiles = ["default", "tightened", "relaxed"]
+scenario = "nrdelegation-reproduction"
+target_mode = "isolated-sink"
+dnssec_mode = "unsigned"
+
+# Candidate recipe: a frozen evidence-bound protocol is still required before execution.
+# Unsigned only: owned-signed is not measurable on Hickory 0.26.4 (ADR 0039).
+[workload]
+attack_qps = [1000]
+benign_qps = 5
+duration_seconds = 10

@@ -269,3 +269,25 @@ def test_knot_source_extension_registers_thirty_pairs_without_touching_the_study
         "delegation-knot-src-signed-study",
     }
     assert schedule["maximum_attempts_per_pair"] == 3 and not manifest["campaign_complete"]
+
+
+def test_hickory_extension_registers_twenty_unsigned_pairs_never_pooling_official_and_source(hickory_matrix):
+    project, analyses = hickory_matrix
+    protocol = write_protocol(project, analyses, arm="hickory-extension")
+    directory = module.register_campaign(project, protocol)
+    manifest, schedule, frozen = module.load_campaign(project, directory)
+    assert frozen["kind"] == "mitigation-cost-hickory-protocol" and frozen["status"] == "frozen"
+    assert len(schedule["units"]) == 20 and not manifest["campaign_complete"]
+    assert {u["mode"] for u in schedule["units"]} == {"unsigned"}
+    cells = {(u["resolver"], u["profile"]) for u in schedule["units"]}
+    assert cells == {
+        ("hickory", "default"),
+        ("hickory-src", "default"),
+        ("hickory-src", "tightened"),
+        ("hickory-src", "relaxed"),
+    }
+    assert {u["experiment"] for u in schedule["units"]} == {
+        "delegation-hickory-study",
+        "delegation-hickory-src-study",
+    }
+    assert {c["resolver"] for c in frozen["unavailable_cells"]} == {"hickory", "hickory-src"}
