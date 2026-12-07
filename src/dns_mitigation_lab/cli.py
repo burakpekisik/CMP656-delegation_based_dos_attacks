@@ -98,7 +98,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     protocol.add_argument("--root", type=Path, default=Path.cwd())
     protocol.add_argument("--analysis", type=Path, action="append", default=[])
-    protocol.add_argument("--arm", choices=("study", "knot-src-extension"), default="study")
+    protocol.add_argument(
+        "--arm", choices=("study", "knot-src-extension", "bind-916-controls"), default="study"
+    )
     protocol.add_argument("--output", type=Path, help="New directory under study processed storage")
     preflight = experiment_actions.add_parser(
         "preflight", help="Check one full-input pair without running streams"

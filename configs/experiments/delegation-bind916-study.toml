@@ -1,0 +1,18 @@
+schema_version = 1
+
+[experiment]
+id = "delegation-bind916-study"
+stage = "study"
+# 9.16.2 is omitted in this unsigned arm: its unsigned 1,000-QPS capacity pilot never reached
+# quiescence within the fixed budget (ADR 0036); the signed arm retains it.
+resolvers = ["bind-9.16.6", "bind-9.16.33"]
+profiles = ["default"]
+scenario = "nrdelegation-reproduction"
+target_mode = "isolated-sink"
+dnssec_mode = "unsigned"
+
+# Candidate recipe: a frozen evidence-bound protocol is still required before execution.
+[workload]
+attack_qps = [1000]
+benign_qps = 5
+duration_seconds = 10

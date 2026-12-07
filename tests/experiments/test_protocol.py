@@ -220,3 +220,20 @@ def test_knot_source_extension_protocol_is_a_separate_draft_kind_with_lab_build_
     study = module.build_protocol(config, [])
     assert study["kind"] == "mitigation-cost-protocol" and len(study["missing_capacity_cells"]) == 26
     assert "configs/resolvers/knot-6-src.toml" not in study["input_sha256"]
+
+
+def test_historical_bind_arm_has_five_cells_and_records_the_unmeasurable_unsigned_9162(project):
+    config = load_config(project)
+    _, cells, _ = module.recipe_state(config, "bind-916-controls")
+    assert len(cells) == 5
+    assert {(c["resolver"], c["mode"]) for c in cells} == {
+        ("bind-9.16.6", "unsigned"),
+        ("bind-9.16.33", "unsigned"),
+        ("bind-9.16.2", "owned-signed"),
+        ("bind-9.16.6", "owned-signed"),
+        ("bind-9.16.33", "owned-signed"),
+    }
+    draft = module.build_protocol(config, [], "bind-916-controls")
+    assert draft["kind"] == "mitigation-cost-historical-protocol" and draft["required_campaign_pairs"] == 25
+    assert draft["unavailable_cells"][0]["resolver"] == "bind-9.16.2"
+    assert "late-reply ICMP" in draft["boundaries"]["bind"]

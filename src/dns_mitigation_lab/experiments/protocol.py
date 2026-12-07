@@ -10,6 +10,7 @@ from pathlib import Path
 
 from dns_mitigation_lab.config import (
     EXTENSION_RESOLVERS,
+    HISTORICAL_RESOLVERS,
     STUDY_RESOLVERS,
     ProjectConfig,
     load_config,
@@ -39,6 +40,15 @@ ARMS = {
         "resolvers": STUDY_RESOLVERS,
         "cells": 26,
     },
+    "bind-916-controls": {
+        "kind": "mitigation-cost-historical-protocol",
+        "recipes": ("delegation-bind916-study", "delegation-bind916-signed-study"),
+        "resolvers": HISTORICAL_RESOLVERS,
+        # 9.16.2 unsigned never reached quiescence at 1,000 QPS (ADR 0036); it is not measurable there.
+        "profiles": {"default"},
+        "recipe_resolvers": {"delegation-bind916-study": ("bind-9.16.6", "bind-9.16.33")},
+        "cells": 5,
+    },
     "knot-src-extension": {
         "kind": "mitigation-cost-extension-protocol",
         "recipes": ("delegation-knot-src-study", "delegation-knot-src-signed-study"),
@@ -50,12 +60,18 @@ RUNTIME_INPUTS = ("lab/compose.yaml", "lab/task-affinity.c", "pyproject.toml", "
 ARM_BY_KIND = {spec["kind"]: name for name, spec in ARMS.items()}
 LAB_BUILD_KEYS = ("image", "kresd-sha256", "libkres-sha256")
 EXTENSION_BOUNDARIES = {
+    "bind-916-controls": {
+        "bind": (
+            "historical dnssim BIND 9.16 reproduction controls, default profile only (ADR0034); "
+            "late-reply ICMP is a separate client failure (ADR0035); 9.16.2 unsigned not measurable"
+        )
+    },
     "knot-src-extension": {
         "knot": (
             "lab-built v6.5.1 workers varying compile-time KR_ITER_LIMIT only (ADR0033); not factory "
             "binaries or the dev1+80609f worker; compare tightened/relaxed with source-default only"
         )
-    }
+    },
 }
 SOURCE_VERIFICATION = "package-import snapshot rechecked before analysis and publication"
 BOUNDARIES = {
@@ -108,18 +124,20 @@ def recipe_state(project: ProjectConfig, arm: str = "study") -> tuple[dict, list
     resolvers = {name: asdict(load_resolver_config(project, name)) for name in spec["resolvers"]}
     required = []
     parameters = set()
-    for recipe in recipes.values():
+    for recipe_name, recipe in recipes.items():
         if (
             recipe["stage"] != "study"
             or recipe["scenario"] != "nrdelegation-reproduction"
-            or tuple(recipe["resolvers"]) != spec["resolvers"]
-            or set(recipe["profiles"]) != {"default", "tightened", "relaxed"}
+            or tuple(recipe["resolvers"])
+            != spec.get("recipe_resolvers", {}).get(recipe_name, spec["resolvers"])
+            or set(recipe["profiles"]) != spec.get("profiles", {"default", "tightened", "relaxed"})
             or recipe["target_mode"] != "isolated-sink"
             or len(recipe["attack_qps"]) != 1
         ):
             raise ProtocolError("Study recipe differs from the disclosed single-rate owned matrix")
         parameters.add((recipe["attack_qps"][0], recipe["benign_qps"], recipe["duration_seconds"]))
-        for resolver, native in resolvers.items():
+        for resolver in recipe["resolvers"]:
+            native = resolvers[resolver]
             for profile in recipe["profiles"]:
                 if profile in native["profiles"]:
                     required.append({"mode": recipe["dnssec_mode"], "resolver": resolver, "profile": profile})
@@ -331,6 +349,15 @@ def build_protocol(project: ProjectConfig, analyses: list[Path], arm: str = "stu
                 for profile in ("tightened", "relaxed")
             ]
             if arm == "study"
+            else [
+                {
+                    "mode": "unsigned",
+                    "resolver": "bind-9.16.2",
+                    "profile": "default",
+                    "status": "not-measurable: never quiescent within the fixed budget at 1,000 QPS",
+                }
+            ]
+            if arm == "bind-916-controls"
             else [],
             "missing_capacity_cells": missing,
             "missing_runtime_inputs": missing_runtime,

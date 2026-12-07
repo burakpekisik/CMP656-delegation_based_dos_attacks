@@ -1,0 +1,16 @@
+schema_version = 1
+
+[experiment]
+id = "delegation-bind916-signed-study"
+stage = "study"
+resolvers = ["bind-9.16.2", "bind-9.16.6", "bind-9.16.33"]
+profiles = ["default"]
+scenario = "nrdelegation-reproduction"
+target_mode = "isolated-sink"
+dnssec_mode = "owned-signed"
+
+# Candidate recipe: a frozen evidence-bound protocol is still required before execution.
+[workload]
+attack_qps = [1000]
+benign_qps = 5
+duration_seconds = 10

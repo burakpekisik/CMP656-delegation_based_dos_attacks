@@ -698,3 +698,9 @@ were analyzed under `data/pilot`. At 25 QPS all profiles show about 5.8 tagged u
 attack input, so `KR_ITER_LIMIT` is not shown binding; another guard (probably the no-NS-address limit)
 appears dominant. Remaining: decision on a second knob, extension capacity freeze, registration and
 repetitions. Official image and these lab builds must not be pooled.
+
+## 2026-12-07 bind-916-controls arm
+
+Historical BIND 9.16 controls (proposal: original 9.16 variants kept as reproduction controls)
+get a separate extension protocol arm with 5 cells (ADR 0036). 9.16.2 unsigned is recorded as not
+measurable under the unchanged validity rules; remaining gap: collection pending.
