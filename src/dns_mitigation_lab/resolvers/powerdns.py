@@ -9,6 +9,7 @@ from pathlib import Path
 from dns_mitigation_lab.common.dnssec import write_anchor
 from dns_mitigation_lab.config import ConfigError, ResolverConfig
 from dns_mitigation_lab.resolvers.base import Execute
+from dns_mitigation_lab.resolvers.cache import checked_cache
 
 NATIVE_LIMITS = (
     "outgoing.max_qperq",
@@ -65,12 +66,13 @@ class PowerDNSAdapter:
     version_command = ("rec_control", "--config-dir=/lab/powerdns", "version")
     cache_proof = "verified-by-native-record-expiry-empty-packet-cache-and-recursive-refill"
 
-    def __init__(self, config: ResolverConfig, profile: str = "default"):
+    def __init__(self, config: ResolverConfig, profile: str = "default", cache: dict | None = None):
         if profile not in config.profiles:
             raise ConfigError(f"Unknown PowerDNS profile: {profile}")
         self.config = config
         self.profile = profile
         self.dnssec_anchor = None
+        self.cache = checked_cache(config.id, cache)
 
     @staticmethod
     def control_command(action: str) -> list[str]:
@@ -116,6 +118,9 @@ class PowerDNSAdapter:
         for name, value in self.config.profiles[self.profile].items():
             section, key = name.split(".")
             native[section][key] = value
+        for name, value in (self.cache or {}).items():
+            section, key = name.split(".")
+            native.setdefault(section, {})[key] = value
         directory = config_dir / "powerdns"
         directory.mkdir()
         (directory / "recursor.yml").write_text(json.dumps(native, indent=2) + "\n")
@@ -174,7 +179,25 @@ class PowerDNSAdapter:
             (run_dir / "resolver-native-options.json").write_text(json.dumps(evidence, indent=2) + "\n")
             running[name] = integer_parameter(name, current)
             defaults[name] = integer_parameter(name, builtin)
-        return self.inspect(version, running, defaults)
+        result = self.inspect(version, running, defaults)
+        if self.cache is not None:
+            result["cache_setting"] = self.cache_evidence(execute)
+        return result
+
+    def cache_evidence(self, execute: Execute) -> dict:
+        knobs = {}
+        for name in ("recordcache.max_entries", "packetcache.max_entries"):
+            current = integer_parameter(
+                name, execute(["rec_control", "--config-dir=/lab/powerdns", "get-parameter", name])
+            )
+            builtin = integer_parameter(
+                name, execute(["rec_control", "--config-dir=/lab/powerdns", "get-default-parameter", name])
+            )
+            requested = self.cache.get(name)
+            if requested is not None and requested != current:
+                raise ValueError("Running PowerDNS cache size differs from the requested value")
+            knobs[name] = {"requested": requested, "running": current, "binary_default": builtin}
+        return {"unit": "entries", "knobs": knobs, "native_floor_entries": None}
 
     def probe_cache(self, execute: Execute, client: Execute, resolver_ip: str) -> str:
         records = execute(self.control_command("records"))

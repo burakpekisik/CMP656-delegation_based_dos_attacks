@@ -9,6 +9,11 @@ from dataclasses import asdict
 from pathlib import Path
 
 from dns_mitigation_lab.config import (
+    CACHE_KNOBS,
+    CACHEFLUSH_NS_PER_DELEGATION,
+    CACHEFLUSH_TTL_SECONDS,
+    ORIGINAL_SCENARIO,
+    SCENARIOS,
     ProjectConfig,
     dnssec_policy,
     load_experiment_config,
@@ -60,7 +65,7 @@ def validated_phase(project: ProjectConfig, plan_path: Path, run_id: str) -> tup
         if len(selected) != 1:
             raise PlanError("Select exactly one run ID present in the plan")
         unit, phase = selected[0]
-        if unit.get("profile_supported") is not True or unit.get("scenario") != "nrdelegation-reproduction":
+        if unit.get("profile_supported") is not True or unit.get("scenario") not in SCENARIOS:
             raise PlanError("Selected profile/scenario is unsupported")
         resolver = load_resolver_config(project, unit["resolver"])
         if (
@@ -87,6 +92,33 @@ def validated_phase(project: ProjectConfig, plan_path: Path, run_id: str) -> tup
         expected_rate = unit["attack_qps_condition"]
         if expected_rate not in (experiment.attack_qps or (None,)):
             raise PlanError("Selected attack condition differs from the hashed experiment")
+        if unit["scenario"] != experiment.scenario:
+            raise PlanError("Selected scenario differs from the hashed experiment")
+        if experiment.cache is not None:
+            expected_cache = {
+                "variant": "ns-referral",
+                "warm_names": experiment.benign_qps * experiment.duration_seconds,
+                "delegations": expected_rate * experiment.duration_seconds,
+                "ns_per_delegation": CACHEFLUSH_NS_PER_DELEGATION,
+                "ns_ttl": CACHEFLUSH_TTL_SECONDS,
+                "seed": project.study.seed,
+            }
+            if phase.get("cacheflush") != expected_cache:
+                raise PlanError("CacheFlush phase workload differs from the hashed experiment")
+            setting = unit.get("cache_setting")
+            if (
+                not isinstance(setting, dict)
+                or set(setting) != {"mode", "knobs"}
+                or set(setting["knobs"]) - set(CACHE_KNOBS[unit["resolver"]])
+                or (experiment.scenario == "cacheflush-default-cache" and setting["knobs"])
+                or (
+                    experiment.scenario == "cacheflush-calibrated-cache"
+                    and setting["knobs"] != experiment.cache["values"][unit["resolver"]]
+                )
+            ):
+                raise PlanError("CacheFlush cache setting differs from the hashed experiment")
+        elif "cacheflush" in phase or "cache_setting" in unit or unit["scenario"] != ORIGINAL_SCENARIO:
+            raise PlanError("Plan declares a CacheFlush section its hashed experiment does not")
         expected_values = {
             "attack_qps": expected_rate if loaded else 0,
             "benign_qps": experiment.benign_qps,

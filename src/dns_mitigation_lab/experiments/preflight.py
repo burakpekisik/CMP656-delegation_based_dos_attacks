@@ -144,7 +144,11 @@ def _phase(
         bundle = materialize(project, plan_path, phase["run_id"], directory / "workload")
         bundle_data = verify_bundle(bundle)
         pins = bundle_data["upstream"]
-        adapter = create_adapter(load_resolver_config(project, unit["resolver"]), unit["profile"])
+        adapter = create_adapter(
+            load_resolver_config(project, unit["resolver"]),
+            unit["profile"],
+            unit["cache_setting"]["knobs"] if "cache_setting" in unit else None,
+        )
         for image in {pins["image"], adapter.config.image}:
             _checked(["docker", "image", "inspect", image])
         _check_network_available(project)
@@ -470,7 +474,9 @@ def prepare_pair(
     campaign=None,
     protocol_directory=None,
     prepared_callback=None,
+    only_phases: tuple[str, ...] | None = None,
 ) -> Path:
+    """`only_phases` (CacheFlush control-only runs, ADR 0044) executes a subset of the planned phases."""
     parent, _, raw = read_pair(project, parent_path, pair_id)
     study = parent["stage"] == "study"
     frozen = None
@@ -536,6 +542,7 @@ def prepare_pair(
                 "dnssec-check": "paired-dnssec-check",
                 "campaign": "paired-campaign",
                 "signed-campaign": "paired-signed-campaign",
+                "cacheflush-calibration": "paired-cacheflush-calibration",
             }.get(purpose, "paired-bounded-exercise")
             if activity
             else "paired-experiment-preflight"
@@ -551,7 +558,9 @@ def prepare_pair(
         "workload_executed": False,
         "started_at": datetime.now(UTC).isoformat(),
         "phases": [
-            {"run_id": p["run_id"], "phase": p["phase"], "status": "not-started"} for p in unit["phases"]
+            {"run_id": p["run_id"], "phase": p["phase"], "status": "not-started"}
+            for p in unit["phases"]
+            if only_phases is None or p["phase"] in only_phases
         ],
     }
     error = None
@@ -566,7 +575,9 @@ def prepare_pair(
             roles += ["sink", "sink-capture"]
         placement = assign_cores(topology, roles)
         summary["placement"] = placement
-        for index, phase in enumerate(unit["phases"]):
+        for index, phase in enumerate(
+            p for p in unit["phases"] if only_phases is None or p["phase"] in only_phases
+        ):
             path = directory / phase["phase"]
             try:
                 if activity:

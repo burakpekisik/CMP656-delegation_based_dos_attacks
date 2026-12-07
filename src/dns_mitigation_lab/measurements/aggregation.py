@@ -3,6 +3,8 @@
 import math
 import statistics
 
+from dns_mitigation_lab.config import ORIGINAL_SCENARIO
+
 
 def percentile(values: list[float], probability: float) -> float | None:
     """Nearest-rank quantile; missing observations remain missing."""
@@ -11,6 +13,22 @@ def percentile(values: list[float], probability: float) -> float | None:
     if not 0 < probability <= 1 or any(not math.isfinite(v) or v < 0 for v in values):
         raise ValueError("Quantiles require finite nonnegative observations and probability in (0,1]")
     return sorted(values)[math.ceil(probability * len(values)) - 1]
+
+
+def cacheflush_metrics(phase: dict) -> dict:
+    """CacheFlush arm only: hit/miss/failure counts from the capture rule; absent for every other arm."""
+    if "cacheflush" not in phase:
+        return {}
+    window = phase["cacheflush"]["window"]
+    return {
+        "cacheflush_warm_set": window["warm_set"],
+        "cacheflush_hits": window["hits"],
+        "cacheflush_misses": window["misses"],
+        "cacheflush_failures": window["failures"],
+        "cacheflush_miss_fraction_of_answered": window["miss_fraction_of_answered"],
+        "cacheflush_miss_fraction_of_warm_set": window["miss_fraction_of_warm_set"],
+        "cacheflush_ttl_indicator_disagree": window["ttl_indicator"]["disagree"],
+    }
 
 
 def phase_metrics(phase: dict) -> dict:
@@ -55,6 +73,7 @@ def phase_metrics(phase: dict) -> dict:
         "observed_attack_inputs": phase["amplification"]["incoming"]["attack"]["queries"],
         **{k: v for k, v in phase["amplification"]["expansion"].items() if k != "interpretation"},
         "amplification_coverage_issues": phase["amplification"]["coverage"]["issues"],
+        **cacheflush_metrics(phase),
     }
 
 
@@ -73,11 +92,23 @@ def paired_metrics(report: dict, unit: dict) -> dict:
         "resolver_common_send_cpu_fraction",
         "resolver_observation_sampled_max_memory_bytes",
         "resolver_common_send_sampled_max_memory_bytes",
+        "cacheflush_hits",
+        "cacheflush_misses",
+        "cacheflush_failures",
+        "cacheflush_miss_fraction_of_answered",
+        "cacheflush_miss_fraction_of_warm_set",
     ):
+        if name.startswith("cacheflush_") and name not in baseline:
+            continue
         a, b = baseline[name], loaded[name]
         difference[name] = b - a if a is not None and b is not None else None
     return {
         **{k: unit[k] for k in ("sequence", "mode", "resolver", "profile", "repetition", "pair_id")},
+        **(
+            {"scenario": unit["scenario"]}
+            if unit.get("scenario", ORIGINAL_SCENARIO) != ORIGINAL_SCENARIO
+            else {}
+        ),
         "raw_run_id": report["raw_run_id"],
         "baseline": baseline,
         "loaded": loaded,
@@ -123,8 +154,8 @@ def aggregate_cells(pairs: list[dict], required: list[dict], repetitions: int) -
                 "summaries": summaries,
             }
         )
-    covered = {(p["mode"], p["resolver"], p["profile"]) for p in pairs}
-    expected = {(p["mode"], p["resolver"], p["profile"]) for p in required}
+    covered = {(p["mode"], p["resolver"], p["profile"], p.get("scenario")) for p in pairs}
+    expected = {(p["mode"], p["resolver"], p["profile"], p.get("scenario")) for p in required}
     if not covered <= expected:
         raise ValueError("Measurements include an unregistered native/DNSSEC cell")
     return cells

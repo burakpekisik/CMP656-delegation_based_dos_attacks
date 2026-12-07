@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from dns_mitigation_lab.config import (
+    CACHE_KNOBS,
     SUPPORTED_RESOLVERS,
     TARGET_MODES,
     ConfigError,
@@ -107,6 +108,7 @@ def main(argv: list[str] | None = None) -> int:
             "bind-916-controls",
             "original-loopback",
             "sixty-second-sensitivity",
+            "cacheflush-extension",
         ),
         default="study",
     )
@@ -155,6 +157,15 @@ def main(argv: list[str] | None = None) -> int:
     analyze.add_argument("--root", type=Path, default=Path.cwd())
     analyze.add_argument("--evidence", type=Path, required=True)
     analyze.add_argument("--output", type=Path, help="New directory under pilot processed storage")
+    cache_cal = experiment_actions.add_parser(
+        "cacheflush-calibrate",
+        help="CacheFlush control-only cache-size search or one control run; never sends attack traffic",
+    )
+    cache_cal.add_argument("--root", type=Path, default=Path.cwd())
+    cache_cal.add_argument("--resolver", choices=tuple(CACHE_KNOBS), required=True)
+    cache_cal.add_argument("--size", type=int, help="Run one control at this size, no search")
+    cache_cal.add_argument("--analyze", type=Path, help="Re-evaluate one archived control run offline")
+    cache_cal.add_argument("--plan-dir", type=Path, default=Path(".tmp/cacheflush/plans"))
     workload = commands.add_parser("workload", help="Materialize namespaced original dnssim inputs")
     workload_actions = workload.add_subparsers(dest="action", required=True)
     material = workload_actions.add_parser(
@@ -244,6 +255,30 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 )
                 return 0
+            if args.action == "cacheflush-calibrate":
+                from dns_mitigation_lab.experiments import cache_calibration as cc
+
+                plan_dir = args.plan_dir if args.plan_dir.is_absolute() else project.root / args.plan_dir
+                if args.analyze:
+                    print(json.dumps(cc.analyze_control(project, args.analyze), indent=2))
+                elif args.size:
+                    outcome = cc.run_and_analyze(project, args.resolver, args.size, plan_dir)
+                    print(json.dumps(outcome, indent=2))
+                else:
+                    outcome = cc.search(
+                        args.resolver, lambda size: cc.run_and_analyze(project, args.resolver, size, plan_dir)
+                    )
+                    print(
+                        json.dumps(
+                            {
+                                "search": str(cc.record_search(project, args.resolver, outcome)),
+                                "status": outcome["status"],
+                                "s_min": outcome["s_min"],
+                            },
+                            indent=2,
+                        )
+                    )
+                return 0
             if args.action == "analyze":
                 print(
                     json.dumps({"analysis": str(analyze_pair(project, args.evidence, args.output))}, indent=2)
@@ -307,8 +342,15 @@ def main(argv: list[str] | None = None) -> int:
                 "delegation-hickory-src-pilot",
                 "delegation-hickory-src-signed-pilot",
                 "delegation-hickory-dnssec-check",
+                "delegation-cacheflush-calibration",
+                "delegation-cacheflush-pilot",
+                "delegation-cacheflush-study",
             )
         }
+        # Calibrated recipes exist only after the control-only search has produced native sizes (ADR 0044).
+        for name in ("delegation-cacheflush-calibrated-pilot", "delegation-cacheflush-calibrated-study"):
+            if (project.root / "configs/experiments" / (name + ".toml")).is_file():
+                experiments[name] = asdict(load_experiment_config(project, name))
     except (ConfigError, PlanError, ProtocolError, CampaignError) as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)
         return 2

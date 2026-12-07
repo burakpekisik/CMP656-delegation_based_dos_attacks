@@ -21,6 +21,7 @@ from dns_mitigation_lab.experiments.quiescence import verify_quiet_capture
 from dns_mitigation_lab.lab.kernel import paired_sink_settings, verify_sink
 from dns_mitigation_lab.lab.loopback import capture_stats
 from dns_mitigation_lab.measurements.amplification import analyze_amplification
+from dns_mitigation_lab.measurements.cacheflush import analyze_cacheflush
 from dns_mitigation_lab.measurements.calibration import assess_calibration
 from dns_mitigation_lab.measurements.client import analyze_client
 from dns_mitigation_lab.measurements.delivery import analyze_delivery
@@ -315,6 +316,11 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
             if roles != raw_resources["roles"]:
                 raise AnalysisError("Raw resource summary mismatch")
             resources = {**raw_resources, "roles": roles}
+        cacheflush = (
+            analyze_cacheflush(directory, bundle, addresses, client, native, unit)
+            if "cacheflush" in bundle.get("workload", {})
+            else None
+        )
         runtime = {"status": "not-recorded"}
         if original["kind"] == "paired-runtime-check":
             validate_runtime_completion(directory)
@@ -342,6 +348,7 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
                 "quiescence": quiescence,
                 "runtime_affinity": runtime,
                 **({"dnssec": dnssec} if policy is not None else {}),
+                **({"cacheflush": cacheflush} if cacheflush is not None else {}),
                 **({kernel_key: kernel} if kernel is not None else {}),
                 **({"calibration": assess_calibration(directory, delivery, set(ids))} if calibration else {}),
             }
@@ -389,6 +396,21 @@ def _analyze_pair(project: ProjectConfig, evidence: Path, output: Path | None) -
             if study
             else "descriptive bounded pair only; no calibrated mitigation-cost inference",
         },
+        **(
+            {
+                "paired_cacheflush": {
+                    "baseline_miss_fraction_of_answered": phases[0]["cacheflush"]["window"][
+                        "miss_fraction_of_answered"
+                    ],
+                    "loaded_miss_fraction_of_answered": phases[1]["cacheflush"]["window"][
+                        "miss_fraction_of_answered"
+                    ],
+                    "interpretation": "paired CacheFlush observation; aggregation over repetitions required",
+                }
+            }
+            if all("cacheflush" in p for p in phases)
+            else {}
+        ),
         "limitations": [
             "native outstanding-work drain not verified",
             "tagged attributable observation-window subset",

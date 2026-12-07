@@ -9,17 +9,20 @@ from dns_mitigation_lab.resolvers.powerdns import PowerDNSAdapter
 from dns_mitigation_lab.resolvers.unbound import UnboundAdapter
 
 
-def create_adapter(config: ResolverConfig, profile: str) -> ResolverAdapter:
+def create_adapter(config: ResolverConfig, profile: str, cache: dict | None = None) -> ResolverAdapter:
+    """`cache` is the CacheFlush arm's native cache setting; None keeps every other arm unchanged."""
     if config.family == "bind" and config.id in HISTORICAL_RESOLVERS:
+        if cache is not None:
+            raise ConfigError("Historical BIND controls have no cache-size setting")
         return HistoricalBindAdapter(config, profile)
     if config.family == "bind":
-        return BindAdapter(config, profile)
+        return BindAdapter(config, profile, cache)
     if config.family == "unbound":
-        return UnboundAdapter(config, profile)
+        return UnboundAdapter(config, profile, cache)
     if config.family == "knot":
-        return KnotAdapter(config, profile)
+        return KnotAdapter(config, profile, cache)
     if config.family == "hickory":
-        return HickoryAdapter(config, profile)
+        return HickoryAdapter(config, profile, cache)
     if config.family == "powerdns":
-        return PowerDNSAdapter(config, profile)
+        return PowerDNSAdapter(config, profile, cache)
     raise ConfigError(f"Unsupported resolver adapter: {config.family}")

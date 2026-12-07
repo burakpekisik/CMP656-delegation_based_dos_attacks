@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from dns_mitigation_lab.config import ORIGINAL_SCENARIO
 from dns_mitigation_lab.experiments.protocol import encoded, read_protocol_snapshot
 
 
@@ -41,6 +42,8 @@ def validate_study(root: Path, original: dict, plan: dict, unit: dict, phases: l
     ):
         raise ValueError("Study topology/physical-core assignment differs from its capacity environment")
     cell = {"mode": recipe["dnssec_mode"], "resolver": unit["resolver"], "profile": unit["profile"]}
+    if unit.get("scenario", ORIGINAL_SCENARIO) != ORIGINAL_SCENARIO:
+        cell["scenario"] = unit["scenario"]
     capacity = [e for e in protocol["capacity_evidence"] if e["eligible"] and e["cell"] == cell]
     if not capacity:
         raise ValueError("Study native cell lacks archived matching positive capacity evidence")
@@ -95,6 +98,8 @@ def validate_study(root: Path, original: dict, plan: dict, unit: dict, phases: l
         for key in ("delivery", "calibration", "quiescence", "dnssec"):
             if phase[key]["status"] != "passed":
                 violations.append(phase["phase"] + ":" + key)
+        if "cacheflush" in phase and phase["cacheflush"]["status"] != "passed":
+            violations.append(phase["phase"] + ":cacheflush")
         for role, stream in phase["delivery"]["streams"].items():
             if (
                 stream["requested_qps"] != protocol["parameters"][role + "_qps"]

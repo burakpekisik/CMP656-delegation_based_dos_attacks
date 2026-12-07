@@ -70,6 +70,22 @@ def dns_name(name: str) -> str:
     return name
 
 
+def root_zone(inputs: dict[str, bytes], root_ip: str, auth_ip: str, sink_ip: str | None) -> str:
+    """Remap the original root zone; only the wildcard target may move to the controlled sink."""
+    root = remap_zone(inputs[INPUTS[3]].decode(), root_ip, auth_ip)
+    wildcards = re.findall(r"(?m)^\*\s+IN\s+A\s+([0-9.]+)[ \t]*$", root)
+    if wildcards != ["127.0.0.89"]:
+        raise WorkloadError("Cannot establish the original root wildcard target")
+    if sink_ip is not None:
+        address = IPv4Address(sink_ip)
+        if not any(address in IPv4Network(net) for net in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")):
+            raise WorkloadError("A controlled sink must use an RFC1918 IPv4 address")
+        root = re.sub(
+            r"(?m)^(\*\s+IN\s+A\s+)127\.0\.0\.89([ \t]*)$", lambda match: match[1] + sink_ip + match[2], root
+        )
+    return root
+
+
 def adapt_inputs(
     inputs: dict[str, bytes], phase: dict, root_ip: str, auth_ip: str, *, sink_ip: str | None = None
 ) -> tuple[dict, dict]:
@@ -78,6 +94,10 @@ def adapt_inputs(
     if not isinstance(run_id, str) or not re.fullmatch(r"p[0-9a-f]{32}-u[0-9]{6,}-[bl]", run_id):
         raise WorkloadError("Unsupported planned run ID")
     loaded = phase.get("phase") == "loaded"
+    if "cacheflush" in phase:
+        from dns_mitigation_lab.workloads.cacheflush import adapt_cacheflush
+
+        return adapt_cacheflush(inputs, phase, root_ip, auth_ip, sink_ip=sink_ip)
     if phase.get("phase") not in ("loaded", "idle-baseline") or run_id[-1] != ("l" if loaded else "b"):
         raise WorkloadError("Run ID does not match the planned phase")
     benign_token, attack_token = "b-" + run_id, "a-" + run_id
@@ -130,17 +150,7 @@ def adapt_inputs(
             dns_name(row.split()[0].replace(".home.lan.", f".{token}.home.lan.")) + " A\n" for row in rows
         )
 
-    root = remap_zone(inputs[INPUTS[3]].decode(), root_ip, auth_ip)
-    wildcards = re.findall(r"(?m)^\*\s+IN\s+A\s+([0-9.]+)[ \t]*$", root)
-    if wildcards != ["127.0.0.89"]:
-        raise WorkloadError("Cannot establish the original root wildcard target")
-    if sink_ip is not None:
-        address = IPv4Address(sink_ip)
-        if not any(address in IPv4Network(net) for net in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")):
-            raise WorkloadError("A controlled sink must use an RFC1918 IPv4 address")
-        root = re.sub(
-            r"(?m)^(\*\s+IN\s+A\s+)127\.0\.0\.89([ \t]*)$", lambda match: match[1] + sink_ip + match[2], root
-        )
+    root = root_zone(inputs, root_ip, auth_ip, sink_ip)
     if passes == 1:
         benign_text = renamed(benign, benign_token)
     else:

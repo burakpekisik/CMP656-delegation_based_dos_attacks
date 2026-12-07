@@ -210,4 +210,32 @@ recorded in `docs/experiments/cacheflush.md`.
 
 ## Amendments
 
-None yet.
+### Amendment 1 (2026-12-07, before any native run): implementation-time clarifications
+
+Recorded before any CacheFlush measurement exists. Each item states what the text above left open and why
+the implementation chose as it did.
+
+1. **Miss fraction definition.** Decision 6 defines hit, miss and failure per warm name. The implementation
+   reports two fractions: `miss_fraction_of_answered = misses / (hits + misses)` (primary, because failures
+   are a separate legitimate-client cost and must not be hidden inside a cache statistic) and
+   `miss_fraction_of_warm_set = misses / W` (secondary, a lower bound if failures were cache-caused).
+   Reason: the two coincide when there are no failures and diverge only when failures exist, where the
+   reader needs both denominators visible.
+2. **PowerDNS search bound corrected.** The evidence table above implied the PowerDNS search could reach
+   2,097,152 entries. The declared rule is "largest doubling not above twice the native default"; with start
+   1,024 and stop 2,000,000 the doubling lattice ends at 1,048,576 (11 sizes, worst case 33 control runs
+   rather than 36). The code follows the rule, not the earlier sentence. Reason: the rule was declared
+   before the number was computed and must not be bent to match a prose estimate. The same lattice rule
+   gives Hickory 1 to 2,097,152 (22 sizes) with stop 2,097,152 and Unbound 65,536 to 8,388,608.
+3. **Control-run mechanism.** Calibration controls reuse the existing preparation pipeline
+   (`prepare_pair` with `only_phases=("idle-baseline",)`, scenario `cacheflush-calibration`, archive kind
+   `paired-cacheflush-calibration`). They are archived as pilot-derived evidence, never credited to a study
+   registration and never mixed into study aggregation. Reason: reusing the pipeline keeps the reset proof,
+   observers, quiescence and delivery gates identical to measured runs, so a calibrated size is found under
+   the same conditions it will be used in. A control run is invalid, not a miss, when any gate fails.
+4. **Calibrated-size recipes are created after the search.** The calibrated pilot/study TOMLs carry a
+   per-resolver `[cache].values` table and cannot be written before the searches finish; they are added
+   after Gate 3 with the searched sizes cited. Reason: inventing sizes beforehand would contradict
+   decision 7.
+5. **Cell identity gains `scenario`** only for the CacheFlush scenarios, so default-cache and calibrated-cache
+   cells of the same resolver are distinct while existing arms' outputs stay byte-identical.

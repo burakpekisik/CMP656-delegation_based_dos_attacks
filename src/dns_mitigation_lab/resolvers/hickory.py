@@ -25,6 +25,7 @@ from dns_mitigation_lab.common.dns import valid_answer
 from dns_mitigation_lab.common.dnssec import write_anchor
 from dns_mitigation_lab.config import ConfigError, ResolverConfig
 from dns_mitigation_lab.resolvers.base import Execute
+from dns_mitigation_lab.resolvers.cache import checked_cache
 
 PID_FILE = "/tmp/hickory.pid"
 START_LOG = "/tmp/hickory-starts.log"
@@ -118,7 +119,8 @@ class HickoryAdapter:
     version_command = ("hickory-dns", "--version")
     cache_proof = "verified-by-process-restart-fresh-pid-kernel-udp-counters-and-ttl-decrement"
 
-    def __init__(self, config: ResolverConfig, profile: str = "default"):
+    def __init__(self, config: ResolverConfig, profile: str = "default", cache: dict | None = None):
+        self.cache = checked_cache(config.id, cache)
         self.source_variant = config.id == "hickory-src"
         if profile not in config.profiles or (profile != "default" and not self.source_variant):
             raise ConfigError("The official Hickory image supports only default: its limits are constants")
@@ -166,7 +168,11 @@ class HickoryAdapter:
         (config_dir / "hickory.toml").write_text(
             'listen_addrs_ipv4 = ["0.0.0.0"]\n\n[[zones]]\nzone = "."\nzone_type = "External"\n\n'
             '[zones.stores]\ntype = "recursor"\nroots = "/lab/root.hints"\n'
-            "allow_server = [" + ", ".join(f'"{a}/32"' for a in allowed) + "]\n" + policy
+            "allow_server = ["
+            + ", ".join(f'"{a}/32"' for a in allowed)
+            + "]\n"
+            + "".join(f"{name} = {value}\n" for name, value in (self.cache or {}).items())
+            + policy
         )
         (config_dir / "hickory-run.sh").write_text(SUPERVISOR)
 
@@ -191,7 +197,28 @@ class HickoryAdapter:
         (run_dir / "resolver-process.json").write_text(json.dumps(state, indent=2) + "\n")
         variant = self.variant_evidence(execute, run_dir, binary) if self.source_variant else None
         limit = variant["limit"] if variant else SOURCE_DEFAULTS["MAX_GLUELESS_FOLLOW"]
+        cache_setting = None
+        if self.cache is not None:
+            requested = self.cache.get("response_cache_size")
+            rendered = (run_dir / "config/hickory.toml").read_text()
+            found = re.findall(r"(?m)^response_cache_size = (\d+)$", rendered)
+            if (requested is None) != (not found) or (requested is not None and found != [str(requested)]):
+                raise ValueError("Rendered Hickory response_cache_size differs from the requested value")
+            cache_setting = {
+                "unit": "responses",
+                "knobs": {
+                    "response_cache_size": {
+                        "requested": requested,
+                        "rendered": int(found[0]) if found else None,
+                        "binary_default": 1048576,
+                        "source": "explicit" if found else "v0.26.4 source default (recursor/mod.rs:647)",
+                    },
+                    "ns_cache_size": {"requested": None, "binary_default": 1024, "source": "binary-default"},
+                },
+                "evidence": "rendered TOML plus hickory-dns --validate; not a running-state dump",
+            }
         return {
+            **({"cache_setting": cache_setting} if cache_setting else {}),
             "id": self.config.id,
             "version": self.config.version,
             "source_variant": variant,

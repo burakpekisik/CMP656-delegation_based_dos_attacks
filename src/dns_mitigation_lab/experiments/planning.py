@@ -10,6 +10,8 @@ from dataclasses import asdict
 from itertools import product
 
 from dns_mitigation_lab.config import (
+    CACHEFLUSH_NS_PER_DELEGATION,
+    CACHEFLUSH_TTL_SECONDS,
     ConfigError,
     ExperimentConfig,
     ProjectConfig,
@@ -20,6 +22,29 @@ from dns_mitigation_lab.config import (
 )
 
 REQUIRED_STUDY_RESOLVERS = ("bind-9.18", "bind-9.20", "knot-6", "unbound", "powerdns")
+
+
+def cache_setting(experiment: ExperimentConfig, resolver: str) -> dict:
+    """CacheFlush arm: the declared native cache values for this cell (empty means native default)."""
+    mode = {"cacheflush-default-cache": "default", "cacheflush-calibrated-cache": "calibrated"}.get(
+        experiment.scenario, "calibration"
+    )
+    return {"mode": mode, "knobs": dict(experiment.cache["values"].get(resolver, {}))}
+
+
+def cacheflush_phase(project: ProjectConfig, experiment: ExperimentConfig, rate: int | None) -> dict:
+    if not rate or not experiment.benign_qps or not experiment.duration_seconds or experiment.passes != 1:
+        raise ConfigError("CacheFlush recipes need one attack rate, benign rate, duration and a single pass")
+    return {
+        "cacheflush": {
+            "variant": "ns-referral",
+            "warm_names": experiment.benign_qps * experiment.duration_seconds,
+            "delegations": rate * experiment.duration_seconds,
+            "ns_per_delegation": CACHEFLUSH_NS_PER_DELEGATION,
+            "ns_ttl": CACHEFLUSH_TTL_SECONDS,
+            "seed": project.study.seed,
+        }
+    }
 
 
 def build_plan(project: ProjectConfig, experiment: ExperimentConfig, *, plan_id: str | None = None) -> dict:
@@ -65,6 +90,7 @@ def build_plan(project: ProjectConfig, experiment: ExperimentConfig, *, plan_id:
                     "benign_qps": experiment.benign_qps,
                     "duration_seconds": experiment.duration_seconds,
                     **({"passes": experiment.passes} if experiment.passes > 1 else {}),
+                    **(cacheflush_phase(project, experiment, rate) if experiment.cache is not None else {}),
                 }
             )
         schedule.append(
@@ -77,6 +103,11 @@ def build_plan(project: ProjectConfig, experiment: ExperimentConfig, *, plan_id:
                 "scenario": experiment.scenario,
                 "attack_qps_condition": rate,
                 "phases": phases,
+                **(
+                    {"cache_setting": cache_setting(experiment, resolver)}
+                    if experiment.cache is not None
+                    else {}
+                ),
             }
         )
     inputs = [

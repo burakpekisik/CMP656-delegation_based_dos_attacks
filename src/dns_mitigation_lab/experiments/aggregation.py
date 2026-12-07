@@ -11,7 +11,7 @@ from uuid import uuid4
 
 import dns
 
-from dns_mitigation_lab.config import ProjectConfig
+from dns_mitigation_lab.config import ORIGINAL_SCENARIO, ProjectConfig
 from dns_mitigation_lab.experiments.campaign import (
     CampaignError,
     _campaign_errors,
@@ -119,6 +119,8 @@ def csv_pairs(pairs: list[dict]) -> str:
             k: pair[k]
             for k in ("sequence", "mode", "resolver", "profile", "repetition", "pair_id", "raw_run_id")
         }
+        if "scenario" in pair:
+            common["scenario"] = pair["scenario"]
         common["native_limits"] = json.dumps(pair["native_limits"], sort_keys=True)
         for phase in ("baseline", "loaded", "loaded_minus_baseline"):
             rows.append(
@@ -132,6 +134,8 @@ def csv_pairs(pairs: list[dict]) -> str:
                 }
             )
     fields = ["sequence", "mode", "resolver", "profile", "repetition", "pair_id", "raw_run_id", "phase"]
+    if any("scenario" in row for row in rows):
+        fields.insert(4, "scenario")
     fields += sorted({k for row in rows for k in row} - set(fields))
     stream = io.StringIO(newline="")
     writer = csv.DictWriter(stream, fieldnames=fields)
@@ -166,6 +170,11 @@ def aggregate_campaign(
                 "mode": entry["mode"],
                 "resolver": entry["resolver"],
                 "profile": entry["profile"],
+                **(
+                    {"scenario": entry["scenario"]}
+                    if entry.get("scenario", ORIGINAL_SCENARIO) != ORIGINAL_SCENARIO
+                    else {}
+                ),
                 **a,
             }
             for a in row["attempts"]

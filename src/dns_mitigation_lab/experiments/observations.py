@@ -41,6 +41,11 @@ def observe_streams(
     resource_stop_attempted = False
     runtime_stop_attempted = False
     try:
+        if (context.get("phase") or {}).get("cacheflush"):
+            # ADR 0044 decision 14: warm-up follows the final reset and precedes every window collector.
+            from dns_mitigation_lab.experiments.cacheflush import run_warmup
+
+            observation["cacheflush_warmup"] = run_warmup(context)
         if resources:
             resources.prepare()
             observation["resource_metadata_stage"] = "prepared-before-capture"

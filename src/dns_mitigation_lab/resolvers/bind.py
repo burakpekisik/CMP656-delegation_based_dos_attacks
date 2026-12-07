@@ -11,6 +11,7 @@ from dns_mitigation_lab.common.dns import valid_answer
 from dns_mitigation_lab.common.dnssec import write_anchor
 from dns_mitigation_lab.config import ConfigError, ResolverConfig
 from dns_mitigation_lab.resolvers.base import Execute
+from dns_mitigation_lab.resolvers.cache import checked_cache, size_to_bytes
 
 
 class BindAdapter:
@@ -22,12 +23,13 @@ class BindAdapter:
     startup_command = ("named", "-g", "-n", "1", "-c", "/lab/named.conf")
     cache_proof = "verified-by-cache-only-miss-and-recursive-refill"
 
-    def __init__(self, config: ResolverConfig, profile: str = "default"):
+    def __init__(self, config: ResolverConfig, profile: str = "default", cache: dict | None = None):
         if profile not in config.profiles:
             raise ConfigError(f"Unknown BIND profile: {profile}")
         self.config = config
         self.profile = profile
         self.dnssec_anchor = None
+        self.cache = checked_cache(config.id, cache)
 
     @staticmethod
     def ready(status: str) -> bool:
@@ -40,7 +42,35 @@ class BindAdapter:
         (run_dir / "resolver-version.txt").write_text(version)
         (run_dir / "resolver-canonical.conf").write_text(canonical)
         (run_dir / "resolver-defaults.conf").write_text(defaults)
-        return self.inspect(version, canonical, defaults)
+        result = self.inspect(version, canonical, defaults)
+        if self.cache is not None:
+            result["cache_setting"] = self.cache_evidence(canonical, defaults)
+        return result
+
+    def cache_evidence(self, canonical: str, defaults: str) -> dict:
+        """Requested versus canonical value; the silent 2 MiB floor clamp is stated, not observed."""
+        explicit = re.findall(r"(?m)^\s*max-cache-size\s+([^;]+);", canonical)
+        builtin = re.findall(r"(?m)^\s*max-cache-size\s+([^;]+);", defaults)
+        if not builtin or len(explicit) > 1:
+            raise ValueError("Cannot establish an unambiguous BIND max-cache-size")
+        requested = (self.cache or {}).get("max-cache-size")
+        if requested is not None and size_to_bytes(explicit[0]) != requested:
+            raise ValueError("Canonical BIND max-cache-size differs from the requested value")
+        if requested is None and explicit:
+            raise ValueError("BIND max-cache-size is set although the native default was requested")
+        return {
+            "unit": "bytes",
+            "knobs": {
+                "max-cache-size": {
+                    "requested": requested,
+                    "canonical": explicit[0] if explicit else None,
+                    "binary_default": builtin[0],
+                    "source": "explicit" if explicit else "binary-default",
+                }
+            },
+            "native_floor_bytes": 2097152,
+            "floor_note": "DNS_CACHE_MINSIZE clamp is silent (ADR 0044); a smaller request runs as 2 MiB",
+        }
 
     def probe_cache(self, execute: Execute, client: Execute, resolver_ip: str) -> str:
         return client(
@@ -89,6 +119,7 @@ class BindAdapter:
             + "  empty-zones-enable no;\n"
             '  session-keyfile "/tmp/session.key";\n'
             + limits
+            + "".join(f"  {name} {value};\n" for name, value in (self.cache or {}).items())
             + "};\n"
             + (
                 'trust-anchors { "." static-ds '

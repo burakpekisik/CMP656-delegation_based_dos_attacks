@@ -13,6 +13,7 @@ from dns_mitigation_lab.common.dns import valid_answer
 from dns_mitigation_lab.common.dnssec import write_anchor
 from dns_mitigation_lab.config import ConfigError, ResolverConfig
 from dns_mitigation_lab.resolvers.base import Execute
+from dns_mitigation_lab.resolvers.cache import checked_cache
 
 
 def answer_counters(output: str) -> tuple[int, int]:
@@ -103,7 +104,8 @@ class KnotAdapter:
     version_command = ("kresd", "-V")
     cache_proof = "verified-by-native-cached-counter-and-uncached-recursive-probe"
 
-    def __init__(self, config: ResolverConfig, profile: str = "default"):
+    def __init__(self, config: ResolverConfig, profile: str = "default", cache: dict | None = None):
+        self.cache = checked_cache(config.id, cache)
         self.source_variant = config.id in VARIANTS
         if profile not in config.profiles or (profile != "default" and not self.source_variant):
             raise ConfigError("Knot supports only default: no adjustable query-budget profile is verified")
@@ -141,6 +143,9 @@ class KnotAdapter:
             "dnssec": {"enable": False},
             "lua": {"script": "modules.load('hints')\nhints.root_file('/lab/root.hints')"},
         }
+        if (self.cache or {}).get("cache.size-max"):
+            # Bytes with the explicit B suffix of the manager schema pattern, never an ambiguous K/M.
+            config["cache"] = {"size-max": f"{self.cache['cache.size-max']}B"}
         if self.dnssec_anchor:
             config["dnssec"] = {
                 "enable": True,
@@ -190,10 +195,12 @@ class KnotAdapter:
                 "binary_default": variant["binary_default"],
                 "source": "lab-source-build-compare-immediate",
             }
+        cache_setting = self.cache_evidence(execute, live, schema) if self.cache is not None else None
         return {
             "id": self.config.id,
             "version": self.config.version,
             "source_variant": variant,
+            **({"cache_setting": cache_setting} if cache_setting else {}),
             "manager_version": manager_version,
             "image": self.config.image,
             "platform": self.config.platform,
@@ -207,6 +214,31 @@ class KnotAdapter:
             "dnssec": bool(self.dnssec_anchor),
             "lab_root_ds": self.dnssec_anchor,
             "configuration_evidence": "manager live config, schema and generated worker Lua",
+        }
+
+    def cache_evidence(self, execute: Execute, live: dict, schema: dict) -> dict:
+        """Requested/live size-max plus the LMDB data file size actually allocated (a lower bound note)."""
+        default = schema["cache"]["properties"]["size-max"]["default"]
+        requested = self.cache.get("cache.size-max")
+        live_value = live.get("cache", {}).get("size-max")
+        if requested is not None and live_value != f"{requested}B":
+            raise ValueError("Live Knot cache.size-max differs from the requested value")
+        try:
+            data_file = int(execute(["stat", "-c", "%s", "/var/cache/knot-resolver/data.mdb"]).strip())
+        except Exception:  # noqa: BLE001 - supplementary evidence only; absence is recorded, not guessed
+            data_file = None
+        return {
+            "unit": "bytes",
+            "knobs": {
+                "cache.size-max": {
+                    "requested": requested,
+                    "live": live_value,
+                    "binary_default": default,
+                    "source": "explicit" if requested is not None else "manager-schema-default",
+                }
+            },
+            "native_floor_bytes": 8192,
+            "lmdb_data_file_bytes": data_file,
         }
 
     def variant_evidence(self, execute: Execute, run_dir: Path) -> dict:

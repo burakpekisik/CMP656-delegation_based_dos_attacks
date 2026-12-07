@@ -59,6 +59,22 @@ HISTORICAL_RESOLVERS = tuple(_HISTORICAL_RESOLVERS)
 SOURCE_VARIANT_RESOLVERS = tuple(_SOURCE_LIMITS)
 TARGET_MODES = ("original-loopback", "isolated-sink")
 DNSSEC_MODES = ("unsigned", "owned-signed")
+ORIGINAL_SCENARIO = "nrdelegation-reproduction"
+# CacheFlush extension arm (ADR 0044): the cache setting is part of the scenario identity, so the two
+# cache settings of one resolver stay distinct cells in plans, schedules and aggregates.
+CACHEFLUSH_SCENARIOS = ("cacheflush-default-cache", "cacheflush-calibrated-cache", "cacheflush-calibration")
+SCENARIOS = (ORIGINAL_SCENARIO, *CACHEFLUSH_SCENARIOS)
+CACHEFLUSH_NS_PER_DELEGATION = 90
+CACHEFLUSH_TTL_SECONDS = 86400
+# Native cache knobs per resolver (ADR 0044 evidence table); units are the resolver's own.
+CACHE_KNOBS = {
+    "bind-9.18": ("max-cache-size",),
+    "bind-9.20": ("max-cache-size",),
+    "unbound": ("msg-cache-size", "rrset-cache-size"),
+    "knot-6": ("cache.size-max",),
+    "powerdns": ("recordcache.max_entries", "packetcache.max_entries"),
+    "hickory": ("response_cache_size",),
+}
 
 
 @dataclass(frozen=True)
@@ -97,6 +113,8 @@ class ExperimentConfig:
     target_mode: str = "original-loopback"
     dnssec_mode: str = "unsigned"
     passes: int = 1
+    # CacheFlush arm only: {"values": {resolver: {native knob: integer}}}; None for every other arm.
+    cache: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -127,13 +145,13 @@ def _table(value: Any, keys: set[str], name: str, *, optional: set[str] | None =
     return value
 
 
-def _read(path: Path, keys: set[str]) -> dict[str, Any]:
+def _read(path: Path, keys: set[str], *, optional: set[str] | None = None) -> dict[str, Any]:
     try:
         with path.open("rb") as stream:
             data = tomllib.load(stream)
     except (OSError, tomllib.TOMLDecodeError) as exc:
         raise ConfigError(f"{path}: {exc}") from exc
-    data = _table(data, keys | {"schema_version"}, path.name)
+    data = _table(data, keys | {"schema_version"}, path.name, optional=optional)
     if type(data["schema_version"]) is not int or data["schema_version"] != 1:
         raise ConfigError(f"{path.name}: schema_version must be 1")
     return data
@@ -277,7 +295,11 @@ def load_experiment_config(project: ProjectConfig, experiment_id: str) -> Experi
     """Load a draft campaign selection; missing calibration stays explicitly unknown."""
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", experiment_id):
         raise ConfigError("experiment: expected a lowercase hyphenated ID")
-    doc = _read(project.root / "configs/experiments" / f"{experiment_id}.toml", {"experiment", "workload"})
+    doc = _read(
+        project.root / "configs/experiments" / f"{experiment_id}.toml",
+        {"experiment", "workload"},
+        optional={"cache"},
+    )
     exp = _table(
         doc["experiment"],
         {"id", "stage", "resolvers", "profiles", "scenario"},
@@ -292,8 +314,8 @@ def load_experiment_config(project: ProjectConfig, experiment_id: str) -> Experi
         raise ConfigError("experiment.id: must match the selected configuration")
     if exp["stage"] not in ("pilot", "study"):
         raise ConfigError("experiment.stage: expected pilot or study; smoke is not a campaign")
-    if exp["scenario"] != "nrdelegation-reproduction":
-        raise ConfigError("experiment.scenario: only nrdelegation-reproduction is currently planned")
+    if exp["scenario"] not in SCENARIOS:
+        raise ConfigError(f"experiment.scenario: expected one of {', '.join(SCENARIOS)}")
     workload = doc["workload"]
     if not isinstance(workload, dict):
         raise ConfigError("workload: expected a TOML table")
@@ -318,6 +340,7 @@ def load_experiment_config(project: ProjectConfig, experiment_id: str) -> Experi
     _integer(passes, 1, "workload.passes")
     if passes > 6 or (passes > 1 and duration is None):
         raise ConfigError("workload.passes: expected 1..6 and an explicit duration for multi-pass runs")
+    cache = _cache_section(doc.get("cache"), exp)
     return ExperimentConfig(
         experiment_id,
         Stage(exp["stage"]),
@@ -330,7 +353,37 @@ def load_experiment_config(project: ProjectConfig, experiment_id: str) -> Experi
         mode,
         dnssec,
         passes,
+        cache,
     )
+
+
+def _cache_section(section: Any, exp: dict) -> dict | None:
+    """CacheFlush arm: validate the declared per-resolver native cache values against the scenario."""
+    scenario = exp["scenario"]
+    if scenario == ORIGINAL_SCENARIO:
+        if section is not None:
+            raise ConfigError("cache: only the CacheFlush scenarios declare a cache section")
+        return None
+    if exp.get("dnssec_mode", "unsigned") != "unsigned":
+        raise ConfigError("cache: the CacheFlush arm is unsigned only (ADR 0044)")
+    if scenario in ("cacheflush-default-cache", "cacheflush-calibration"):
+        # Calibration runs receive their candidate sizes from the control-only search driver.
+        if section is not None:
+            raise ConfigError("cache: this scenario must leave every cache knob unset in the recipe")
+        return {"values": {}}
+    table = _table(section, {"values"}, "cache")
+    values = table["values"]
+    if not isinstance(values, dict) or not values:
+        raise ConfigError("cache.values: expected one table of native knob values per resolver")
+    if scenario == "cacheflush-calibrated-cache" and set(values) != set(exp["resolvers"]):
+        raise ConfigError("cache.values: every resolver of a calibrated recipe needs its own native values")
+    for resolver, knobs in values.items():
+        if resolver not in CACHE_KNOBS:
+            raise ConfigError(f"cache.values.{resolver}: no native cache knob is defined for this resolver")
+        knobs = _table(knobs, set(CACHE_KNOBS[resolver]), f"cache.values.{resolver}")
+        for knob, value in knobs.items():
+            _integer(value, 1, f"cache.values.{resolver}.{knob}")
+    return {"values": {r: dict(k) for r, k in values.items()}}
 
 
 def dnssec_policy(mode: str) -> dict:

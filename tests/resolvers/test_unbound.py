@@ -103,3 +103,23 @@ def test_reset_uses_native_response_negative_and_infrastructure_cache_commands(a
 
     adapter.reset_cache(execute)
     assert [call[3:] for call in calls] == [["flush_zone", "."], ["flush_negative"], ["flush_infra", "all"]]
+
+
+def test_cache_knobs_render_only_when_requested(project: Path, tmp_path: Path):
+    config = load_resolver_config(load_config(project), "unbound")
+    default, sized = tmp_path / "d", tmp_path / "s"
+    default.mkdir()
+    sized.mkdir()
+    UnboundAdapter(config).render(default, "172.30.56.2")
+    UnboundAdapter(config, cache={"msg-cache-size": 65536, "rrset-cache-size": 65536}).render(
+        sized, "172.30.56.2"
+    )
+    assert "cache-size" not in (default / "unbound.conf").read_text()
+    text = (sized / "unbound.conf").read_text()
+    assert "msg-cache-size: 65536" in text and "rrset-cache-size: 65536" in text
+
+
+def test_cache_setting_rejects_unknown_knob(project: Path):
+    config = load_resolver_config(load_config(project), "unbound")
+    with pytest.raises(ValueError):
+        UnboundAdapter(config, cache={"bogus": 1})

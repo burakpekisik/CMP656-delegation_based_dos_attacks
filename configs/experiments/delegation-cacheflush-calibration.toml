@@ -1,0 +1,17 @@
+schema_version = 1
+
+[experiment]
+id = "delegation-cacheflush-calibration"
+stage = "pilot"
+resolvers = ["bind-9.18", "bind-9.20", "unbound", "knot-6", "powerdns", "hickory"]
+profiles = ["default"]
+scenario = "cacheflush-calibration"
+target_mode = "isolated-sink"
+dnssec_mode = "unsigned"
+
+# CacheFlush extension arm (ADR 0044). Control-only runs (baseline phase, no attack traffic) choose the calibrated size; a frozen protocol is still required
+# before execution. Default profile only; cache sizes are supplied per run by the search driver.
+[workload]
+attack_qps = [1000]
+benign_qps = 10
+duration_seconds = 10

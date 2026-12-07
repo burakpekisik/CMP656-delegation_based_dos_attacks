@@ -1,0 +1,17 @@
+schema_version = 1
+
+[experiment]
+id = "delegation-cacheflush-pilot"
+stage = "pilot"
+resolvers = ["bind-9.18", "bind-9.20", "unbound", "knot-6", "powerdns", "hickory"]
+profiles = ["default"]
+scenario = "cacheflush-default-cache"
+target_mode = "isolated-sink"
+dnssec_mode = "unsigned"
+
+# CacheFlush extension arm (ADR 0044). Candidate recipe: a frozen evidence-bound protocol is still required
+# before execution. Default profile only; native default cache size (no cache knob is set).
+[workload]
+attack_qps = [1000]
+benign_qps = 10
+duration_seconds = 10

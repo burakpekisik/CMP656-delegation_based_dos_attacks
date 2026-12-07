@@ -9,6 +9,7 @@ from pathlib import Path
 from dns_mitigation_lab.common.dnssec import write_anchor
 from dns_mitigation_lab.config import ConfigError, ResolverConfig
 from dns_mitigation_lab.resolvers.base import Execute
+from dns_mitigation_lab.resolvers.cache import checked_cache
 
 NATIVE_LIMITS = ("max-sent-count", "max-query-restarts", "max-global-quota", "num-queries-per-thread")
 
@@ -34,12 +35,13 @@ class UnboundAdapter:
     version_command = ("unbound", "-V")
     cache_proof = "verified-by-native-cache-expiry-and-recursive-refill"
 
-    def __init__(self, config: ResolverConfig, profile: str = "default"):
+    def __init__(self, config: ResolverConfig, profile: str = "default", cache: dict | None = None):
         if profile not in config.profiles:
             raise ConfigError(f"Unknown Unbound profile: {profile}")
         self.config = config
         self.profile = profile
         self.dnssec_anchor = None
+        self.cache = checked_cache(config.id, cache)
 
     @staticmethod
     def ready(status: str) -> bool:
@@ -63,6 +65,7 @@ class UnboundAdapter:
         )
         (config_dir / "unbound.defaults.conf").write_text('server:\n  chroot: ""\n  username: ""\n')
         limits = "".join(f"  {name}: {value}\n" for name, value in self.config.profiles[self.profile].items())
+        limits += "".join(f"  {name}: {value}\n" for name, value in (self.cache or {}).items())
         (config_dir / "unbound.conf").write_text(
             'server:\n  interface: 0.0.0.0\n  do-ip6: no\n  chroot: ""\n  username: ""\n'
             '  directory: "/var/unbound"\n  pidfile: "/var/unbound/unbound.pid"\n'
@@ -143,7 +146,35 @@ class UnboundAdapter:
         (run_dir / "resolver-native-options.json").write_text(
             json.dumps({"defaults": defaults, "configured": configured, "running": running}, indent=2) + "\n"
         )
-        return self.inspect(version, configured, defaults, running)
+        result = self.inspect(version, configured, defaults, running)
+        if self.cache is not None:
+            result["cache_setting"] = self.cache_evidence(execute)
+        return result
+
+    def cache_evidence(self, execute: Execute) -> dict:
+        """Configured, binary-default and running sizes (bytes) for both cache knobs."""
+        knobs = {}
+        for name in ("msg-cache-size", "rrset-cache-size"):
+            values = {}
+            for key, path in (
+                ("binary_default", "/lab/unbound.defaults.conf"),
+                ("configured", "/lab/unbound.conf"),
+            ):
+                text = execute(["unbound-checkconf", "-o", name, path]).strip()
+                if not text.isdecimal():
+                    raise ValueError(f"Cannot establish a numeric Unbound setting for {name}")
+                values[key] = int(text)
+            running = execute(["unbound-control", "-c", "/lab/unbound.conf", "get_option", name]).strip()
+            match = re.fullmatch(rf"(?:{re.escape(name)}:\s*)?(\d+)", running)
+            if not match:
+                raise ValueError(f"Cannot read running Unbound setting {name}")
+            requested = self.cache.get(name)
+            if int(match[1]) != values["configured"] or (
+                requested is not None and requested != int(match[1])
+            ):
+                raise ValueError("Running Unbound cache size differs from the requested/configured value")
+            knobs[name] = {"requested": requested, "running": int(match[1]), **values}
+        return {"unit": "bytes", "knobs": knobs, "native_floor_bytes": None}
 
     def probe_cache(self, execute: Execute, client: Execute, resolver_ip: str) -> str:
         return execute(self.control_command("dump_cache"))

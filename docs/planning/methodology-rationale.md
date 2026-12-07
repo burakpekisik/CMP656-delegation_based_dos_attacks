@@ -107,7 +107,8 @@ together with amplification and resolver resource use, relative to an idle basel
 0036 [bind-916 arm](../decisions/0036-bind-916-controls-arm-composition.md); 0037 [original-loopback arm](../decisions/0037-original-loopback-topology-arm.md);
 0038 [60 s arm](../decisions/0038-sixty-second-multi-pass-sensitivity-arm.md); 0039 [Hickory DNS](../decisions/0039-hickory-dns-extension.md);
 0040 [p95 reporting](../decisions/0040-p95-tail-latency-reporting.md); 0041 [uncredited extraction](../decisions/0041-uncredited-extraction-and-selection-bias.md);
-0042 [serialization and parallelism](../decisions/0042-native-serialization-and-offline-parallelism.md); 0043 [PowerDNS 60 s re-run](../decisions/0043-powerdns-sixty-second-pilot-rerun.md).
+0042 [serialization and parallelism](../decisions/0042-native-serialization-and-offline-parallelism.md); 0043 [PowerDNS 60 s re-run](../decisions/0043-powerdns-sixty-second-pilot-rerun.md);
+0044 [CacheFlush extension](../decisions/0044-cacheflush-extension.md) (cache-size calibration, warm-up deviation, miss rule, amendment 1).
 
 ## Gap audit
 
@@ -123,3 +124,14 @@ Gaps found when this document was written (2026-12-07) and what was done:
 | G6 | Pilot re-run selection, first found for PowerDNS 60 s only | [Full audit of all frozen protocols](../results/pilot-selection-audit.md) (script `scripts/pilot_selection_audit.py`); ADR 0043 references it. Finding: 18 cells skipped an earlier valid pilot; the rule that chose the later one was not written down |
 | G8 | Pre-existing deletions of root CLAUDE.md, README.md and ADR 0001 had no recorded owner decision | Recorded in section 7 and AGENTS.md; README rewritten, ADR 0001 restored as superseded, CLAUDE.md deletion committed |
 | G7 | Rate rationale for 1,000/5 QPS and the 10 s window is spread over ADR 0021/0025 as "candidate, provisional" | Collected in section 2; no ADR claims calibrated capacity |
+
+## CacheFlush extension decisions (ADR 0044)
+
+| Decision | Reason |
+| --- | --- |
+| Miss = resolver outgoing query with the warm qname at or after client send time (minus 5 ms tolerance) | Independent capture evidence; answer TTL is secondary because TTL rewriting differs per resolver |
+| Warm-up phase with its own pcap, different order from the window | A hit needs a prior fetch; the separate pcap proves every name was fetched without polluting window evidence; different order avoids order-dependent eviction artefacts. Deliberate deviation from the idle-baseline-only structure |
+| Control-only per-resolver cache calibration (3 consecutive 100 percent hit runs, study size 2 x smallest) | Native defaults are far larger than a short window can fill; a smaller calibrated cache makes eviction observable without inventing resolver semantics |
+| Two miss fractions (of answered and of warm set) | Keeps failures visible as a separate legitimate-client cost |
+| PowerDNS search stop equals largest doubling not above 2 x default | Rule declared before computing the number; prose estimate corrected in amendment 1 |
+| Knot results never called LRU | v6.5.1 can clear the whole LMDB cache; log markers recorded as secondary evidence |

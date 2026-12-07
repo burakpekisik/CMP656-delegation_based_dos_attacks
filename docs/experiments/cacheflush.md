@@ -1,0 +1,50 @@
+# CacheFlush extension arm
+
+Design and decisions: [ADR 0044](../decisions/0044-cacheflush-extension.md) and
+[design](../planning/cacheflush-design.md). This page documents what exists in the code and how to run it.
+No results are claimed here; results go to `docs/results/cacheflush-extension-2026-12-07.md` once measured.
+
+## Workload
+
+`workloads/cacheflush.py` builds, per phase: W explicit long-TTL warm A records, D fresh delegations of 90 NS
+records each (TTL 86400, targets under an attack-namespaced fake TLD), the original root zone with the
+isolated-sink wildcard, and seeded window, warm-up and attack query orders. The original dnssim files and
+generators are never modified. Rates: attack 1,000 QPS x 10 s (10,000 delegations), benign 10 QPS x 10 s
+(W = 100).
+
+## Phase sequence
+
+Cache reset and proof, final reset, warm-up (`experiments/cacheflush.py`: sequential `dig` per warm name with
+its own `warmup.pcap`; invalid unless every name is answered and fetched upstream), then the usual window
+collectors and dnsperf streams. Calibration controls run only the idle-baseline phase.
+
+## Classification
+
+`measurements/cacheflush.py`: per warm name, hit (valid answer, no upstream query for that name), miss
+(upstream query with that qname at or after the client send time minus 5 ms) or failure. Two miss fractions
+are reported (of answered, of warm set). Native log markers (Knot "stuck cache cleared", "LMDB refusing
+writes", CRITICAL) are counted per run as secondary evidence only.
+
+## Cache settings
+
+Default cells leave every cache knob unset. Calibrated cells set the native knobs of ADR 0044 (BIND
+`max-cache-size`, Unbound `msg-cache-size`/`rrset-cache-size`, Knot `cache.size-max`, PowerDNS
+`recordcache.max_entries`/`packetcache.max_entries`, Hickory `response_cache_size`) and each snapshot records
+requested, default and running values.
+
+## Commands
+
+```
+uv run dns-lab experiment cacheflush-calibrate --resolver knot-6            # full search
+uv run dns-lab experiment cacheflush-calibrate --resolver knot-6 --size 65536  # one control run
+uv run dns-lab experiment cacheflush-calibrate --resolver knot-6 --analyze RAW_DIR
+```
+
+Searches run native work serialized under the shared lab lock after a host-memory check (ADR 0042). Search
+outputs are archived under the pilot processed directory in `cacheflush-calibration/`.
+
+## Scenarios and arm
+
+Scenarios `cacheflush-default-cache`, `cacheflush-calibrated-cache`, `cacheflush-calibration`; arm
+`cacheflush-extension` (protocol kind `mitigation-cost-cacheflush-protocol`), default profile, unsigned, six
+resolvers, five valid pairs per cell. Calibrated recipes are added after the searches (ADR 0044 amendment 1).

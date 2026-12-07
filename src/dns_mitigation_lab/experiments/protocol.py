@@ -9,9 +9,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from dns_mitigation_lab.config import (
+    CACHEFLUSH_SCENARIOS,
     EXTENSION_RESOLVERS,
     HICKORY_RESOLVERS,
     HISTORICAL_RESOLVERS,
+    ORIGINAL_SCENARIO,
     STUDY_RESOLVERS,
     ProjectConfig,
     load_config,
@@ -34,6 +36,7 @@ from dns_mitigation_lab.provenance import checked_source_inventory
 from dns_mitigation_lab.workloads.pacing import QUERY_TIMEOUT_SECONDS
 
 RECIPES = ("delegation-study", "delegation-signed-study")
+CACHEFLUSH_RESOLVERS = ("bind-9.18", "bind-9.20", "unbound", "knot-6", "powerdns", "hickory")
 # Extension arms never alter the frozen five-resolver, 26-cell study contract (ADR 0033).
 ARMS = {
     "study": {
@@ -72,6 +75,22 @@ ARMS = {
         "recipes": ("delegation-knot-src-study", "delegation-knot-src-signed-study"),
         "resolvers": EXTENSION_RESOLVERS,
         "cells": 6,
+    },
+    "cacheflush-extension": {
+        "kind": "mitigation-cost-cacheflush-protocol",
+        "recipes": ("delegation-cacheflush-study", "delegation-cacheflush-calibrated-study"),
+        "resolvers": CACHEFLUSH_RESOLVERS,
+        "scenarios": {
+            "delegation-cacheflush-study": "cacheflush-default-cache",
+            "delegation-cacheflush-calibrated-study": "cacheflush-calibrated-cache",
+        },
+        "profiles": {"default"},
+        "modes": {"unsigned"},
+        # Pre-declared single rate for every cell (ADR 0044 decision 9): attack, benign, window seconds.
+        "parameters": (1000, 10, 10),
+        # Cells declared not measurable before freezing; each entry needs evidence in the ADR amendments.
+        "unavailable": [],
+        "cells": 12,
     },
     "hickory-extension": {
         "kind": "mitigation-cost-hickory-protocol",
@@ -119,6 +138,18 @@ EXTENSION_BOUNDARIES = {
             "historical dnssim BIND 9.16 reproduction controls, default profile only (ADR0034); "
             "late-reply ICMP is a separate client failure (ADR0035); 9.16.2 unsigned not measurable"
         )
+    },
+    "cacheflush-extension": {
+        "cacheflush": (
+            "CacheFlush NS-referral flood (90 NS per fresh delegation) against a warmed legitimate set at "
+            "the native default and at a calibrated reduced cache size (ADR0044); the reduced size is a "
+            "non-default lab setting, not a vulnerability of default deployments; cache units differ per "
+            "resolver and are never compared; Knot may clear its whole cache, which is not LRU eviction"
+        ),
+        "cache_reset": (
+            "warm-up queries follow the final native cache reset by design (ADR0044 decision 14); the "
+            "warm-up is archived and checked per name"
+        ),
     },
     "hickory-extension": {
         "hickory": (
@@ -186,13 +217,15 @@ def recipe_state(project: ProjectConfig, arm: str = "study") -> tuple[dict, list
         # Single-pass recipes keep their historical recipe shape (and thus frozen protocol hashes).
         if recipe["passes"] == 1:
             del recipe["passes"]
+        if recipe["cache"] is None:
+            del recipe["cache"]
     resolvers = {name: asdict(load_resolver_config(project, name)) for name in spec["resolvers"]}
     required = []
     parameters = set()
     for recipe_name, recipe in recipes.items():
         if (
             recipe["stage"] != "study"
-            or recipe["scenario"] != "nrdelegation-reproduction"
+            or recipe["scenario"] != spec.get("scenarios", {}).get(recipe_name, ORIGINAL_SCENARIO)
             or tuple(recipe["resolvers"])
             != spec.get("recipe_resolvers", {}).get(recipe_name, spec["resolvers"])
             or set(recipe["profiles"]) != spec.get("profiles", {"default", "tightened", "relaxed"})
@@ -206,15 +239,20 @@ def recipe_state(project: ProjectConfig, arm: str = "study") -> tuple[dict, list
             native = resolvers[resolver]
             for profile in recipe["profiles"]:
                 if profile in native["profiles"]:
-                    required.append({"mode": recipe["dnssec_mode"], "resolver": resolver, "profile": profile})
+                    cell = {"mode": recipe["dnssec_mode"], "resolver": resolver, "profile": profile}
+                    if recipe["scenario"] != ORIGINAL_SCENARIO:
+                        cell["scenario"] = recipe["scenario"]
+                    required.append(cell)
     if (
         len(parameters) != 1
         or {r["dnssec_mode"] for r in recipes.values()} != spec.get("modes", {"unsigned", "owned-signed"})
-        or len(required) != spec["cells"]
+        or len(required) != spec["cells"] - len(spec.get("unavailable", []))
         or project.study.repetitions < 5
     ):
         raise ProtocolError("Study arms, supported cells or repetitions differ from the accepted scope")
     attack, benign, duration = parameters.pop()
+    if "parameters" in spec and (attack, benign, duration) != spec["parameters"]:
+        raise ProtocolError("Study rates/window differ from the pre-declared arm parameters")
     # Reuse the exact native generator bounds instead of creating a second capacity envelope.
     from dns_mitigation_lab.workloads.pacing import stream_limit
 
@@ -263,13 +301,15 @@ def inspect_capacity(
     ):
         reasons.append("analyzer-source-changed; reanalyze immutable raw evidence with current code")
     selection = report["selection"]
-    if selection["scenario"] != "nrdelegation-reproduction":
-        raise ProtocolError("Capacity evidence does not use the original delegation scenario")
+    if selection["scenario"] != ORIGINAL_SCENARIO and selection["scenario"] not in CACHEFLUSH_SCENARIOS:
+        raise ProtocolError("Capacity evidence does not use a supported delegation scenario")
     cell = {
         "mode": report["dnssec_policy"]["mode"],
         "resolver": selection["resolver"],
         "profile": selection["profile"],
     }
+    if selection["scenario"] != ORIGINAL_SCENARIO:
+        cell["scenario"] = selection["scenario"]
     native = recipe["resolvers"][cell["resolver"]]
     if cell["profile"] not in native["profiles"] or cell["mode"] not in {"unsigned", "owned-signed"}:
         raise ProtocolError("Capacity evidence declares an unsupported native profile/arm")
@@ -313,6 +353,25 @@ def inspect_capacity(
         ):
             reasons.append(phase["phase"] + ":missing-role-resources")
         observed = phase["native"]
+        if cell.get("scenario") in CACHEFLUSH_SCENARIOS:
+            wanted_cache = (
+                {}
+                if cell["scenario"] == "cacheflush-default-cache"
+                else next(
+                    r["cache"]["values"][cell["resolver"]]
+                    for r in recipe["experiments"].values()
+                    if r["scenario"] == cell["scenario"]
+                )
+            )
+            seen_cache = {
+                k: v["requested"]
+                for k, v in (observed.get("cache_setting") or {"knobs": {}})["knobs"].items()
+                if v.get("requested") is not None
+            }
+            if observed.get("cache_setting") is None or seen_cache != wanted_cache:
+                reasons.append(phase["phase"] + ":native-cache-setting-differs")
+            if "cacheflush" not in phase or phase["cacheflush"]["status"] != "passed":
+                reasons.append(phase["phase"] + ":cacheflush-evidence")
         observed_identity = {
             k: observed.get(k)
             for k in (
@@ -456,7 +515,7 @@ def build_protocol(project: ProjectConfig, analyses: list[Path], arm: str = "stu
                 for name in ("hickory", "hickory-src")
             ]
             if arm == "hickory-extension"
-            else [],
+            else list(ARMS[arm].get("unavailable", [])),
             "missing_capacity_cells": missing,
             "missing_runtime_inputs": missing_runtime,
             "capacity_evidence": evidence,
