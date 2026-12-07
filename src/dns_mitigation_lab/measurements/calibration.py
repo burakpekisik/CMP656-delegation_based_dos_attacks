@@ -23,9 +23,14 @@ REQUIRED_ROLES = {
 }
 
 
+LOOPBACK_ROLES = REQUIRED_ROLES - {"sink", "sink-capture"}
+
+
 def assess_calibration(directory: Path, delivery: dict, roles: set[str]) -> dict:
-    if roles != REQUIRED_ROLES:
-        raise MeasurementError("Calibration requires headroom evidence for all eight isolated lab roles")
+    if roles not in (REQUIRED_ROLES, LOOPBACK_ROLES):
+        raise MeasurementError(
+            "Calibration requires headroom evidence for all eight isolated lab roles or every loopback role"
+        )
     streams = delivery["streams"].values()
     start = max(s["nominal_window_start_ns"] for s in streams) / 1e9
     end = min(s["nominal_window_end_ns"] for s in streams) / 1e9

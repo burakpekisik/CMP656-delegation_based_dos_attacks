@@ -18,6 +18,29 @@ ICMP_UNITS = {
     "icmp_msgs_per_sec": "configured aggregate packets per second; actual allowance is randomized",
     "icmp_msgs_burst": "configured token bucket size; actual allowance is randomized",
 }
+# Sink topology probes the sink container itself. The original-loopback topology has no sink, so
+# the probe runs in the capture container that shares the resolver network namespace; its hostname
+# is not the resolver's, so identity is bound to the inspected shared-namespace mode instead.
+KERNELS = {
+    "sink": {
+        "kind": "sink-kernel-snapshot",
+        "directory": "sink-kernel",
+        "key": "sink_kernel",
+        "observer": "sink",
+        "capture": "sink-capture",
+        "owner": "sink",
+        "hostname": True,
+    },
+    "loopback": {
+        "kind": "loopback-kernel-snapshot",
+        "directory": "loopback-kernel",
+        "key": "loopback_kernel",
+        "observer": "capture",
+        "capture": "capture",
+        "owner": "resolver",
+        "hostname": False,
+    },
+}
 PROBE = r"""
 import json, os, socket, sys, time
 s = {'status': 'failed', 'start_wall': time.time(), 'start_monotonic': time.monotonic()}
@@ -37,12 +60,12 @@ finally:
 """
 
 
-def parse_probe(native: dict, cpu: int, hostname: str, rpc: dict) -> dict:
+def parse_probe(native: dict, cpu: int, hostname: str | None, rpc: dict) -> dict:
     if (
         native["status"] != "completed"
         or native["cpus"] != [cpu]
         or any(type(value) is not int for value in native["cpus"])
-        or native["hostname"] != hostname
+        or (hostname is not None and native["hostname"] != hostname)
         or type(native["pid"]) is not int
         or native["pid"] <= 1
         or not isinstance(native["kernel"], str)
@@ -93,12 +116,13 @@ def parse_probe(native: dict, cpu: int, hostname: str, rpc: dict) -> dict:
     }
 
 
-def snapshot_sink(container: dict, cpu: int, directory: Path) -> dict:
+def snapshot_sink(container: dict, cpu: int, directory: Path, topology: str = "sink") -> dict:
+    spec = KERNELS[topology]
     directory.mkdir()
     command = ["docker", "exec", container["Id"], "python3", "-c", PROBE]
     record = {
         "schema_version": 1,
-        "kind": "sink-kernel-snapshot",
+        "kind": spec["kind"],
         "status": "failed",
         "container_id": container["Id"],
         "image": container["Config"]["Image"],
@@ -114,7 +138,10 @@ def snapshot_sink(container: dict, cpu: int, directory: Path) -> dict:
         if container["HostConfig"]["CpusetCpus"] != str(cpu):
             raise ValueError("Sink inspected cpuset differs from its assigned physical core")
         record["observation"] = parse_probe(
-            json.loads(text), cpu, container["Config"]["Hostname"], record["rpc"]
+            json.loads(text),
+            cpu,
+            container["Config"]["Hostname"] if spec["hostname"] else None,
+            record["rpc"],
         )
         record["status"] = "completed"
         return record
@@ -136,34 +163,43 @@ def verify_sink(
     *,
     resources_requested: bool = True,
     upstream_image: str | None = None,
+    topology: str = "sink",
 ) -> dict:
-    record = json.loads((directory / "sink-kernel/manifest.json").read_text())
+    spec = KERNELS[topology]
+    base = spec["directory"]
+    record = json.loads((directory / base / "manifest.json").read_text())
     roles = {}
     for container in containers:
         role = container["Config"]["Labels"]["com.docker.compose.service"]
         if role in roles:
             raise ValueError("Duplicate container roles in sink kernel evidence")
         roles[role] = container
-    sink, capture = roles["sink"], roles["sink-capture"]
-    cpu = phase["placement"]["sink"]["cpu"]
+    sink, capture, owner = roles[spec["observer"]], roles[spec["capture"]], roles[spec["owner"]]
+    cpu = phase["placement"][spec["observer"]]["cpu"]
     if (
         type(record["schema_version"]) is not int
         or record["schema_version"] != 1
-        or record["kind"] != "sink-kernel-snapshot"
+        or record["kind"] != spec["kind"]
         or record["status"] != "completed"
-        or record != phase["sink_kernel"]
+        or record != phase[spec["key"]]
         or record["container_id"] != sink["Id"]
         or record["image"] != sink["Config"]["Image"]
         or (upstream_image is not None and record["image"] != upstream_image)
         or record["command"] != ["docker", "exec", sink["Id"], "python3", "-c", PROBE]
         or sink["HostConfig"]["CpusetCpus"] != str(cpu)
-        or capture["HostConfig"]["NetworkMode"] != "container:" + sink["Id"]
+        or (
+            capture["HostConfig"]["NetworkMode"] != "container:" + owner["Id"]
+            if capture is not owner
+            else False
+        )
     ):
         raise ValueError("Sink kernel native container/command/phase identity differs")
-    text = (directory / "sink-kernel/01.stdout").read_text()
+    text = (directory / base / "01.stdout").read_text()
     if hashlib.sha256(text.encode()).hexdigest() != record["stdout_sha256"]:
         raise ValueError("Sink kernel native output hash differs")
-    observed = parse_probe(json.loads(text), cpu, sink["Config"]["Hostname"], record["rpc"])
+    observed = parse_probe(
+        json.loads(text), cpu, sink["Config"]["Hostname"] if spec["hostname"] else None, record["rpc"]
+    )
     if observed != record["observation"]:
         raise ValueError("Sink kernel parsed values differ from the retained native read")
     reset = phase["cache"]["final_reset_coordinator_monotonic_ns"]
@@ -192,13 +228,13 @@ def verify_sink(
     }
 
 
-def paired_sink_settings(phases: list[dict]) -> dict | None:
-    present = ["sink_kernel" in phase for phase in phases]
+def paired_sink_settings(phases: list[dict], key: str = "sink_kernel") -> dict | None:
+    present = [key in phase for phase in phases]
     if not any(present):
         return None
     if len(phases) != 2 or not all(present):
         raise ValueError("Paired sink kernel evidence is missing from one phase")
-    observations = [phase["sink_kernel"] for phase in phases]
+    observations = [phase[key] for phase in phases]
     first = observations[0]
     if any(
         observed["status"] != "passed"

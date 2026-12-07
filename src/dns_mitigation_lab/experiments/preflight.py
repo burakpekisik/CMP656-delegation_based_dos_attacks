@@ -331,6 +331,15 @@ def _phase(
             summary["sink_kernel"] = snapshot_sink(
                 by_role["sink"], placement["sink"]["cpu"], directory / "sink-kernel"
             )
+        else:
+            # Original-loopback: the resolver namespace owns the ICMP behaviour; observe it from
+            # the capture container that shares that namespace.
+            summary["loopback_kernel"] = snapshot_sink(
+                by_role["capture"],
+                placement["capture"]["cpu"],
+                directory / "loopback-kernel",
+                "loopback",
+            )
         summary["native_dnssec"] = snapshot_dnssec(
             adapter, execute, directory / "dnssec-native", adapter.dnssec_anchor
         )

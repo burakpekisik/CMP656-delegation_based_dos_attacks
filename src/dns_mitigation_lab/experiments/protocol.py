@@ -23,6 +23,7 @@ from dns_mitigation_lab.experiments.quiescence import POLICY as QUIESCENCE_POLIC
 from dns_mitigation_lab.lab.kernel import ICMP_SETTINGS
 from dns_mitigation_lab.measurements.calibration import (
     HEADROOM_MAXIMUM_CPU_FRACTION,
+    LOOPBACK_ROLES,
     MAXIMUM_SAMPLE_GAP_SECONDS,
     MINIMUM_COVERAGE_FRACTION,
     REQUIRED_ROLES,
@@ -49,6 +50,22 @@ ARMS = {
         "recipe_resolvers": {"delegation-bind916-study": ("bind-9.16.6", "bind-9.16.33")},
         "cells": 5,
     },
+    "sixty-second-sensitivity": {
+        "kind": "mitigation-cost-sensitivity-protocol",
+        "recipes": ("delegation-sixty-study",),
+        "resolvers": STUDY_RESOLVERS,
+        "modes": {"unsigned"},
+        "passes": 6,
+        "cells": 13,
+    },
+    "original-loopback": {
+        "kind": "mitigation-cost-loopback-protocol",
+        "recipes": ("delegation-loopback-study",),
+        "resolvers": STUDY_RESOLVERS,
+        "target_mode": "original-loopback",
+        "modes": {"unsigned"},
+        "cells": 13,
+    },
     "knot-src-extension": {
         "kind": "mitigation-cost-extension-protocol",
         "recipes": ("delegation-knot-src-study", "delegation-knot-src-signed-study"),
@@ -60,6 +77,24 @@ RUNTIME_INPUTS = ("lab/compose.yaml", "lab/task-affinity.c", "pyproject.toml", "
 ARM_BY_KIND = {spec["kind"]: name for name, spec in ARMS.items()}
 LAB_BUILD_KEYS = ("image", "kresd-sha256", "libkres-sha256")
 EXTENSION_BOUNDARIES = {
+    "sixty-second-sensitivity": {
+        "duration": (
+            "60 s sensitivity: six passes of the original 10,000 attack rows, each in a distinct fresh "
+            "namespace (ADR0038); still a bounded window, not sustained capacity"
+        ),
+    },
+    "original-loopback": {
+        "targets": (
+            "original 127.0.0.89 wildcard targets inside the resolver namespace; no sink (ADR0037); "
+            "native localhost guards stay enabled, so guard behaviour is an outcome"
+        ),
+        "kernel_icmp": (
+            "campaign phases archive the resolver namespace's actual ICMP settings (read from the "
+            "capture container sharing it) before observers and verify paired equality"
+        ),
+        "physical_wire": "not established; lo and eth observations come from one resolver capture and "
+        "are never summed with duplicates",
+    },
     "bind-916-controls": {
         "bind": (
             "historical dnssim BIND 9.16 reproduction controls, default profile only (ADR0034); "
@@ -121,6 +156,10 @@ def inventory(directory: Path) -> dict[str, str]:
 def recipe_state(project: ProjectConfig, arm: str = "study") -> tuple[dict, list[dict], dict]:
     spec = ARMS[arm]
     recipes = {name: asdict(load_experiment_config(project, name)) for name in spec["recipes"]}
+    for recipe in recipes.values():
+        # Single-pass recipes keep their historical recipe shape (and thus frozen protocol hashes).
+        if recipe["passes"] == 1:
+            del recipe["passes"]
     resolvers = {name: asdict(load_resolver_config(project, name)) for name in spec["resolvers"]}
     required = []
     parameters = set()
@@ -131,8 +170,9 @@ def recipe_state(project: ProjectConfig, arm: str = "study") -> tuple[dict, list
             or tuple(recipe["resolvers"])
             != spec.get("recipe_resolvers", {}).get(recipe_name, spec["resolvers"])
             or set(recipe["profiles"]) != spec.get("profiles", {"default", "tightened", "relaxed"})
-            or recipe["target_mode"] != "isolated-sink"
+            or recipe["target_mode"] != spec.get("target_mode", "isolated-sink")
             or len(recipe["attack_qps"]) != 1
+            or recipe.get("passes", 1) != spec.get("passes", 1)
         ):
             raise ProtocolError("Study recipe differs from the disclosed single-rate owned matrix")
         parameters.add((recipe["attack_qps"][0], recipe["benign_qps"], recipe["duration_seconds"]))
@@ -143,7 +183,7 @@ def recipe_state(project: ProjectConfig, arm: str = "study") -> tuple[dict, list
                     required.append({"mode": recipe["dnssec_mode"], "resolver": resolver, "profile": profile})
     if (
         len(parameters) != 1
-        or {r["dnssec_mode"] for r in recipes.values()} != {"unsigned", "owned-signed"}
+        or {r["dnssec_mode"] for r in recipes.values()} != spec.get("modes", {"unsigned", "owned-signed"})
         or len(required) != spec["cells"]
         or project.study.repetitions < 5
     ):
@@ -152,8 +192,9 @@ def recipe_state(project: ProjectConfig, arm: str = "study") -> tuple[dict, list
     # Reuse the exact native generator bounds instead of creating a second capacity envelope.
     from dns_mitigation_lab.workloads.pacing import stream_limit
 
-    stream_limit("attack", attack, duration, calibration=True)
-    stream_limit("benign", benign, duration, calibration=True)
+    passes = spec.get("passes", 1)
+    stream_limit("attack", attack, duration, calibration=True, passes=passes)
+    stream_limit("benign", benign, duration, calibration=True, passes=passes)
     if attack <= benign:
         raise ProtocolError("Study attack rate must exceed the benign rate")
     return (
@@ -209,8 +250,12 @@ def inspect_capacity(
     attempt = json.loads((raw / "attempt-plan.json").read_text())
     if attempt["stage"] != "pilot" or attempt["dnssec_policy"] != report["dnssec_policy"]:
         raise ProtocolError("Capacity attempt stage/treatment differs from its derived report")
+    modes = {item["target_mode"] for item in recipe["experiments"].values()}
+    if len(modes) != 1:
+        raise ProtocolError("Protocol recipes disagree about their target treatment")
+    mode = modes.pop()
     if attempt["upstream"] != load_upstream_config(project) or attempt["target_policy"] != target_policy(
-        project, "isolated-sink"
+        project, mode
     ):
         reasons.append("upstream-or-target-policy-differs")
     if report["bounded_delivery_valid"] is not True:
@@ -237,7 +282,9 @@ def inspect_capacity(
         for key in ("calibration", "quiescence", "dnssec"):
             if phase[key]["status"] != "passed":
                 reasons.append(phase["phase"] + ":" + key)
-        if set(phase["resources"].get("roles", {})) != set(REQUIRED_ROLES):
+        if set(phase["resources"].get("roles", {})) != set(
+            REQUIRED_ROLES if mode == "isolated-sink" else LOOPBACK_ROLES
+        ):
             reasons.append(phase["phase"] + ":missing-role-resources")
         observed = phase["native"]
         observed_identity = {
@@ -340,7 +387,7 @@ def build_protocol(project: ProjectConfig, analyses: list[Path], arm: str = "stu
             "parameters": parameters,
             "seed": project.study.seed,
             "repetitions": project.study.repetitions,
-            "target_policy": target_policy(project, "isolated-sink"),
+            "target_policy": target_policy(project, ARMS[arm].get("target_mode", "isolated-sink")),
             "upstream": load_upstream_config(project),
             "required_cells": required,
             "unavailable_cells": [
@@ -349,6 +396,11 @@ def build_protocol(project: ProjectConfig, analyses: list[Path], arm: str = "stu
                 for profile in ("tightened", "relaxed")
             ]
             if arm == "study"
+            else [
+                {"mode": "unsigned", "resolver": "knot-6", "profile": profile, "status": "unsupported"}
+                for profile in ("tightened", "relaxed")
+            ]
+            if arm in ("original-loopback", "sixty-second-sensitivity")
             else [
                 {
                     "mode": "unsigned",
@@ -373,7 +425,11 @@ def build_protocol(project: ProjectConfig, analyses: list[Path], arm: str = "stu
                     "stop": "after active pair cleanup and analysis",
                 },
                 "resources": {
-                    "roles": sorted(REQUIRED_ROLES),
+                    "roles": sorted(
+                        REQUIRED_ROLES
+                        if ARMS[arm].get("target_mode", "isolated-sink") == "isolated-sink"
+                        else LOOPBACK_ROLES
+                    ),
                     "maximum_infrastructure_interval_cpu_fraction": HEADROOM_MAXIMUM_CPU_FRACTION,
                     "minimum_common_window_coverage_fraction": MINIMUM_COVERAGE_FRACTION,
                     "maximum_sample_gap_seconds": MAXIMUM_SAMPLE_GAP_SECONDS,
@@ -396,7 +452,11 @@ def build_protocol(project: ProjectConfig, analyses: list[Path], arm: str = "stu
                     "p95_minimum_successes": 20,
                     "p99": "omitted",
                 },
-                "sink_kernel": {
+                (
+                    "sink_kernel"
+                    if ARMS[arm].get("target_mode", "isolated-sink") == "isolated-sink"
+                    else "loopback_kernel"
+                ): {
                     "keys": list(ICMP_SETTINGS),
                     "read_before_observers": True,
                     "keep_native_defaults": True,

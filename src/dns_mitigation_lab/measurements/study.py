@@ -64,7 +64,7 @@ def validate_study(root: Path, original: dict, plan: dict, unit: dict, phases: l
         if reference is not None and (reference != event["reference"] or binding != event["sha256"]):
             raise ValueError("Study phases disagree about campaign-wide kernel conditions")
         reference, binding = event["reference"], event["sha256"]
-        observed = phase["sink_kernel"]
+        observed = phase.get("sink_kernel") or phase["loopback_kernel"]
         if (
             observed["status"] != "passed"
             or observed["engine_kernel_corroboration"] != "passed"
@@ -83,7 +83,9 @@ def validate_study(root: Path, original: dict, plan: dict, unit: dict, phases: l
             reference["origin_attempt_id"] == campaign["attempt_id"]
             and reference["origin_phase_run_id"] == phase["run_id"]
         ):
-            if raw["sink_kernel"]["stdout_sha256"] != reference["native_stdout_sha256"]:
+            if (raw.get("sink_kernel") or raw["loopback_kernel"])["stdout_sha256"] != reference[
+                "native_stdout_sha256"
+            ]:
                 raise ValueError("Campaign origin differs from its bound native kernel stdout")
             first = json.loads(
                 (root / phase["phase"] / "evidence/resources.jsonl").read_text().splitlines()[0]

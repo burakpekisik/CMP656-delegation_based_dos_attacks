@@ -14,6 +14,7 @@ CAPTURE_RUNNER = r"""
 import json, os, signal, subprocess, sys, time
 base, label, cpu = sys.argv[1:4]
 buffer_kib = sys.argv[4] if len(sys.argv) > 4 else '65536'
+watchdog = float(sys.argv[5]) if len(sys.argv) > 5 else 90.0
 child = None
 result = {'status': 'failed'}
 def save(name, data):
@@ -40,7 +41,7 @@ try:
             if time.monotonic() >= deadline: raise RuntimeError('tcpdump readiness timed out')
             time.sleep(.02)
         save('ready', {'pid': child.pid, 'cpus': result['child_cpus'], 'wall': time.time()})
-        deadline = time.monotonic() + 90
+        deadline = time.monotonic() + watchdog
         while not os.path.exists(base + '/capture.stop'):
             if child.poll() is not None: raise RuntimeError('tcpdump exited before requested stop')
             if time.monotonic() >= deadline: raise RuntimeError('tcpdump watchdog exceeded')
@@ -71,6 +72,10 @@ class Captures:
             "sink-capture": ("sink", "sink"),
             "client": ("client", "benign"),
         }
+        # The original-loopback topology has no sink; the resolver capture ('-i any') observes
+        # both the lab interface and the resolver namespace's loopback in one pcap.
+        if "sink-capture" not in context["containers"]:
+            del self.roles["sink-capture"]
         self.started = []
 
     def start(self):
@@ -96,6 +101,8 @@ class Captures:
                     label,
                     str(cpu),
                     "8192" if label == "benign" else "65536",
+                    # Longer sensitivity windows outlast the historical 90 s guard.
+                    str(max(90, (self.context.get("phase") or {}).get("duration_seconds", 10) + 60)),
                 ],
                 env=self.context["env"],
                 timeout=15,

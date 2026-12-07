@@ -249,3 +249,14 @@ def test_paired_settings_keep_fresh_namespaces_separate_but_require_equal_observ
     else:
         with pytest.raises(ValueError):
             module.paired_sink_settings(phases)
+
+
+def test_loopback_topology_probe_reads_the_shared_resolver_namespace_without_a_hostname_bind():
+    data = native()
+    data["hostname"] = "capture-shares-resolver-network"
+    observed = module.parse_probe(data, 12, None, rpc())
+    assert observed["status"] == "passed" and observed["net_namespace"] == "net:[1234]"
+    assert module.KERNELS["loopback"]["observer"] == "capture"
+    assert module.KERNELS["loopback"]["owner"] == "resolver"
+    with pytest.raises(ValueError):
+        module.parse_probe(data, 12, "owned-sink", rpc())

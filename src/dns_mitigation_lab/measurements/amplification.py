@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -17,19 +18,36 @@ from dns_mitigation_lab.measurements.tcp import conversations, segment
 
 def namespace(name: str, benign: str, attack: str) -> str:
     labels = name.lower().rstrip(".").split(".")
-    if benign in labels:
+    # Multi-pass workloads append '-p<k>' to their per-pass namespace tokens (ADR0038).
+    plain = [re.sub(r"-p[0-9]+$", "", label) for label in labels]
+    if benign in labels or benign in plain:
         return "benign"
-    if attack in labels or any(label.endswith("-" + attack) for label in labels):
+    if attack in labels or attack in plain or any(label.endswith("-" + attack) for label in labels + plain):
         return "attack"
     return "untagged"
 
 
+def link_direction(packet) -> int | None:
+    """Linux cooked-capture packet type (0 host-incoming, 4 outgoing); None when unavailable."""
+    if packet.linktype == 113 and len(packet.data) >= 2:
+        return int.from_bytes(packet.data[:2], "big")
+    if packet.linktype == 276 and len(packet.data) >= 11:
+        return packet.data[10]
+    return None
+
+
 def analyze_amplification(directory: Path, manifest: dict, addresses: dict) -> dict:
     resolver = addresses["resolver"]
-    upstream = {addresses[k]: k for k in ("root", "authority", "sink")}
+    # Original-loopback has no sink: the original 127.0.0.89 targets stay inside the resolver
+    # namespace and are observed on its loopback by the same '-i any' resolver capture.
+    loopback = manifest["target_policy"]["mode"] == "original-loopback"
+    loop_address = manifest["target_policy"]["effective_address"] if loopback else None
+    upstream = {addresses[k]: k for k in ("root", "authority", *(() if loopback else ("sink",)))}
     run_id = manifest["run_id"]
     benign, attack = "b-" + run_id, "a-" + run_id
-    packets = [ipv4(p) for p in read_pcap(directory / "evidence/resolver.pcap")]
+    frames = list(read_pcap(directory / "evidence/resolver.pcap"))
+    packets = [ipv4(p) for p in frames]
+    directions = [link_direction(p) for p in frames]
     incoming = {"benign": [], "attack": []}
     expected_questions = {
         s: [
@@ -38,8 +56,10 @@ def analyze_amplification(directory: Path, manifest: dict, addresses: dict) -> d
         ]
         for s in incoming
     }
-    counts = {role: Counter() for role in upstream.values()}
-    transport = {role: defaultdict(lambda: Counter(packets=0, ipv4_bytes=0)) for role in upstream.values()}
+    roles = [*upstream.values(), *(["loopback"] if loopback else [])]
+    counts = {role: Counter() for role in roles}
+    transport = {role: defaultdict(lambda: Counter(packets=0, ipv4_bytes=0)) for role in roles}
+    loop_tcp = Counter()
     tcp_packets = []
     target_emitted, target_received = Counter(), Counter()
     issues = []
@@ -53,7 +73,28 @@ def analyze_amplification(directory: Path, manifest: dict, addresses: dict) -> d
     def target_key(packet, source, destination, message):
         return (packet.source, source, packet.destination, destination, message.id, *question(message))
 
-    for p in sorted(packets, key=lambda x: x.timestamp_ns):
+    for p, direction in sorted(zip(packets, directions, strict=True), key=lambda x: x[0].timestamp_ns):
+        if loopback and p.destination == loop_address and p.source.startswith("127."):
+            # One capture point, two directions of the same loopback packet: emitted (outgoing)
+            # and received (host-incoming) are cross-checked, never summed.
+            if p.fragmented:
+                issues.append("fragmented loopback target traffic")
+            elif p.protocol == 6:
+                loop_tcp["segments"] += 1
+            elif p.protocol == 17:
+                source, destination, payload = udp(p)
+                if destination == 53:
+                    message = decode(payload)
+                    if not message.flags & dns.flags.QR:
+                        if direction == 4:
+                            label = scope(message)[0]
+                            counts["loopback"][label + ".udp"] += 1
+                            transport["loopback"][label]["packets"] += 1
+                            transport["loopback"][label]["ipv4_bytes"] += p.ip_length
+                            target_emitted[target_key(p, source, destination, message)] += 1
+                        elif direction == 0:
+                            target_received[target_key(p, source, destination, message)] += 1
+            continue
         if p.fragmented:
             fragments += 1
             if p.source == resolver and p.destination in upstream:
@@ -142,7 +183,7 @@ def analyze_amplification(directory: Path, manifest: dict, addresses: dict) -> d
             }
         )
 
-    for frame in read_pcap(directory / "evidence/sink.pcap"):
+    for frame in [] if loopback else read_pcap(directory / "evidence/sink.pcap"):
         p = ipv4(frame)
         if p.source != resolver or p.destination != addresses["sink"] or p.protocol != 17 or p.fragmented:
             continue
@@ -153,7 +194,11 @@ def analyze_amplification(directory: Path, manifest: dict, addresses: dict) -> d
         if not m.flags & dns.flags.QR:
             target_received[target_key(p, a, b, m)] += 1
     if target_emitted != target_received:
-        issues.append("resolver/sink UDP query observations differ; observation windows are not merged")
+        issues.append(
+            "resolver loopback emitted/received UDP query observations differ; not merged"
+            if loopback
+            else "resolver/sink UDP query observations differ; observation windows are not merged"
+        )
 
     native = {}
     for stream in incoming:
@@ -172,7 +217,8 @@ def analyze_amplification(directory: Path, manifest: dict, addresses: dict) -> d
     denominator = len(incoming["attack"])
     input_bytes = sum(p["ipv4_bytes"] for p in incoming["attack"])
     total = sum(v["attack.udp"] + v["attack.tcp"] for v in counts.values())
-    target = counts["sink"]["attack.udp"] + counts["sink"]["attack.tcp"]
+    target_role = "loopback" if loopback else "sink"
+    target = counts[target_role]["attack.udp"] + counts[target_role]["attack.tcp"]
     tagged_packets = sum(v["attack"]["packets"] for v in transport.values())
     tagged_bytes = sum(v["attack"]["ipv4_bytes"] for v in transport.values())
     return {
@@ -242,4 +288,15 @@ def analyze_amplification(directory: Path, manifest: dict, addresses: dict) -> d
             "matched": target_emitted == target_received,
         },
         "tcp_flows": flow_diagnostics,
+        **(
+            {
+                "loopback_target": {
+                    "address": loop_address,
+                    "udp_query_observation": "one resolver-namespace capture; emitted vs received compared",
+                    "tcp_segments_to_target": loop_tcp["segments"],
+                }
+            }
+            if loopback
+            else {}
+        ),
     }

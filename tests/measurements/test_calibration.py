@@ -34,7 +34,7 @@ def test_explicit_pilot_preserves_benign_deadlines_original_rows_and_pairing(pro
     elif change == "stage":
         plan["stage"] = "study"
     elif change == "target":
-        plan["target_policy"]["mode"] = "original-loopback"
+        plan["target_policy"]["mode"] = "unlisted-treatment"
     elif change == "pairing":
         unit["phases"][0]["duration_seconds"] = 11
     if change:

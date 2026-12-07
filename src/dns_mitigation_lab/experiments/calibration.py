@@ -14,9 +14,11 @@ def validate_calibration(plan: dict, unit: dict, *, expected_stage="pilot") -> N
     if (
         expected_stage not in {"pilot", "study"}
         or plan["stage"] != expected_stage
-        or plan["target_policy"]["mode"] != "isolated-sink"
+        or plan["target_policy"]["mode"] not in ("isolated-sink", "original-loopback")
     ):
-        raise PlanError("Controlled rate execution requires its explicit stage and isolated lab sink")
+        raise PlanError(
+            "Controlled rate execution requires its explicit stage and a lab-owned target treatment"
+        )
     baseline, loaded = unit["phases"]
     if (
         baseline["phase"] != "idle-baseline"
@@ -28,8 +30,20 @@ def validate_calibration(plan: dict, unit: dict, *, expected_stage="pilot") -> N
         raise PlanError("Calibration requires a matched ordered baseline/load pair")
     try:
         for phase in unit["phases"]:
-            stream_limit("benign", phase["benign_qps"], phase["duration_seconds"], calibration=True)
-        stream_limit("attack", loaded["attack_qps"], loaded["duration_seconds"], calibration=True)
+            stream_limit(
+                "benign",
+                phase["benign_qps"],
+                phase["duration_seconds"],
+                calibration=True,
+                passes=phase.get("passes", 1),
+            )
+        stream_limit(
+            "attack",
+            loaded["attack_qps"],
+            loaded["duration_seconds"],
+            calibration=True,
+            passes=loaded.get("passes", 1),
+        )
         if loaded["attack_qps"] <= loaded["benign_qps"]:
             raise ValueError("Attack rate must exceed benign rate")
     except ValueError as exc:

@@ -28,10 +28,17 @@ def finite(data: dict, name: str) -> float:
 
 
 def delivery(
-    timestamps_ns: list[int], ready: dict, result: dict, qps: int, duration: int, *, calibration=False
+    timestamps_ns: list[int],
+    ready: dict,
+    result: dict,
+    qps: int,
+    duration: int,
+    *,
+    calibration=False,
+    passes: int = 1,
 ) -> dict:
     try:
-        stream_limit("attack", qps, duration, calibration=calibration)
+        stream_limit("attack", qps, duration, calibration=calibration, passes=passes)
     except ValueError as exc:
         raise MeasurementError(str(exc)) from exc
     pacing_tolerance = 0.01 if calibration else PACING_TOLERANCE_SECONDS
@@ -156,6 +163,7 @@ def analyze_delivery(directory: Path, phase: dict, addresses: dict, *, calibrati
             json.loads((folder / (n + ".json")).read_text()) for n in ("command", "ready", "result")
         )
         qps, duration = phase[stream + "_qps"], phase["duration_seconds"]
+        passes = phase.get("passes", 1)
         cmd = spec["command"]
         # Validate the archived invocation rather than reconstructing it from today's runner.
         expected = {
@@ -168,7 +176,7 @@ def analyze_delivery(directory: Path, phase: dict, addresses: dict, *, calibrati
         if calibration:
             expected.update(
                 {
-                    "-q": str(stream_limit(stream, qps, duration, calibration=True)),
+                    "-q": str(stream_limit(stream, qps, duration, calibration=True, passes=passes)),
                     "-t": str(QUERY_TIMEOUT_SECONDS),
                     "-n": "1",
                     "-c": "1",
@@ -189,7 +197,9 @@ def analyze_delivery(directory: Path, phase: dict, addresses: dict, *, calibrati
             or result["child_cpus"] != [spec["cpu"]]
         ):
             raise MeasurementError("Native delivery command/affinity differs from its archived plan")
-        results[stream] = delivery(stamps, ready, result, qps, duration, calibration=calibration)
+        results[stream] = delivery(
+            stamps, ready, result, qps, duration, calibration=calibration, passes=passes
+        )
     overlap = None
     violations = [f"{s}: {v}" for s, r in results.items() for v in r["violations"]]
     if len(results) == 2:
