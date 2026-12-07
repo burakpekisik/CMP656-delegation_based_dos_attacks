@@ -123,6 +123,33 @@ def powerdns_mode(text: str, anchor: str | None) -> dict:
     return {"running_mode": expected}
 
 
+HICKORY_POLICY = 'dnssec_policy.ValidateWithStaticKey.path = "/lab/root.key"'
+
+
+def hickory_configuration(texts: list[str], anchor: str | None) -> dict:
+    """Configured (not running-state) mode: Hickory exposes no control channel to read it back."""
+    config = texts[0]
+    if (HICKORY_POLICY in config.splitlines()) is not (anchor is not None) or (
+        anchor is None and "dnssec_policy" in config
+    ):
+        raise ValueError("Hickory configured validation mode differs")
+    result = {"configured_mode": "ValidateWithStaticKey" if anchor else "SecurityUnaware"}
+    if anchor:
+        import dns.dnssec
+        import dns.name
+        import dns.rdata
+
+        lines = texts[1].splitlines()
+        if len(lines) != 1 or not lines[0].startswith(". IN DNSKEY 257 3 13 "):
+            raise ValueError("Hickory trust anchor file is not one owned KSK DNSKEY")
+        key = dns.rdata.from_text("IN", "DNSKEY", lines[0].split(" ", 3)[3])
+        if dns.dnssec.make_ds(dns.name.root, key, "SHA256").to_text() != anchor:
+            raise ValueError("Hickory trust anchor does not reproduce the owned DS")
+        result["anchor_file"] = "/lab/root.key"
+        result["anchor_ds"] = anchor
+    return result
+
+
 def snapshot_dnssec(adapter, execute, directory: Path, anchor: str | None) -> dict:
     directory.mkdir()
     result = {
@@ -186,6 +213,11 @@ def snapshot_dnssec(adapter, execute, directory: Path, anchor: str | None) -> di
                         anchor,
                     )
                 )
+        elif family == "hickory":
+            texts = [capture(["cat", "/lab/hickory.toml"])]
+            if anchor:
+                texts.append(capture(["cat", "/lab/root.key"]))
+            result["native"] = hickory_configuration(texts, anchor)
         else:
             raise ValueError("Unsupported native DNSSEC family")
         result["status"] = "completed"
@@ -205,7 +237,13 @@ def verify_snapshot(directory: Path, family: str, anchor: str | None) -> dict:
     ):
         raise ValueError("Native DNSSEC terminal evidence differs from the treatment")
     texts, commands = [], []
-    counts = {"bind": 1, "unbound": 4, "knot": 2 if anchor else 1, "powerdns": 3 if anchor else 1}
+    counts = {
+        "bind": 1,
+        "unbound": 4,
+        "knot": 2 if anchor else 1,
+        "powerdns": 3 if anchor else 1,
+        "hickory": 2 if anchor else 1,
+    }
     if family not in counts or len(state["commands"]) != counts[family]:
         raise ValueError("Native DNSSEC snapshot has incomplete command coverage")
     end = 0
@@ -257,6 +295,9 @@ def verify_snapshot(directory: Path, family: str, anchor: str | None) -> dict:
                 ["rec_control", "--config-dir=/lab/powerdns", name] for name in ("get-tas", "get-ntas")
             ]
             parsed.update(powerdns_anchors(texts[1], texts[2], anchor))
+    elif family == "hickory":
+        expected = [["cat", "/lab/hickory.toml"]] + ([["cat", "/lab/root.key"]] if anchor else [])
+        parsed = hickory_configuration(texts, anchor)
     else:
         raise ValueError("Unknown archived DNSSEC family")
     if commands != expected or parsed != state["native"]:

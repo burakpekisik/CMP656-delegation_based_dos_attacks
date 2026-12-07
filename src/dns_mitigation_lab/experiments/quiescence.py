@@ -13,7 +13,7 @@ from dns_mitigation_lab.measurements.network import ipv4, udp
 from dns_mitigation_lab.measurements.pcap import read_pcap
 from dns_mitigation_lab.measurements.sockets import SOCKET_PROBE, socket_queues
 from dns_mitigation_lab.measurements.tcp import segment
-from dns_mitigation_lab.resolvers.activity import read_activity, snapshot_activity
+from dns_mitigation_lab.resolvers.activity import native_idle, read_activity, snapshot_activity
 
 POLICY = {
     "budget_seconds": 15,
@@ -164,7 +164,7 @@ def observe_quiescence(context: dict) -> dict:
         item.update(
             end_wall_ns=time.time_ns(),
             end_monotonic_ns=time.monotonic_ns(),
-            native_idle=native["observed_all_gauges_zero"],
+            native_idle=native_idle(native),
             queues_idle=queues["observed_queues_idle"],
             sockets_sha256=hashlib.sha256(raw.encode()).hexdigest(),
             native_wall_ns=round(data["wall"] * 1e9),
@@ -266,7 +266,7 @@ def verify_samples(directory: Path, observed: dict) -> None:
         if queues != json.loads((path / "queues.json").read_text()):
             raise ValueError("Quiescence kernel queue summary mismatch")
         if (
-            item["native_idle"] != native["observed_all_gauges_zero"]
+            item["native_idle"] != native_idle(native)
             or item["queues_idle"] != queues["observed_queues_idle"]
         ):
             raise ValueError("Quiescence sample idle classification mismatch")

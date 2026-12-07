@@ -1,0 +1,15 @@
+schema_version = 1
+
+[experiment]
+id = "delegation-hickory-signed-pilot"
+stage = "pilot"
+resolvers = ["hickory"]
+profiles = ["default"]
+scenario = "nrdelegation-reproduction"
+target_mode = "isolated-sink"
+dnssec_mode = "owned-signed"
+# Capacity pilots for the ADR 0039 Hickory arm; not campaign repetitions.
+[workload]
+attack_qps = [25, 1000]
+benign_qps = 5
+duration_seconds = 10

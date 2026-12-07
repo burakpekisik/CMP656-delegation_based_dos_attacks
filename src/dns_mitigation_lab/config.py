@@ -32,9 +32,16 @@ _EXTENSION_RESOLVERS = {
 _PILOT_ONLY_RESOLVERS = {
     "knot-6-iter": ("knot", r"6\.\d+\.\d+", "cmp656/knot-src-default", "kr-iter-limit"),
 }
+# Optional Hickory DNS extension (ADR 0039): the official image is default-only; hickory-src
+# varies one compile-time constant. Kept apart from EXTENSION_RESOLVERS so existing arms are unchanged.
+_HICKORY_RESOLVERS = {
+    "hickory": ("hickory", r"0\.26\.\d+", "hickorydns/hickory-dns", None),
+    "hickory-src": ("hickory", r"0\.26\.\d+", "cmp656/hickory-src-default", "hickory-glueless-follow"),
+}
 _SOURCE_LIMITS = {
     "knot-6-src": {"default": 5, "tightened": 2, "relaxed": 20},
     "knot-6-iter": {"default": 100, "tightened": 50, "relaxed": 400},
+    "hickory-src": {"default": 5, "tightened": 2, "relaxed": 20},
 }
 # Historical dnssim BIND 9.16 reproduction controls: default configuration only (ADR 0034).
 _HISTORICAL_RESOLVERS = {
@@ -43,9 +50,11 @@ _HISTORICAL_RESOLVERS = {
 }
 _RESOLVERS.update(_HISTORICAL_RESOLVERS)
 _RESOLVERS.update(_EXTENSION_RESOLVERS)
+_RESOLVERS.update(_HICKORY_RESOLVERS)
 _RESOLVERS.update(_PILOT_ONLY_RESOLVERS)
 SUPPORTED_RESOLVERS = tuple(_RESOLVERS)
 EXTENSION_RESOLVERS = tuple(_EXTENSION_RESOLVERS)
+HICKORY_RESOLVERS = tuple(_HICKORY_RESOLVERS)
 HISTORICAL_RESOLVERS = tuple(_HISTORICAL_RESOLVERS)
 SOURCE_VARIANT_RESOLVERS = tuple(_SOURCE_LIMITS)
 TARGET_MODES = ("original-loopback", "isolated-sink")
@@ -234,16 +243,16 @@ def _source_variant_config(
     """Validate lab-built variants: one local digest-pinned image and kresd hash per profile."""
     repository = repository.removesuffix("-default")
     for name, limit in limits.items():
-        keys = {"image", "kresd-sha256", "libkres-sha256"} | ({knob} if name != "default" else set())
+        hashes = {"hickory-sha256"} if resolver["family"] == "hickory" else {"kresd-sha256", "libkres-sha256"}
+        keys = {"image"} | hashes | ({knob} if name != "default" else set())
         profile = _table(profiles[name], keys, f"profiles.{name}")
         if not isinstance(profile["image"], str) or not re.fullmatch(
             re.escape(repository) + r"-" + name + r"@sha256:[0-9a-f]{64}", profile["image"]
         ):
             raise ConfigError(f"profiles.{name}.image: expected a pinned {repository}-{name} lab image")
-        if not isinstance(profile["kresd-sha256"], str) or not re.fullmatch(
-            r"[0-9a-f]{64}", profile["kresd-sha256"]
-        ):
-            raise ConfigError(f"profiles.{name}.kresd-sha256: expected a SHA-256 digest")
+        for hash_key in ("hickory-sha256",) if resolver["family"] == "hickory" else ("kresd-sha256",):
+            if not isinstance(profile[hash_key], str) or not re.fullmatch(r"[0-9a-f]{64}", profile[hash_key]):
+                raise ConfigError(f"profiles.{name}.{hash_key}: expected a SHA-256 digest")
         if name != "default":
             _integer(profile[knob], 1, f"profiles.{name}.{knob}")
             if profile[knob] != limit:

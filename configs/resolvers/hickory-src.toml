@@ -1,0 +1,26 @@
+schema_version = 1
+
+[resolver]
+id = "hickory-src"
+family = "hickory"
+# Lab builds from the v0.26.4 tag (12fd043e6b3a7d56c5a53170ed0e7c6517cb96aa); see ADR 0039.
+# Not the official image binary. Images are local, so each pin is its image ID.
+version = "0.26.4"
+image = "cmp656/hickory-src-default@sha256:80c1f224d37aa6142646cb276536882907e1af3091d236448388bf9597d766b1"
+platform = "linux/amd64"
+
+# Compile-time MAX_GLUELESS_FOLLOW variants (default 5). Compare tightened/relaxed against
+# source-default only; not factory binaries. MAX_QUERIES_PER_REQUEST stays 200.
+[profiles.default]
+image = "cmp656/hickory-src-default@sha256:80c1f224d37aa6142646cb276536882907e1af3091d236448388bf9597d766b1"
+hickory-sha256 = "b2574376e135353a2c6749e71ec7b75ba1f8dbffd4eb8e914c91a094132aaeba"
+
+[profiles.tightened]
+image = "cmp656/hickory-src-tightened@sha256:001078eecffac1953ab8555e243663138e5c24b344fffdaa8d625d7e9addcc5b"
+hickory-sha256 = "c2a924f3da62c2d7ae9c1cecf7253d90baedc92c655276ad05ed34a435d82e24"
+hickory-glueless-follow = 2
+
+[profiles.relaxed]
+image = "cmp656/hickory-src-relaxed@sha256:e1bbaf53bb868509c208d1b3f140632028acee579599f5268f588649cfe14eda"
+hickory-sha256 = "48f7b18792e9eaf0d7c359107e3a6be36e3806932ab56f12e165e7392027b3af"
+hickory-glueless-follow = 20

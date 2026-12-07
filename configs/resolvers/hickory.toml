@@ -1,0 +1,12 @@
+schema_version = 1
+
+[resolver]
+id = "hickory"
+family = "hickory"
+version = "0.26.4"
+# Official image (index digest, amd64 manifest sha256:1fd88c6e...); see ADR 0039 and docs/resolvers/hickory.md.
+image = "hickorydns/hickory-dns@sha256:436fa0752f2c50b59020821938dab5b4fb9f81ee4fb21b4b4f67d1edcf6c4cbf"
+platform = "linux/amd64"
+
+# The recursor's per-request limits are compile-time constants: only the default exists here.
+[profiles.default]

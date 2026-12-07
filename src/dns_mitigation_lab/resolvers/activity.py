@@ -144,6 +144,36 @@ def knot_activity(output: str, control_dir: str = "/run/knot-resolver/control") 
     }
 
 
+# Hickory has no native pending-work gauge (ADR 0039). Its resolver-specific rule samples the
+# kernel task states of the daemon: idle means every task sleeps; it is never a native zero gauge.
+HICKORY_TASK_STATES = (
+    "pid=$(cat /tmp/hickory.pid) && echo pid=$pid && for f in /proc/$pid/task/*/stat; do "
+    "sed 's/^[0-9]* (.*) \\([A-Za-z]\\) .*/state=\\1/' $f; done"
+)
+
+
+def hickory_activity(output: str) -> dict:
+    pids = re.findall(r"(?m)^pid=(\d+)$", output)
+    states = re.findall(r"(?m)^state=([A-Za-z])$", output)
+    if len(pids) != 1 or not states:
+        raise ValueError("Incomplete Hickory task-state sample")
+    return {
+        "gauges": {},
+        "native_gauges": "unavailable",
+        "worker_pid": int(pids[0]),
+        "task_states": "".join(sorted(states)),
+        "resolver_specific_idle": all(state in "SI" for state in states),
+        "observed_all_gauges_zero": None,
+    }
+
+
+def native_idle(activity: dict) -> bool:
+    """Idle flag for quiescence; Hickory uses its explicitly labeled sampled task-state rule."""
+    if activity["family"] == "hickory":
+        return activity["resolver_specific_idle"] is True
+    return activity["observed_all_gauges_zero"]
+
+
 def snapshot_activity(
     adapter: ResolverAdapter,
     execute: Execute,
@@ -207,10 +237,15 @@ def snapshot_activity(
                 name: unsigned(capture(["rec_control", "--config-dir=/lab/powerdns", "get", name]))
                 for name in ("concurrent-queries", "taskqueue-size")
             }
+        elif family == "hickory":
+            result.update(hickory_activity(capture(["sh", "-c", HICKORY_TASK_STATES])))
         else:
             raise ValueError("Unsupported native activity family")
         result.update(
-            status="completed", observed_all_gauges_zero=all(v == 0 for v in result["gauges"].values())
+            status="completed",
+            observed_all_gauges_zero=None
+            if family == "hickory"
+            else all(v == 0 for v in result["gauges"].values()),
         )
         return result
     except BaseException as exc:
@@ -235,7 +270,7 @@ def read_activity(output: Path) -> dict:
             raise ValueError("Native activity command hash mismatch")
         texts.append(data.decode())
     family = result["family"]
-    expected = {"bind": 3, "unbound": 1, "knot": 2, "powerdns": 2}
+    expected = {"bind": 3, "unbound": 1, "knot": 2, "powerdns": 2, "hickory": 1}
     if len(texts) != expected.get(family):
         raise ValueError("Incomplete native activity command coverage")
     if family == "bind":
@@ -247,6 +282,8 @@ def read_activity(output: Path) -> dict:
         if live.get("workers") != 1:
             raise ValueError("Unexpected native worker count")
         parsed = knot_activity(texts[1], str(Path(live.get("rundir", "/run/knot-resolver")) / "control"))
+    elif family == "hickory":
+        parsed = hickory_activity(texts[0])
     else:
         parsed = {
             "gauges": {
@@ -256,6 +293,8 @@ def read_activity(output: Path) -> dict:
         }
     if any(result.get(k) != v for k, v in parsed.items()):
         raise ValueError("Native activity summary differs from its actual replies")
-    if result["observed_all_gauges_zero"] != all(v == 0 for v in parsed["gauges"].values()):
+    if family != "hickory" and result["observed_all_gauges_zero"] != all(
+        v == 0 for v in parsed["gauges"].values()
+    ):
         raise ValueError("Native activity idle classification mismatch")
     return result
