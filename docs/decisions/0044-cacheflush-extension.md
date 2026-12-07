@@ -239,3 +239,25 @@ the implementation chose as it did.
    decision 7.
 5. **Cell identity gains `scenario`** only for the CacheFlush scenarios, so default-cache and calibrated-cache
    cells of the same resolver are distinct while existing arms' outputs stay byte-identical.
+
+### Amendment 2 (2026-12-08, after the first search results, before the Knot re-run)
+
+Control-only searches ran for all six resolvers (archived under `data/pilot/processed/cacheflush-calibration/`;
+raw runs under `data/pilot/raw/*-cacheflush-calibration-*`). Five finished as declared. The Knot search
+aborted at its declared start size 8,192 B: three runs failed readiness. The retained resolver log of each
+(for example `data/pilot/raw/20261207T205133Z-cacheflush-calibration-8600469ae9/idle-baseline/containers.log`)
+shows the native policy-loader error "can't open cache path '/var/cache/knot-resolver' ... No space left on
+device": the resolver cannot open its cache at that size at all. The earlier floor evidence (decision table,
+error at 4K) concerned config acceptance, not that the process can start with the cache open.
+
+Decision: a candidate size at which the native resolver refuses to open its cache, proven by that log
+signature (both "can't open cache path" and "No space left on device" in the retained resolver log of a run
+that failed readiness), is a **failed size** (the cache is unusable, treated like a miss-producing size), not
+an infrastructure-invalid run. Reason: the infrastructure is identical to the runs that pass at larger sizes,
+and counting a deterministic property of the size as infrastructure noise would make the declared search
+unable to leave a size below the resolver's usable floor. Any other readiness failure stays invalid (it is
+retained and can abort the search after three). The original aborted Knot search and its three raw runs stay
+archived and are cited as the trigger; the Knot search is then re-run unchanged from the declared start 8,192,
+so 8,192 is recorded as a failed size with the log proof and the doubling continues. No threshold, gate or
+stop rule changed, and no attack-phase metric exists in any control run. Code: `unusable_cache_evidence` in
+`experiments/cache_calibration.py` (unit-tested).

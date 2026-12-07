@@ -232,6 +232,31 @@ def analyze_control(project: ProjectConfig, raw: Path) -> dict:
         return {"valid": False, "all_hits": False, "error": f"{type(exc).__name__}: {exc}", "raw": str(raw)}
 
 
+UNUSABLE_SIGNATURES = ("can't open cache path", "No space left on device")
+
+
+def unusable_cache_evidence(message: str) -> str | None:
+    """Native refusal of a candidate cache size, proven from the retained resolver log (Knot LMDB open).
+
+    Only a readiness failure whose archived resolver log carries the native cache-open error counts; any other
+    readiness failure stays an infrastructure-invalid run.
+    """
+    import re
+
+    if "did not resolve within the bounded readiness window" not in message:
+        return None
+    found = re.search(r"phase evidence preserved at (\S+?);", message)
+    if not found:
+        return None
+    log = Path(found[1]) / "containers.log"
+    if not log.is_file():
+        return None
+    text = log.read_text(errors="replace")
+    if all(signature in text for signature in UNUSABLE_SIGNATURES):
+        return "native resolver log: " + " + ".join(UNUSABLE_SIGNATURES)
+    return None
+
+
 def run_and_analyze(project: ProjectConfig, resolver: str, size: int | None, plan_dir: Path) -> dict:
     """One archived control run plus its gate evaluation; native failures are retained as invalid runs."""
     from dns_mitigation_lab.lab.smoke import LabError
@@ -241,6 +266,16 @@ def run_and_analyze(project: ProjectConfig, resolver: str, size: int | None, pla
     except LabError as exc:
         message = str(exc)
         raw = message.rsplit("evidence: ", 1)[-1] if "evidence: " in message else None
+        unusable = unusable_cache_evidence(message)
+        if unusable:
+            # ADR 0044 amendment 2: the resolver refused this cache size natively; that is a failed size.
+            return {
+                "valid": True,
+                "all_hits": False,
+                "size_unusable": unusable,
+                "error": "native cache refused: " + message[:200],
+                "raw": raw,
+            }
         return {"valid": False, "all_hits": False, "error": "native run failed: " + message[:300], "raw": raw}
     outcome = analyze_control(project, Path(info["raw"]))
     return {**outcome, "plan": info["plan"], "raw": info["raw"]}

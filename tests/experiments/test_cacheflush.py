@@ -265,3 +265,18 @@ def test_failure_after_two_clean_runs_resets_the_size_and_history_keeps_every_ru
     assert result["s_min"] == 16384 and result["s_min_is_upper_bound"] is False
     assert [h["size"] for h in result["history"]] == [8192] * 4 + [16384] * 3
     assert sum(not h["valid"] for h in result["history"]) == 1
+
+
+def test_native_cache_refusal_is_a_failed_size_only_with_log_proof(tmp_path):
+    phase = tmp_path / "idle-baseline"
+    phase.mkdir()
+    message = (
+        "Namespaced benign control did not resolve within the bounded readiness window; "
+        f"phase evidence preserved at {phase}; paired evidence: {tmp_path}"
+    )
+    assert cc.unusable_cache_evidence(message) is None  # no log yet
+    (phase / "containers.log").write_text("policy-loader: can't open cache path; No space left on device\n")
+    assert "No space left on device" in cc.unusable_cache_evidence(message)
+    (phase / "containers.log").write_text("something else\n")
+    assert cc.unusable_cache_evidence(message) is None
+    assert cc.unusable_cache_evidence("other failure; phase evidence preserved at /x;") is None
