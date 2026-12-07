@@ -1,0 +1,19 @@
+{
+  "files_sha256": {
+    "tail-latency-p95.pdf": "0e24d09be5150b17d34c408264ed25e14b4d6651dc5aa01ca58d0959d9b44a7a",
+    "tail-latency-p95.png": "eda177c01aa81b21672b0928225688323bc79b66c439de97c47540e281b3e0d8",
+    "tail-latency-p95.svg": "f3d16b1e06505510f89dce173a5633faeaacffc32afc813fb897b37e5acc94fd"
+  },
+  "generator": "scripts/tail_latency.py",
+  "input_aggregates": {
+    "campaign-20261207T010046Z-700249ffd8e1-aggregate-7d0ef97951": "06289081940532dea0d94e29fbe92a21b88e81b9d2ab3f9a362f56131ae6ede5",
+    "campaign-20261207T051808Z-0ed3b0e8cb00-aggregate-14344d0aed": "ad0811ad1763c40e7eace0795b414a1659b04c0892960031a3093a1a2f74136e",
+    "campaign-20261207T084955Z-b5f4edcbc3d0-aggregate-bc69c940f5": "7b32fec34011f6900bc86098049f28f151ff17f9246e7f1a56bad66cfe37faad",
+    "hickory-continuation-20261207-aggregate-e9aaed990d": "c4cf4e0b7431af4c394470153133a820cd9102544fe7ed230424c82075600fd1",
+    "study-continuation-20261206T152357Z-aggregate-afd264c253": "1d1945f2427aa231823e656013ae1335f4c9ad8a3990b05caefc457af48ae0de",
+    "study-continuation-bind916-20261207T042219Z-aggregate-7bc2a99f04": "04299558af85730c5f26994a0813761f434660b6da784fc9a1d228aa6e23c55d"
+  },
+  "kind": "tail-latency-figure",
+  "rule": "p95 only with at least 20 successes; stored aggregate values only",
+  "schema_version": 1
+}

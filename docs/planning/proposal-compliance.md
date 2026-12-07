@@ -766,3 +766,14 @@ hickory-src relaxed is declared not measurable (3 failed attempts, late resolver
 which biases valid-pair summaries toward less-affected conditions; owned-signed is not measurable on 0.26.4. Remaining gaps: official
 and source-built default diverge at saturation without an explained cause; one relaxed pair was tried; sampled quiescence only;
 descriptive n=5. See docs/results/extension-arms-2026-12-07.md section 6 and ADR 0039.
+
+## 2026-12-07 Tail latency reporting (proposal section 3: benign latency relative to the idle baseline)
+
+The published results previously reported only the median successful-answer latency difference. The archived aggregates already store
+per-phase nearest-rank p95 and success counts; `scripts/tail_latency.py` now reports per cell the baseline p95, the loaded p95, the Δ p95
+(median with min to max over runs) and the minimum successful-answer count, from the verified published aggregates only, with the ADR0025
+rule (p95 only with at least 20 successes, otherwise missing). Added as separate sections: docs/results/study-2026-12-06.md ("Tail latency
+(p95)", existing text and tables unchanged) and docs/results/extension-arms-2026-12-07.md (section 7), plus the portable log-scale figure in
+docs/results/published/extensions/tail-latency/ with a hashed manifest. Limits: p95 is conditional on successful answers, so timeouts appear
+only in the success rate; with about 50 answers per phase it is roughly the third-slowest answer (descriptive, not robust); isolated spikes
+are listed by run id. No new measurement was made; no p99 claim.

@@ -297,6 +297,93 @@ measurement; no signed pilot or campaign was run. Details and the untested upstr
   superseded) are retained; `...-aggregate-e9aaed990d` is the verified publication.
 - Attempts: 18 total, 15 valid, 3 failed, 0 invalid.
 
+## 7. Tail latency (p95) across the extension arms
+
+Added after the arm sections; no number above is changed. Source: the verified published aggregates only, via `scripts/tail_latency.py` (stored per-phase `valid_latency_p95_seconds`; nothing recomputed from raw data). Figure (log scale, loaded against idle baseline per cell, all arms and the study): `docs/results/published/extensions/tail-latency/tail-latency-p95.{pdf,svg,png}` with a hashed manifest.
+
+Reading rules:
+
+- (a) p95 is conditional on successful answers. Timeouts are excluded and appear only in the success rate, so the two must be read together: a low p95 with falling success hides the lost answers.
+- (b) With about 50 answers per phase (300 in the 60 s arm) the p95 is roughly the third-slowest answer: descriptive, not robust. Medians over n=5 with min to max ranges, no tests.
+- ADR0025: p95 only with at least 20 successes. All valid cells met it (minimum 30 successes per phase, BIND 9.16.6 signed; Hickory minimum 34), so no valid-cell p95 is missing.
+- Milliseconds; Δ p95 is loaded minus matched idle baseline per run.
+
+### Knot source variants
+
+| Mode | Resolver | Profile | Runs | Baseline p95 (ms) | Loaded p95 (ms) | Δ p95 (ms) | Loaded success | Min successes/phase |
+|---|---|---|---|---|---|---|---|---|
+| owned-signed | knot-6-src | default | 5 | 0.544 (0.512 to 0.747) | 0.322 (0.249 to 0.379) | -0.222 (-0.488 to -0.133) | 1 | 50 |
+| owned-signed | knot-6-src | relaxed | 5 | 0.506 (0.477 to 0.541) | 0.253 (0.247 to 0.432) | -0.245 (-0.294 to -0.099) | 1 | 50 |
+| owned-signed | knot-6-src | tightened | 5 | 0.572 (0.518 to 0.685) | 0.448 (0.256 to 0.541) | -0.237 (-0.316 to 0.006) | 1 | 50 |
+| unsigned | knot-6-src | default | 5 | 1.32 (1.18 to 2.61) | 0.999 (0.826 to 3.15) | -0.36 (-1.61 to 1.94) | 1 | 50 |
+| unsigned | knot-6-src | relaxed | 5 | 1.32 (1.21 to 1.69) | 2.95 (1.04 to 4.6) | 1.36 (-0.164 to 2.91) | 1 | 50 |
+| unsigned | knot-6-src | tightened | 5 | 1.3 (1.21 to 2.22) | 1.98 (0.819 to 2.67) | -0.19 (-0.411 to 1.46) | 1 | 50 |
+
+### BIND 9.16 controls
+
+| Mode | Resolver | Profile | Runs | Baseline p95 (ms) | Loaded p95 (ms) | Δ p95 (ms) | Loaded success | Min successes/phase |
+|---|---|---|---|---|---|---|---|---|
+| owned-signed | bind-9.16.33 | default | 5 | 3.07 (2.9 to 3.36) | 3.19 (2.59 to 5.26) | 0.294 (-0.771 to 2.2) | 1 | 50 |
+| owned-signed | bind-9.16.6 | default | 5 | 3.46 (3.09 to 5.3) | 1901 (1786 to 1960) | 1896 (1783 to 1954) | 0.78 (0.6 to 0.98) | 30 |
+| unsigned | bind-9.16.33 | default | 5 | 2.03 (1.85 to 2.47) | 2.41 (1.91 to 4.79) | 0.492 (-0.059 to 2.76) | 1 | 50 |
+| unsigned | bind-9.16.6 | default | 5 | 2.32 (2.01 to 3.14) | 1833 (1614 to 1993) | 1831 (1612 to 1991) | 0.84 (0.72 to 0.98) | 36 |
+
+### Original loopback
+
+| Mode | Resolver | Profile | Runs | Baseline p95 (ms) | Loaded p95 (ms) | Δ p95 (ms) | Loaded success | Min successes/phase |
+|---|---|---|---|---|---|---|---|---|
+| unsigned | bind-9.18 | default | 5 | 1.07 (1.01 to 1.49) | 1.14 (0.866 to 1.6) | 0.127 (-0.628 to 0.527) | 1 | 50 |
+| unsigned | bind-9.18 | relaxed | 5 | 1.26 (1.15 to 2.1) | 1.14 (0.957 to 2.03) | -0.304 (-0.963 to 0.878) | 1 | 50 |
+| unsigned | bind-9.18 | tightened | 5 | 1.35 (1.05 to 2.05) | 1.14 (0.988 to 2.18) | 0.086 (-0.916 to 1.1) | 1 | 50 |
+| unsigned | bind-9.20 | default | 5 | 1.04 (0.931 to 1.41) | 0.811 (0.66 to 1.98) | -0.231 (-0.287 to 0.563) | 1 | 50 |
+| unsigned | bind-9.20 | relaxed | 5 | 0.993 (0.894 to 1.45) | 1.99 (0.712 to 4.34) | 0.905 (-0.182 to 3.35) | 1 | 50 |
+| unsigned | bind-9.20 | tightened | 5 | 1.03 (0.914 to 1.24) | 0.673 (0.653 to 0.957) | -0.359 (-0.575 to -0.025) | 1 | 50 |
+| unsigned | knot-6 | default | 5 | 1.21 (1.15 to 2.45) | 1.25 (0.922 to 1.39) | 0.04 (-1.52 to 0.205) | 1 | 50 |
+| unsigned | powerdns | default | 5 | 0.987 (0.935 to 1.76) | 0.724 (0.656 to 1.3) | -0.331 (-0.989 to 0.327) | 1 | 50 |
+| unsigned | powerdns | relaxed | 5 | 0.97 (0.87 to 1.24) | 1.45 (0.657 to 21.3) | 0.293 (-0.28 to 20.4) | 1 | 50 |
+| unsigned | powerdns | tightened | 5 | 1.07 (0.935 to 2.85) | 0.898 (0.736 to 2.79) | -0.096 (-2.11 to 1.72) | 1 | 50 |
+| unsigned | unbound | default | 5 | 0.792 (0.728 to 1.01) | 0.865 (0.656 to 1.74) | 0.073 (-0.353 to 1.01) | 1 | 50 |
+| unsigned | unbound | relaxed | 5 | 0.891 (0.838 to 0.966) | 0.608 (0.561 to 1.53) | -0.249 (-0.358 to 0.693) | 1 | 50 |
+| unsigned | unbound | tightened | 5 | 0.82 (0.766 to 0.885) | 0.715 (0.534 to 2.29) | -0.105 (-0.313 to 1.52) | 1 | 50 |
+
+### 60 s sensitivity
+
+| Mode | Resolver | Profile | Runs | Baseline p95 (ms) | Loaded p95 (ms) | Δ p95 (ms) | Loaded success | Min successes/phase |
+|---|---|---|---|---|---|---|---|---|
+| unsigned | bind-9.18 | default | 5 | 1.13 (1.07 to 1.2) | 1.14 (1.05 to 2) | -0.032 (-0.081 to 0.933) | 1 | 300 |
+| unsigned | bind-9.18 | relaxed | 5 | 1.11 (1.03 to 1.14) | 1.46 (1.17 to 1.87) | 0.432 (0.062 to 0.734) | 1 | 300 |
+| unsigned | bind-9.18 | tightened | 5 | 1.04 (1.04 to 1.09) | 1.88 (0.869 to 2.32) | 0.844 (-0.204 to 1.27) | 1 | 300 |
+| unsigned | bind-9.20 | default | 5 | 1.05 (0.998 to 1.09) | 0.715 (0.689 to 1.33) | -0.304 (-0.371 to 0.284) | 1 | 300 |
+| unsigned | bind-9.20 | relaxed | 5 | 1.03 (0.994 to 1.09) | 0.724 (0.708 to 0.773) | -0.298 (-0.379 to -0.224) | 1 | 300 |
+| unsigned | bind-9.20 | tightened | 5 | 1.01 (0.964 to 1.08) | 0.898 (0.723 to 2.69) | -0.144 (-0.355 to 1.73) | 1 | 300 |
+| unsigned | knot-6 | default | 5 | 1.23 (1.21 to 1.25) | 0.932 (0.833 to 3.28) | -0.308 (-0.395 to 2.04) | 1 | 300 |
+| unsigned | powerdns | default | 5 | 0.985 (0.898 to 1.05) | 0.847 (0.769 to 0.931) | -0.178 (-0.216 to -0.026) | 1 | 300 |
+| unsigned | powerdns | relaxed | 5 | 0.943 (0.925 to 0.957) | 0.748 (0.727 to 0.999) | -0.195 (-0.222 to 0.074) | 1 | 300 |
+| unsigned | powerdns | tightened | 5 | 0.98 (0.917 to 1.14) | 0.769 (0.743 to 0.815) | -0.211 (-0.327 to -0.174) | 1 | 300 |
+| unsigned | unbound | default | 5 | 0.846 (0.792 to 0.869) | 0.663 (0.572 to 0.722) | -0.206 (-0.274 to -0.117) | 1 | 300 |
+| unsigned | unbound | relaxed | 5 | 0.853 (0.801 to 0.857) | 0.646 (0.572 to 0.73) | -0.211 (-0.232 to -0.113) | 1 | 300 |
+| unsigned | unbound | tightened | 5 | 0.842 (0.795 to 0.846) | 0.814 (0.62 to 0.934) | -0.03 (-0.226 to 0.139) | 1 | 300 |
+
+### Hickory DNS (official and source cells never pooled)
+
+| Mode | Resolver | Profile | Runs | Baseline p95 (ms) | Loaded p95 (ms) | Δ p95 (ms) | Loaded success | Min successes/phase |
+|---|---|---|---|---|---|---|---|---|
+| unsigned | hickory | default | 5 | 1.4 (1.29 to 1.53) | 1168 (191 to 1799) | 1167 (189 to 1797) | 0.78 (0.78 to 0.82) | 39 |
+| unsigned | hickory-src | default | 5 | 1.38 (1.3 to 1.71) | 583 (108 to 1575) | 581 (106 to 1574) | 0.9 (0.68 to 1) | 34 |
+| unsigned | hickory-src | tightened | 5 | 1.5 (1.23 to 2.19) | 958 (600 to 1059) | 956 (598 to 1057) | 0.96 (0.92 to 1) | 46 |
+
+Hickory per-run loaded p95 in ms (successful answers in that loaded phase), repetitions 1 to 5: official default 710 (39), 1,168 (41), 1,675 (39), 1,799 (39), 191 (41); source default 108 (34), 583 (35), 864 (48), 227 (50), 1,575 (45); source tightened 665 (48), 600 (50), 1,018 (48), 958 (48), 1,059 (46).
+
+Uncredited relaxed attempts (failed quiescence, not valid repetitions; never mixed into cell values; baseline p95 1.3 to 2.1 ms with 50 answers each): attempt 2 loaded p95 1,021 ms from 29 answers (success 0.58) and attempt 3 1,700 ms from 36 answers (success 0.72) pass the 20-answer rule. Attempt 1 (9 answers) and the capacity pilot (15 answers) fall below it, so their p95 is missing by rule. Source: `docs/results/published/extensions/hickory/uncredited-relaxed-attempts.json`.
+
+### Isolated spikes (run ids)
+
+Current families (loaded p95 of one run): PowerDNS relaxed owned-signed 131 ms (`20261206T192046Z-signed-campaign-2d1a21d4a5`, study) and unsigned 107 ms (`20261206T192528Z-campaign-4eb98f3cc5`); PowerDNS relaxed in original loopback 21.3 ms (`20261207T054347Z-campaign-af3d65cdf3`); Knot unsigned default 24.1 ms (`20261206T164117Z-campaign-85cd468d11`, study); BIND 9.18 relaxed 16.7 ms (`20261206T182721Z-campaign-88249091d7`). None of these shift the cell median beyond a few milliseconds.
+
+### Cost interpretation
+
+The current families (BIND 9.18/9.20, Unbound, PowerDNS, Knot, including the Knot source variants and the loopback and 60 s arms) keep the median loaded p95 at a few milliseconds with loaded success 1, apart from the isolated spikes above. Two cases carry real tail and timeout cost: BIND 9.16.6 (unsigned loaded p95 1.83 s, range 1.61 to 1.99 s, success 0.84; owned-signed about 1.9 s, success 0.78, against a baseline of 2 to 3.5 ms) and Hickory (loaded p95 about 0.6 to 1.2 s in the medians, up to 1.8 s in single runs, against a baseline of about 1.4 ms, with success 0.78 to 0.96), while the Hickory median latency of the successes falls. These p95 values lie close to the 2 s client deadline, so the p95 of the successes is bounded by it; the cost shows mostly in the success rate. BIND 9.16.33 stays at a few ms. The excluded not-measurable cells (BIND 9.16.2, Hickory relaxed) are where the effect is strongest, so this comparison understates the worst case.
+
 ## Figures
 
 Rendered with the existing renderer from the verified aggregates, real data only, under
