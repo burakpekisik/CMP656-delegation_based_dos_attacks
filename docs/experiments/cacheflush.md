@@ -32,6 +32,15 @@ Default cells leave every cache knob unset. Calibrated cells set the native knob
 `recordcache.max_entries`/`packetcache.max_entries`, Hickory `response_cache_size`) and each snapshot records
 requested, default and running values.
 
+### Evidence limits of the cache settings
+
+BIND, Unbound, Knot and PowerDNS record requested, canonical/configured and live (running) values from their
+native controls. Hickory has no running-state interface: its cache evidence is the rendered TOML plus a
+successful `hickory-dns --validate` (the key lives in the `[zones.stores]` table, where the binary accepts it;
+at the top level the binary rejects it as an unknown field). The effective size is shown only behaviourally,
+by the control-only calibration (decision 7); no claim is made that the process holds exactly that many
+entries. A default-size cell must find no explicit value, and every adapter raises when it does.
+
 ## Commands
 
 ```
