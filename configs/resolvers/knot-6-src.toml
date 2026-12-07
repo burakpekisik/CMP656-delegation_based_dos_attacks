@@ -6,20 +6,24 @@ family = "knot"
 # Lab builds from the v6.5.1 tag (dc7030fd6bf93e22feb52f8956477f8c55626441); see ADR 0033.
 # Not the official dev1+80609f worker. Images are local, so each pin is its image ID.
 version = "6.5.1"
-image = "cmp656/knot-src-default@sha256:9459630c4899dde2239e2e2835af8967ad8d160970da917da29ce5e971e1ad80"
+image = "cmp656/knot-ns-default@sha256:102bb62ffd32c2b1105288903c1355d2e2440478c7b47c2540ebb0c47f277b72"
 platform = "linux/amd64"
 
-# Compile-time KR_ITER_LIMIT variants (default 100). Compare against source-default only.
+# Compile-time KR_COUNT_NO_NSADDR_LIMIT variants (default 5), KR_ITER_LIMIT left at 100.
+# Compare tightened/relaxed against source-default only; not factory binaries.
 [profiles.default]
-image = "cmp656/knot-src-default@sha256:9459630c4899dde2239e2e2835af8967ad8d160970da917da29ce5e971e1ad80"
+image = "cmp656/knot-ns-default@sha256:102bb62ffd32c2b1105288903c1355d2e2440478c7b47c2540ebb0c47f277b72"
 kresd-sha256 = "9478572acc3c1c9baa2fc3584fc3affc64ad67546d9f3c3b4d487c296edfb9cc"
+libkres-sha256 = "289373771f90f89380ae8f7600a8ec697349ef4017c46005ecd1428a1aaf8cab"
 
 [profiles.tightened]
-image = "cmp656/knot-src-tightened@sha256:8f801e086cbd97a06cdc49e94595b075e28817956ee554c17ffb9ce30ca0cb74"
-kresd-sha256 = "b93e9b96a8c4246125cccbb188ba7491aa2bbf79eacd72fafdd666a04bcd0924"
-kr-iter-limit = 50
+image = "cmp656/knot-ns-tightened@sha256:cceb8504e4043c4fb616d9ea7f479a9577df003af9e243ad839baea3300a7662"
+kresd-sha256 = "9478572acc3c1c9baa2fc3584fc3affc64ad67546d9f3c3b4d487c296edfb9cc"
+libkres-sha256 = "0fece34afb64caa499187d57371b62bce2feed0c64c0949ffe775b390d680009"
+kr-nsaddr-limit = 2
 
 [profiles.relaxed]
-image = "cmp656/knot-src-relaxed@sha256:de89430ea3bdc03a6791663991d2bc28db6ea22860c6dc9512d2d4e330b99eaa"
-kresd-sha256 = "9b759dcffc402ad79c622834b1b1be2bb20ef781e232e6a67fe47860998e7e07"
-kr-iter-limit = 400
+image = "cmp656/knot-ns-relaxed@sha256:7dc35ba43edc2b5013935f1a3f33353dc1340bafecb9f46c716da134a5743ab6"
+kresd-sha256 = "9478572acc3c1c9baa2fc3584fc3affc64ad67546d9f3c3b4d487c296edfb9cc"
+libkres-sha256 = "7f35f3ec1769fa38d33a84c1e0a397829b9f1d5519b7172484dba1c85f402b00"
+kr-nsaddr-limit = 20

@@ -47,7 +47,7 @@ ARMS = {
     },
 }
 RUNTIME_INPUTS = ("lab/compose.yaml", "lab/task-affinity.c", "pyproject.toml", "uv.lock")
-LAB_BUILD_KEYS = ("image", "kresd-sha256")
+LAB_BUILD_KEYS = ("image", "kresd-sha256", "libkres-sha256")
 EXTENSION_BOUNDARIES = {
     "knot-src-extension": {
         "knot": (
@@ -265,7 +265,8 @@ def inspect_capacity(
             if (
                 variant.get("kresd_sha256") != pinned["kresd-sha256"]
                 or observed["image"] != pinned["image"]
-                or observed["native_limits"]["kr-iter-limit"]["value"] != variant["kr_iter_limit"]
+                or variant.get("libkres_sha256") != pinned["libkres-sha256"]
+                or observed["native_limits"][variant["limit_knob"]]["value"] != variant["limit"]
             ):
                 reasons.append(phase["phase"] + ":lab-build-identity-differs")
             pass

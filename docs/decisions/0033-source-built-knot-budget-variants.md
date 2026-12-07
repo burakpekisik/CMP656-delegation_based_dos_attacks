@@ -28,3 +28,22 @@ id (`knot-6-src`) carries them; `knot-6` and the frozen protocol are untouched. 
 Another guard may dominate at 1,500-NS referrals; pilots must report whether KR_ITER_LIMIT binds
 before collection. If it never binds, `KR_COUNT_NO_NSADDR_LIMIT` (5 -> 2/20) is the documented
 second knob, decided with pilot evidence first.
+
+## Amendment 2026-12-07: KR_ITER_LIMIT was not binding; second knob adopted before collection
+
+The twelve capacity pilots of the `KR_ITER_LIMIT` 50/100/400 builds showed identical tagged upstream
+behavior across profiles at 25 QPS (about 5.8 tagged upstream queries and 1,300 root packets per 250
+attack inputs, i.e. about 5.2 per input) and no separable difference at 1,000 QPS, where the
+single worker mostly saturates. This points to another guard dominating, most plausibly
+`KR_COUNT_NO_NSADDR_LIMIT` (5). The reviewer decided, before any scientific collection, to use the
+pre-declared fallback: the collected extension resolver `knot-6-src` now varies only
+`KR_COUNT_NO_NSADDR_LIMIT` (default 5, tightened 2, relaxed 20) with `KR_ITER_LIMIT` left at 100.
+The guard lives in `lib/selection_iter.c` (`iter_choose_transport`, compiled into libkres), so the
+variants differ in libkres and the objdump check verifies the compare immediate there.
+
+The `KR_ITER_LIMIT` variants are preserved as `knot-6-iter` (pilot-only, never collected). Their
+twelve pilots were recorded under the earlier resolver id `knot-6-src`/profiles tightened and
+relaxed (commit 2b198fc era); that mapping is: old `knot-6-src` = current `knot-6-iter`. Archived
+raw and processed pilot evidence is unchanged. If the 25-QPS pilots of the new knob also show no
+movement, the arm is reported budget-insensitive and still collected as declared; no further knob
+will be searched.

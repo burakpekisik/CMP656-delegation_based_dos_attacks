@@ -26,11 +26,21 @@ _RESOLVERS = {
 STUDY_RESOLVERS = tuple(_RESOLVERS)
 # Extension arms stay outside the frozen five-resolver study matrix (ADR 0033).
 _EXTENSION_RESOLVERS = {
-    "knot-6-src": ("knot", r"6\.\d+\.\d+", "cmp656/knot-src-default", "kr-iter-limit"),
+    "knot-6-src": ("knot", r"6\.\d+\.\d+", "cmp656/knot-ns-default", "kr-nsaddr-limit"),
+}
+# Preserved pilot-only KR_ITER_LIMIT variants (not binding; never collected).
+_PILOT_ONLY_RESOLVERS = {
+    "knot-6-iter": ("knot", r"6\.\d+\.\d+", "cmp656/knot-src-default", "kr-iter-limit"),
+}
+_SOURCE_LIMITS = {
+    "knot-6-src": {"default": 5, "tightened": 2, "relaxed": 20},
+    "knot-6-iter": {"default": 100, "tightened": 50, "relaxed": 400},
 }
 _RESOLVERS.update(_EXTENSION_RESOLVERS)
+_RESOLVERS.update(_PILOT_ONLY_RESOLVERS)
 SUPPORTED_RESOLVERS = tuple(_RESOLVERS)
 EXTENSION_RESOLVERS = tuple(_EXTENSION_RESOLVERS)
+SOURCE_VARIANT_RESOLVERS = tuple(_SOURCE_LIMITS)
 TARGET_MODES = ("original-loopback", "isolated-sink")
 DNSSEC_MODES = ("unsigned", "owned-signed")
 
@@ -197,8 +207,8 @@ def load_resolver_config(project: ProjectConfig, resolver_id: str) -> ResolverCo
         raise ConfigError("resolver.platform: only linux/amd64 has been validated")
     profile_names = {"default", "tightened", "relaxed"} if knob else {"default"}
     profiles = _table(doc["profiles"], profile_names, "profiles")
-    if resolver_id in _EXTENSION_RESOLVERS:
-        return _source_variant_config(resolver, profiles, repository, knob)
+    if resolver_id in _SOURCE_LIMITS:
+        return _source_variant_config(resolver, profiles, repository, knob, _SOURCE_LIMITS[resolver_id])
     _table(profiles["default"], set(), "profiles.default")
     if knob is None:
         return ResolverConfig(**resolver, profiles=profiles)
@@ -210,14 +220,13 @@ def load_resolver_config(project: ProjectConfig, resolver_id: str) -> ResolverCo
     return ResolverConfig(**resolver, profiles=profiles)
 
 
-_SOURCE_LIMITS = {"default": 100, "tightened": 50, "relaxed": 400}
-
-
-def _source_variant_config(resolver: dict, profiles: dict, repository: str, knob: str) -> ResolverConfig:
+def _source_variant_config(
+    resolver: dict, profiles: dict, repository: str, knob: str, limits: dict
+) -> ResolverConfig:
     """Validate lab-built variants: one local digest-pinned image and kresd hash per profile."""
     repository = repository.removesuffix("-default")
-    for name, limit in _SOURCE_LIMITS.items():
-        keys = {"image", "kresd-sha256"} | ({knob} if name != "default" else set())
+    for name, limit in limits.items():
+        keys = {"image", "kresd-sha256", "libkres-sha256"} | ({knob} if name != "default" else set())
         profile = _table(profiles[name], keys, f"profiles.{name}")
         if not isinstance(profile["image"], str) or not re.fullmatch(
             re.escape(repository) + r"-" + name + r"@sha256:[0-9a-f]{64}", profile["image"]

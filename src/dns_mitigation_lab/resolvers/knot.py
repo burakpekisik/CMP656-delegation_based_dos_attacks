@@ -78,13 +78,33 @@ def clear_completed(output: str) -> bool:
     return not result.get("chunk_limit", False)
 
 
+VARIANTS = {
+    "knot-6-iter": {
+        "name": "KR_ITER_LIMIT",
+        "knob": "kr-iter-limit",
+        "define": "iter-limit-define.txt",
+        "compare": "iter-compare.txt",
+        "register": "%dx",
+        "limits": {"default": 100, "tightened": 50, "relaxed": 400},
+    },
+    "knot-6-src": {
+        "name": "KR_COUNT_NO_NSADDR_LIMIT",
+        "knob": "kr-nsaddr-limit",
+        "define": "nsaddr-limit-define.txt",
+        "compare": "nsaddr-compare.txt",
+        "register": "%eax",
+        "limits": {"default": 5, "tightened": 2, "relaxed": 20},
+    },
+}
+
+
 class KnotAdapter:
     startup_command = ("/usr/bin/knot-resolver", "-c", "/lab/knot.json")
     version_command = ("kresd", "-V")
     cache_proof = "verified-by-native-cached-counter-and-uncached-recursive-probe"
 
     def __init__(self, config: ResolverConfig, profile: str = "default"):
-        self.source_variant = config.id == "knot-6-src"
+        self.source_variant = config.id in VARIANTS
         if profile not in config.profiles or (profile != "default" and not self.source_variant):
             raise ConfigError("Knot supports only default: no adjustable query-budget profile is verified")
         if self.source_variant:
@@ -165,9 +185,9 @@ class KnotAdapter:
                 "source": "manager-schema-default",
             }
         if variant:
-            native["kr-iter-limit"] = {
-                "value": variant["kr_iter_limit"],
-                "binary_default": 100,
+            native[variant["limit_knob"]] = {
+                "value": variant["limit"],
+                "binary_default": variant["binary_default"],
                 "source": "lab-source-build-compare-immediate",
             }
         return {
@@ -191,33 +211,39 @@ class KnotAdapter:
 
     def variant_evidence(self, execute: Execute, run_dir: Path) -> dict:
         """Prove the running image is the pinned lab build for this profile, not a stock worker."""
+        spec = VARIANTS[self.config.id]
         profile = self.config.profiles[self.profile]
         provenance = "/usr/share/knot-resolver-lab-provenance/"
         sha = execute(["sha256sum", "/usr/sbin/kresd"]).split()[0]
+        libkres = execute(["sha256sum", "/usr/lib/libkres.so.9"]).split()[0]
         manifest = execute(
             ["sh", "-c", f"cd {provenance} && sha256sum -c MANIFEST.sha256 >/dev/null && cat MANIFEST.sha256"]
         )
-        compare = execute(["cat", provenance + "iter-compare.txt"])
-        define = execute(["cat", provenance + "iter-limit-define.txt"]).strip()
+        compare = execute(["cat", provenance + spec["compare"]])
+        define = execute(["cat", provenance + spec["define"]]).strip()
         commit = execute(["cat", provenance + "source-commit.txt"]).strip()
-        limits = {"default": 100, "tightened": 50, "relaxed": 400}
-        immediates = re.findall(r"cmp\s+\$(0x[0-9a-f]+),%dx", compare)
-        expected = limits[self.profile]
+        immediates = re.findall(r"cmp\s+\$(0x[0-9a-f]+)," + spec["register"], compare)
+        expected = spec["limits"][self.profile]
         if (
             sha != profile["kresd-sha256"]
+            or libkres != profile["libkres-sha256"]
             or commit != "dc7030fd6bf93e22feb52f8956477f8c55626441"
-            or not define.startswith(f"#define KR_ITER_LIMIT {expected} ")
+            or not define.startswith(f"#define {spec['name']} {expected}")
             or hex(expected) not in immediates
-            or (self.profile != "default" and expected != profile["kr-iter-limit"])
+            or (self.profile != "default" and expected != profile[spec["knob"]])
         ):
             raise ValueError("Knot source-variant binary or provenance does not match the pinned lab build")
         (run_dir / "resolver-source-variant.txt").write_text(
-            f"{sha}\n{commit}\n{define}\n{compare}\n{manifest}"
+            f"{sha}\n{libkres}\n{commit}\n{define}\n{compare}\n{manifest}"
         )
         return {
             "kresd_sha256": sha,
+            "libkres_sha256": libkres,
             "source_commit": commit,
-            "kr_iter_limit": expected,
+            "limit_name": spec["name"],
+            "limit_knob": spec["knob"],
+            "limit": expected,
+            "binary_default": spec["limits"]["default"],
             "define": define,
             "compare_immediates": immediates,
             "provenance_manifest_sha256": hashlib.sha256(manifest.encode()).hexdigest(),
