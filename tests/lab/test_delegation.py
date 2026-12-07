@@ -241,7 +241,7 @@ def test_authority_readiness_waits_for_an_authoritative_answer_then_stops(tmp_pa
     monkeypatch.setattr(module.time, "sleep", lambda _: None)
     out = tmp_path / "authority-readiness.txt"
     module.wait_authority(lambda: next(replies), out, "b0.b-x.home.lan.", "127.0.0.212")
-    assert out.read_text().count("\n\n") == 3
+    assert out.read_text().count("HEADER") == 2 and "connection timed out" in out.read_text()
     monkeypatch.setattr(module.time, "monotonic", iter([0, 0, 100, 100]).__next__)
     with pytest.raises(LabError):
         module.wait_authority(
