@@ -60,7 +60,7 @@ class BindAdapter:
 
     @staticmethod
     def control_command(action: str) -> list[str]:
-        if action not in {"status", "flush"}:
+        if action not in {"status", "flush", "recursing"}:
             raise ValueError(f"Unsupported BIND control action: {action}")
         return ["rndc", "-c", "/lab/rndc.conf", action]
 
@@ -203,7 +203,7 @@ class HistoricalBindAdapter(BindAdapter):
         return self.inspect(version, canonical, "")
 
     def control_command(self, action: str) -> list[str]:
-        if action not in {"status", "flush"}:
+        if action not in {"status", "flush", "recursing"}:
             raise ValueError(f"Unsupported BIND control action: {action}")
         return [self.rndc, "-c", "/lab/rndc.conf", action]
 

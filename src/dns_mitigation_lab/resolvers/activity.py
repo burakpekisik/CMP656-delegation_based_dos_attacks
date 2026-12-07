@@ -79,12 +79,12 @@ def bind_activity(status: str, dump: str, version: str) -> dict:
 
 
 def bind_fetch_rows(rows: list[str], version: str) -> dict:
-    if version.startswith("9.18."):
+    if version.startswith(("9.16.", "9.18.")):
         total = 0
         for line in rows:
             match = re.fullmatch(r"\S+: (\d+) active \(\d+ spilled, \d+ allowed\)", line)
             if match is None:
-                raise ValueError("Unsupported BIND 9.18 fetch-domain row")
+                raise ValueError("Unsupported BIND 9.16/9.18 fetch-domain row")
             total += int(match[1])
         return {"active fetch-domain count": total}
     elif version.startswith("9.20."):
@@ -188,7 +188,7 @@ def snapshot_activity(
         family = adapter.config.family
         if family == "bind":
             status = capture(adapter.control_command("status"))
-            capture(["rndc", "-c", "/lab/rndc.conf", "recursing"])
+            capture(adapter.control_command("recursing"))
             dump = capture(["cat", "/tmp/named.recursing"])
             result.update(bind_activity(status, dump, adapter.config.version))
         elif family == "unbound":
