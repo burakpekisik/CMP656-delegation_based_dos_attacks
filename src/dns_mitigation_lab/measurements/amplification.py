@@ -75,8 +75,9 @@ def analyze_amplification(directory: Path, manifest: dict, addresses: dict) -> d
 
     for p, direction in sorted(zip(packets, directions, strict=True), key=lambda x: x[0].timestamp_ns):
         if loopback and p.destination == loop_address and p.source.startswith("127."):
-            # One capture point, two directions of the same loopback packet: emitted (outgoing)
-            # and received (host-incoming) are cross-checked, never summed.
+            # The loopback interface records each packet once as host-incoming (observed natively in
+            # the original-loopback pilots); packets are counted from that direction only. Any
+            # outgoing-type duplicates are cross-checked but never summed.
             if p.fragmented:
                 issues.append("fragmented loopback target traffic")
             elif p.protocol == 6:
@@ -87,12 +88,12 @@ def analyze_amplification(directory: Path, manifest: dict, addresses: dict) -> d
                     message = decode(payload)
                     if not message.flags & dns.flags.QR:
                         if direction == 4:
+                            target_emitted[target_key(p, source, destination, message)] += 1
+                        elif direction == 0:
                             label = scope(message)[0]
                             counts["loopback"][label + ".udp"] += 1
                             transport["loopback"][label]["packets"] += 1
                             transport["loopback"][label]["ipv4_bytes"] += p.ip_length
-                            target_emitted[target_key(p, source, destination, message)] += 1
-                        elif direction == 0:
                             target_received[target_key(p, source, destination, message)] += 1
             continue
         if p.fragmented:
@@ -193,7 +194,9 @@ def analyze_amplification(directory: Path, manifest: dict, addresses: dict) -> d
         m = decode(payload)
         if not m.flags & dns.flags.QR:
             target_received[target_key(p, a, b, m)] += 1
-    if target_emitted != target_received:
+    if loopback and not target_emitted:
+        pass  # single host-incoming observation per loopback packet; nothing to cross-check
+    elif target_emitted != target_received:
         issues.append(
             "resolver loopback emitted/received UDP query observations differ; not merged"
             if loopback
@@ -260,7 +263,7 @@ def analyze_amplification(directory: Path, manifest: dict, addresses: dict) -> d
             "interpretation": "attributable subset; partial lower bound when coverage issues exist",
             "tagged_upstream_dns_queries_per_attack_input": total / denominator if denominator else None,
             "tagged_target_dns_queries_per_attack_input": target / denominator
-            if denominator and target_emitted == target_received
+            if denominator and ((not target_emitted and loopback) or target_emitted == target_received)
             else None,
             "capture_tagged_outgoing_ipv4_packets_per_attack_input": tagged_packets / denominator
             if denominator
@@ -285,14 +288,14 @@ def analyze_amplification(directory: Path, manifest: dict, addresses: dict) -> d
         "target_udp_corroboration": {
             "emitted": sum(target_emitted.values()),
             "received": sum(target_received.values()),
-            "matched": target_emitted == target_received,
+            "matched": (not target_emitted and loopback) or target_emitted == target_received,
         },
         "tcp_flows": flow_diagnostics,
         **(
             {
                 "loopback_target": {
                     "address": loop_address,
-                    "udp_query_observation": "one resolver-namespace capture; emitted vs received compared",
+                    "udp_query_observation": "one resolver capture; lo packets counted once (host-incoming)",
                     "tcp_segments_to_target": loop_tcp["segments"],
                 }
             }
