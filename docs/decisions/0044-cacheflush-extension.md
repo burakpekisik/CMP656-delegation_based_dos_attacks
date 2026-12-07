@@ -446,3 +446,14 @@ Also recorded (a naming difference found while reviewing the implementation, not
 the delegation targets as `ns<k>.fake<k>.fake<N>-<token>.` with k = 0..89; the implemented workload uses k = 1..90 and owners
 `attack1..attack10000`. The counts (exactly 90 NS per owner, 10,000 unique owners, unique targets, TTL 86,400) are as
 declared and covered by tests; only the first index differs.
+
+### Amendment 9 (2026-12-08): protocol freeze and registration
+
+Protocol `data/study/processed/protocol-4c6ea781bbdf1e0a5ed1e5d0` (arm `cacheflush-extension`, kind
+`mitigation-cost-cacheflush-protocol`): status frozen, execution_ready true, 8 required cells, 40 required pairs, 4
+unavailable cells (Amendment 8), one parameter set (1,000 attack QPS, 10 benign QPS, 10 s). Capacity evidence = the eight
+first-passing pilots of Amendment 6, analysed offline with the current analyzer (analyses under
+`data/pilot/processed/20261207T21*-rate-calibration-*-analysis-*`). Registration:
+`data/study/campaigns/campaign-20261207T220547Z-0beafd1fa46c` (no native run executed by registration). Source,
+configuration and lock are frozen from here: any change stales the protocol and needs fresh evidence and a new
+registration, not mixed runs.
