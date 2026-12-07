@@ -689,12 +689,13 @@ and [ADR0027](../decisions/0027-immutable-study-registration-and-checkpoints.md)
 
 ## Knot source-built budget variants (extension, 2026-12-07)
 
-Proposal requirement: default/tightened/relaxed limits per resolver. ADR0033 adds lab-built Knot
-v6.5.1 workers varying only `KR_ITER_LIMIT` (100/50/400) as an extension arm. Evidence: smoke checks
-for official knot-6 and the three variants pass with equivalent configuration/cache behaviour;
-a separate `knot-src-extension` protocol arm (six cells) leaves the 26-cell study contract intact.
-Twelve capacity pilot pairs (25 and 1,000 QPS, unsigned and signed, one per profile) completed and
-were analyzed under `data/pilot`. At 25 QPS all profiles show about 5.8 tagged upstream queries per
-attack input, so `KR_ITER_LIMIT` is not shown binding; another guard (probably the no-NS-address limit)
-appears dominant. Remaining: decision on a second knob, extension capacity freeze, registration and
-repetitions. Official image and these lab builds must not be pooled.
+Proposal requirement: default/tightened/relaxed limits per resolver. ADR0033 and its amendment add
+lab-built Knot v6.5.1 workers as an extension arm. Twelve pilots of `KR_ITER_LIMIT` 50/100/400
+showed no profile effect (preserved as `knot-6-iter`, never collected). The collected arm varies
+`KR_COUNT_NO_NSADDR_LIMIT` (5 default / 2 / 20). Unsigned 25-QPS pilots: root packets per attack input
+5.20 (default), 4.09 (tightened), 5.20 (relaxed); the tightened value moves, the relaxed value does
+not exceed the default, and signed 25-QPS pilots are identical (0.608 upstream queries per input) in
+all profiles. The guard therefore binds in one direction in the unsigned arm only. A separate
+`knot-src-extension` protocol (six cells) leaves the 26-cell study intact; a 30-pair campaign
+(3 profiles x 2 arms x 5) was registered and run natively. Official image and lab builds are never
+pooled; results are lab-build comparisons against source-default, not factory behavior.
