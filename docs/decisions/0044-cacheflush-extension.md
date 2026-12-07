@@ -370,3 +370,48 @@ If all three attempts fail the same gate, the cell is declared not measurable fo
 and the failing samples cited, as ADR 0036/0039 did, and no gate or deadline is relaxed or lengthened. A cell
 that fails different gates across attempts is reported with each. No re-run is chosen from attack-phase
 metrics, and the passing cells are not re-run.
+
+### Amendment 7 (2026-12-08): second pilot attempts and the cause analysis of the four failed cells (before the third attempts)
+
+Second attempts (Amendment 6 budget), infrastructure gates only:
+
+| Cell | Attempt 1 | Attempt 2 | Gate of attempt 2 |
+| --- | --- | --- | --- |
+| hickory default | `20261207T212344Z-rate-calibration-b1d4380611` (clock offsets, baseline quiescence) | `20261207T214638Z-rate-calibration-40adde27ee` | "DNS traffic occurred during the candidate quiescence interval" |
+| hickory calibrated | `20261207T213247Z-rate-calibration-d273f37c78` (UDP listener missing from one socket snapshot) | `20261207T214819Z-rate-calibration-2a2a9b107d` | same quiescence gate |
+| powerdns default | `20261207T212919Z-rate-calibration-cab4cb860f` | `20261207T215004Z-rate-calibration-d2ba0a002f` | "Native/kernel quiescence deadline exceeded" |
+| powerdns calibrated | `20261207T213912Z-rate-calibration-7f2e01dee0` | `20261207T215152Z-rate-calibration-c338f2d35e` | same deadline |
+
+Evidence read from the archived quiescence samples (`<run>/loaded/evidence/quiescence/sample-*`; no gate changed):
+
+- **Hickory, per sample.** In all four Hickory attempts the resolver container stayed `running`, ExitCode 0, OOMKilled
+  false, RestartCount 0, the worker pid was identical in every sample (212 or 213) and the process state was S/R.
+  Idle baseline phases: 2 UDP sockets, :53 present, every sample. Loaded phases: UDP socket counts of 6,780 and
+  7,222 (calibrated attempt 1), 7,116 falling to 1,350 over 11 samples (default attempt 2) and 6,964 falling to 1,154
+  over 14 samples (calibrated attempt 2). Port 53 (UDP) was present in every loaded sample except sample 0001 of
+  `d273f37c78` (1 of 29 loaded samples across the three loaded attempts), while TCP :53 stayed in LISTEN throughout. Result-relevant
+  observation, not a gate: after the 10 s window the Hickory worker holds about 7,000 concurrent upstream UDP
+  sockets and releases them over roughly 6 to 8 s; this happens with the default and the 512-response cache
+  alike, so it is not a small-cache effect. The "DNS traffic during quiescence" failures are that drain: the
+  resolver is still sending upstream queries when the sampled quiescence interval starts.
+  Inference (labelled): the single "missing :53" sample is a probe artefact, not a closed listener.
+  `/proc/net/udp` is produced by `udp_seq_start` / `udp_get_idx` (Linux v6.18 `net/ipv4/udp.c` lines 3352-3367,
+  fetched raw): each `read()` page restarts the walk from bucket 0 and skips `*pos - 1` entries, and the bucket lock is released
+  between pages (`udp_seq_stop`, lines 3386-3394). With about 7,000 sockets being created and destroyed between pages, an entry can
+  be skipped. The running WSL kernel's own source was not inspected (version 6.18.33.2-microsoft-standard-WSL2); the
+  citation is the upstream v6.18 file, so equivalence with the WSL build is unverified. Native process, container and TCP
+  evidence agree that the listener existed.
+- **PowerDNS, which gauge stayed non-idle.** In all four attempts the native gauges `concurrent-queries` and
+  `taskqueue-size` were 0 in almost every sample (a transient 1 in 1 to 3 of 24 samples) and sampling ran to the 15 s
+  deadline (24 samples). What never became idle is the kernel queue gauge: 10 resolver-to-authority TCP connections (resolver
+  172.30.56.4 to the authority 172.30.56.3:53, `tcp` state 8 = CLOSE_WAIT) each carried 1 unread byte in the receive queue
+  in every sample (24 of 24 in three attempts, 23 of 24 plus one missing snapshot in the last; the sockets table of one sample is in
+  `<run>/loaded/evidence/quiescence/sample-0000/queues.json`). The baseline phases of the same runs had no such
+  sockets. Inference (labelled): the 90-NS referral answers exceed the UDP size so PowerDNS retries over TCP, the
+  authority closes its side, and PowerDNS keeps the half-closed connections without reading the final byte past the 15 s
+  budget. No resource, native-activity or DNS gate other than the kernel queue gauge failed.
+
+Decision: unchanged from Amendment 6: one third attempt for each of the four cells under the unchanged gates (the
+causes above are properties of the resolver behaviour or of the probe, not reasons to alter a gate or a deadline). A
+cell that fails a third time is declared not measurable for that gate, citing all three attempts and the evidence
+above, as ADR 0036/0039 did.
