@@ -78,7 +78,7 @@ def test_namespace_scope_includes_ns_target_tlds_without_substring_false_matches
     assert namespace(name, "b-run", "a-run") == expected
 
 
-def _loopback_archive(tmp_path, *, received=True):
+def _loopback_archive(tmp_path, *, received=True, emitted=True):
     import dns.message
 
     from tests.measurements.conftest import datagram, native_output, pcap
@@ -105,7 +105,8 @@ def _loopback_archive(tmp_path, *, received=True):
     def with_type(frame, kind):
         return frame[0], kind.to_bytes(2, "big") + frame[1][2:]
 
-    frames.append(with_type(out, 4))
+    if emitted:
+        frames.append(with_type(out, 4))
     if received:
         frames.append(with_type(host, 0))
     pcap(directory / "evidence/resolver.pcap", frames)
@@ -120,6 +121,14 @@ def _loopback_archive(tmp_path, *, received=True):
     }
     addresses = {k: v for k, v in ADDR.items() if k != "sink"}
     return directory, manifest, addresses
+
+
+def test_original_loopback_packets_seen_once_as_host_incoming_are_counted_once(tmp_path):
+    directory, manifest, addresses = _loopback_archive(tmp_path, emitted=False)
+    loaded = analyze_amplification(directory, manifest, addresses)
+    assert loaded["upstream_dns_queries"]["loopback"]["attack.udp"] == 1
+    assert loaded["target_udp_corroboration"]["matched"] is True
+    assert loaded["expansion"]["tagged_target_dns_queries_per_attack_input"] == 1
 
 
 def test_original_loopback_targets_use_one_capture_with_emitted_received_cross_check(tmp_path):
