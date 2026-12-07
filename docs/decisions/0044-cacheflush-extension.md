@@ -302,3 +302,39 @@ Inference, labelled as such: the small S_min values for BIND, Unbound and PowerD
 fit in the smallest cache the search was allowed to try, so for those resolvers the calibrated size is limited
 by the declared lower bound, not by a measured knee. Calibrated sizes are used exactly as declared (2 x S_min).
 The calibrated recipes are `configs/experiments/delegation-cacheflush-calibrated-{pilot,study}.toml`.
+
+### Amendment 5 (2026-12-08): Gate 3 conditions, offline evidence and the PowerDNS pruning rule
+
+1. **Full per-run control analyses archived.** `dns-lab experiment cacheflush-calibrate --archive-analyses`
+   wrote the complete offline analysis (warm-up verdict, per-name classification, TTL indicator, gate
+   details, native cache setting, log markers) of every control run, one file per raw run plus an index, into
+   `data/pilot/processed/cacheflush-calibration/analyses-20261207T212026Z/` (47 raw runs: 33 analyzable and valid,
+   14 not analyzable because the native run failed before the window: 1 smoke code defect, 7 Knot cache-open refusals or readiness failures, 6 Knot
+   warm-proof failures; the failed runs keep their error text in the retained raw directory and the search record).
+   Over the 33 valid runs: warm-up fetched 100/100 names upstream in every run; the secondary TTL indicator
+   agreed with the capture rule on 3,299 of 3,300 window answers (agree 3,299, disagree 1, uninformative 0);
+   warm-up to first window query gap 0.83 s to 1.04 s. The single disagreement is a Hickory control at
+   `response_cache_size` = 2 (raw `20261207T205723Z-cacheflush-calibration-3620421d8d`): a capture-classified hit whose answer TTL
+   was still 86,400. Inference, not measured: that entry was inserted less than one second earlier (the gap is
+   about 0.8 to 1.0 s) so its remaining TTL had not yet decremented. The capture rule stays primary.
+2. **Pilot and campaign analyses carry the full section.** `analysis.json` phases contain the complete
+   `analyze_cacheflush` output under `cacheflush` (warm-up verdict, window per-name rows, TTL indicator,
+   anomalies, native log markers, warm-up to window gap), plus the `paired_cacheflush` summary.
+3. **PowerDNS holds 100 warm names in 1,024 record-cache entries; why, and the interpretation consequence.**
+   From the pinned tag `rec-5.4.9` (commit 7a3f05221f9fccdaa70fd1c495653841c7977f55, cloned with git, not a
+   summary): `recordcache.max_entries` is not enforced at insertion. The handler thread runs
+   `RecordCachePruneTask` every 5 seconds (`pdns/recursordist/rec-main.cc:2526-2529`, calling
+   `g_recCache->doPrune(now, g_maxCacheEntries)`). `pruneMutexCollectionsVector`
+   (`pdns/cachecleaner.hh:135-237`) first removes expired entries from the front of each shard's LRU index
+   (scan budget max(5 x excess, 10% of the cache), lines 141-149), and only if the excess remains trims
+   non-expired entries from the LRU end of each shard, with a per-shard share `round(toTrim x shardSize /
+   cacheSize)` (lines 213-233). In the control runs the cache held about 100 warm records plus a few
+   root/authority records, far below 1,024, so no pruning was ever needed: the 100/100 result is explained, not
+   anomalous. Consequences for the attack result: during a 10 s window the cache can exceed `max_entries` by up
+   to roughly five seconds of insertions between prunes (at 1,000 delegations/s with 90 NS records each, far
+   more than 1,024 record sets), warm entries are removed only at the two or three prune instants in the
+   window and only by per-shard LRU order, so a PowerDNS miss pattern depends on prune timing relative to the
+   window, not on a continuously enforced limit. The results must say this next to any PowerDNS miss fraction.
+   The packet cache has the same 5-second periodic pruning (`rec-main.cc:2521-2525`).
+4. **Pilot rule restated.** Selection is by infrastructure gates only; no miss fraction or latency may
+   influence any pilot decision; any re-run needs an amendment committed before it, citing the failed gate.

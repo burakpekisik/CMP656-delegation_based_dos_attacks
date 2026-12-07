@@ -184,7 +184,7 @@ def record_search(project: ProjectConfig, resolver: str, result: dict) -> Path:
     return path
 
 
-def analyze_control(project: ProjectConfig, raw: Path) -> dict:
+def analyze_control(project: ProjectConfig, raw: Path, *, full: bool = False) -> dict:
     """Offline gates and hit/miss for one control run; any gate failure makes the run invalid, not a miss."""
     from dns_mitigation_lab.experiments.analysis import archived_addresses
     from dns_mitigation_lab.experiments.quiescence import verify_quiet_capture
@@ -232,6 +232,11 @@ def analyze_control(project: ProjectConfig, raw: Path) -> dict:
             "native_log_markers": flush["native_log_markers"],
             "violations": flush["violations"],
             "raw": str(raw),
+            **(
+                {"cacheflush_analysis": flush, "gate_details": {"quiescence": quiet, "delivery": delivery}}
+                if full
+                else {}
+            ),
         }
     except (ValueError, OSError, KeyError, TypeError, StopIteration) as exc:
         return {"valid": False, "all_hits": False, "error": f"{type(exc).__name__}: {exc}", "raw": str(raw)}
@@ -290,3 +295,30 @@ def run_and_analyze(project: ProjectConfig, resolver: str, size: int | None, pla
         }
     outcome = analyze_control(project, Path(info["raw"]))
     return {**outcome, "plan": info["plan"], "raw": info["raw"]}
+
+
+def archive_analyses(project: ProjectConfig) -> Path:
+    """Write the complete per-run offline analysis of every archived control run into a new directory.
+
+    Completed and failed runs are both listed; a run that cannot be analyzed keeps its error text. Nothing in
+    raw evidence or earlier processed output is touched.
+    """
+    raw_root = project.paths_for("pilot").raw
+    base = project.paths_for("pilot").processed / "cacheflush-calibration"
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    target = base / f"analyses-{stamp}"
+    target.mkdir(parents=True)
+    index = []
+    for raw in sorted(raw_root.glob("*-cacheflush-calibration-*")):
+        if not (raw / "summary.json").is_file():
+            index.append({"raw": raw.name, "status": "no-summary"})
+            continue
+        outcome = analyze_control(project, raw, full=True)
+        with (target / f"{raw.name}.json").open("x") as stream:
+            json.dump(outcome, stream, indent=2, default=str)
+            stream.write("\n")
+        index.append({"raw": raw.name, "valid": outcome["valid"], "all_hits": outcome["all_hits"]})
+    with (target / "index.json").open("x") as stream:
+        json.dump(index, stream, indent=2)
+        stream.write("\n")
+    return target

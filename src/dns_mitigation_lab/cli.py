@@ -162,10 +162,13 @@ def main(argv: list[str] | None = None) -> int:
         help="CacheFlush control-only cache-size search or one control run; never sends attack traffic",
     )
     cache_cal.add_argument("--root", type=Path, default=Path.cwd())
-    cache_cal.add_argument("--resolver", choices=tuple(CACHE_KNOBS), required=True)
+    cache_cal.add_argument("--resolver", choices=tuple(CACHE_KNOBS))
     cache_cal.add_argument("--size", type=int, help="Run one control at this size, no search")
     cache_cal.add_argument(
         "--default-cache", action="store_true", help="One smoke control, all cache knobs unset"
+    )
+    cache_cal.add_argument(
+        "--archive-analyses", action="store_true", help="Archive the full analysis of every control run"
     )
     cache_cal.add_argument("--analyze", type=Path, help="Re-evaluate one archived control run offline")
     cache_cal.add_argument("--plan-dir", type=Path, default=Path(".tmp/cacheflush/plans"))
@@ -262,7 +265,13 @@ def main(argv: list[str] | None = None) -> int:
                 from dns_mitigation_lab.experiments import cache_calibration as cc
 
                 plan_dir = args.plan_dir if args.plan_dir.is_absolute() else project.root / args.plan_dir
-                if args.analyze:
+                if not (args.archive_analyses or args.analyze or args.resolver):
+                    raise ConfigError(
+                        "cacheflush-calibrate needs --resolver unless archiving or re-analyzing"
+                    )
+                if args.archive_analyses:
+                    print(json.dumps({"analyses": str(cc.archive_analyses(project))}, indent=2))
+                elif args.analyze:
                     print(json.dumps(cc.analyze_control(project, args.analyze), indent=2))
                 elif args.size or args.default_cache:
                     outcome = cc.run_and_analyze(project, args.resolver, args.size, plan_dir)
