@@ -21,8 +21,8 @@ All commands were run against the pinned local images; nothing is assumed from m
 
 | Resolver | Native knob(s) and unit | Default (evidence) | Floor / acceptance (evidence) |
 | --- | --- | --- | --- |
-| BIND 9.18.50, 9.20.31 | `max-cache-size` (bytes; `K/M/G` or `%`) | `named -C`: 9.18 `max-cache-size 90%;` (line 101), 9.20 `max-cache-size default;` (line 99). Both are physical-memory based and far above this workload (host 15.6 GiB). | Floor 2,097,152 B: ISC source `lib/dns/cache.c` `DNS_CACHE_MINSIZE 2097152U`, `if (size != 0U && size < DNS_CACHE_MINSIZE) size = DNS_CACHE_MINSIZE;` read from tags v9.18.28 and v9.20.11 (gitlab.isc.org raw files; the pinned patch releases differ, so the control runs must confirm that 1 MiB and 2 MiB behave identically). `named` at 1k and 2M both start without any log message (named -g, both versions), so the clamp is silent and not observable in logs. |
-| Unbound 1.26.2 | `msg-cache-size` and `rrset-cache-size` (bytes) | `unbound-checkconf -o`: 4,194,304 each (ratio 1:1); slabs 4 each | No enforced floor found: `unbound-checkconf -o msg-cache-size` returns 1, 1024, 102400, 1048576 for configured 1, 1k, 100k, 1m. No documented floor was found; this is an absence of evidence, not a proof. Effective running values are readable with `unbound-control get_option`. The image has no shell; binaries are called directly. |
+| BIND 9.18.50, 9.20.31 | `max-cache-size` (bytes; `K/M/G` or `%`) | `named -C`: 9.18 `max-cache-size 90%;` (line 101), 9.20 `max-cache-size default;` (line 99). Both are physical-memory based and far above this workload (host 15.6 GiB). | Floor 2,097,152 B, from the exact pinned tags (re-fetched 2026-12-07): `https://gitlab.isc.org/isc-projects/bind9/-/raw/v9.18.50/lib/dns/cache.c` defines `DNS_CACHE_MINSIZE 2097152U` at line 60 and clamps `if (size != 0U && size < DNS_CACHE_MINSIZE) size = DNS_CACHE_MINSIZE;` in `dns_cache_setcachesize` (lines 902-908 depending on how the fetched text is counted; the coordinator's count is 907-908); `.../v9.20.31/lib/dns/cache.c` defines it at line 55 with the clamp at lines 268-270. `named -g` at 1k and 2M both start without any log message in both versions, so the clamp is silent. The search therefore starts at the floor. The second `max-cache-size 2M;` printed by `named -C` (9.18.50 line 201, 9.20.31 line 193) belongs to the built-in `view "_bind" chaos` (9.18.50 line 197, 9.20.31 line 189), the CHAOS-class view, not to the recursive IN view; the recursive view's value is the options-level `90%` / `default`. |
+| Unbound 1.26.2 | `msg-cache-size` and `rrset-cache-size` (bytes) | 4,194,304 each (ratio 1:1), slabs 4 each. Source of the evidence: `unbound-checkconf -o msg-cache-size <file>` and `-o rrset-cache-size <file>` where `<file>` was a two-line config (`server:` with `chroot: ""` and `username: ""`), the same content the lab writes as `/lab/unbound.defaults.conf` (resolvers/unbound.py), i.e. the binary compiled-in default. The pinned klutchell image also ships its own `unbound.conf` with different values (coordinator's check: msg-cache-size 64m, rrset-cache-size 128m, prefetch yes, serve-expired yes); the lab never uses it: `resolvers/unbound.py` writes `/lab/unbound.conf` from scratch (no cache-size lines, `serve-expired: no`, `prefetch: no`). In this arm "native default" for Unbound means the lab's generated configuration with the knob unset, so the binary default 4 MiB applies, not the image's bundled file | No enforced floor found: `unbound-checkconf -o msg-cache-size` returns 1, 1024, 102400, 1048576 for configured 1, 1k, 100k, 1m. No documented floor was found; this is an absence of evidence, not a proof. Effective running values are readable with `unbound-control get_option`. The image has no shell; binaries are called directly. |
 | Knot Resolver 6.5.1 (worker 6.5.1.dev1+80609f) | `cache.size-max` (pattern `^\d+(B|K|M|G)$`) | `kresctl schema`: `100M` | Floor 8192 B verified from the binary: `size-max` 4K made `policy-loader` exit with `invalid cache size specified, it must be in range <8192, (18446744073709551615UL)>`; 1M started and `data.mdb` was 978,944 bytes (the LMDB file is slightly below the request; rounding is recorded per run). Manager `kresctl validate` accepted every value including 1B, so validation alone is not evidence of the floor. Defaults also: `cache.ttl-max` 1d, GC threshold 80 %, release 10 %. |
 | PowerDNS Recursor 5.4.9 | `recordcache.max_entries` (legacy `max-cache-entries`) and `packetcache.max_entries` (legacy `max-packetcache-entries`), entries | `--config=default`: 1,000,000 and 500,000 (ratio 0.5); both caches have 1024 shards; `recordcache.max_ttl`/`packetcache.ttl` 86400 | Value 10 was accepted and read back as the running value by `rec_control get-parameter recordcache.max_entries` and `packetcache.max_entries`; no floor message. Per-shard allocation is not documented here, so very small values are an empirical question for the control runs. |
 | Hickory DNS 0.26.4 (official image) | `response_cache_size` in the `[zones.stores]` recursor table (u64, entries; alias `record_cache_size`); `ns_cache_size` (usize, name-server pools) | v0.26.4 source `crates/resolver/src/recursor/mod.rs` lines 571-579 and 646-647: `ns_cache_size` 1,024, `response_cache_size` 1,048,576; `ResponseCache::new(capacity)` uses `moka::Cache::builder().max_capacity(capacity)` (crates/resolver/src/cache.rs:39-45), counted in cached responses, not bytes | The official binary accepts the keys: `hickory-dns --validate -c` with `response_cache_size = 1234` and `ns_cache_size = 77` printed `configuration files are validated`; an unknown key (`bogus_key`) was rejected with a TOML decode error, so acceptance is real, not a permissive parser. Source is the tag the lab build already pins (12fd043e...). Hickory is therefore measurable in the calibrated cell; no source patch is needed. |
@@ -34,7 +34,16 @@ Consequences recorded from the evidence:
 - Hickory's `moka` cache admits and evicts through a TinyLFU-style policy, not a strict LRU; this is stated from
   the library's documented behaviour and is not verified here. The result is reported as observed eviction, not
   as LRU eviction.
-- Knot's cache is an LMDB store with a periodic garbage collector, not an LRU of entries; the same caveat applies.
+- Knot's cache is an LMDB store with a separate garbage collector (`kres-cache-gc`, schema defaults: interval 1 s,
+  threshold 80 %, release 10 %), not an LRU of entries. Behaviour when the LMDB map is full, read from the
+  CZ-NIC/knot-resolver v6.0.9 sources (`lib/cache/cdb_lmdb.c`; the pinned build is 6.5.1.dev1+80609f, so this is
+  a neighbouring tag, not the pinned one): `cdb_write` aborts the transaction and returns `kr_error(ENOSPC)`
+  without retry; `lmdb_error` maps `MDB_MAP_FULL`/`MDB_TXN_FULL` to ENOSPC and logs nothing for the cache; in
+  `lib/cache/api.c` stash errors are ignored ("we ignore cache-stashing errors"). `cdb_clear` exists as a
+  separate recovery path and was not found to be called from the write functions. So a full map is expected to
+  show as new entries silently not being stored (misses) and, when the GC runs, as evictions; no log line is
+  guaranteed. Whether the pinned 6.5.1 calls a clear on ENOSPC elsewhere was not verified. Such behaviour must be
+  read from the observed hit/miss pattern and the `cache-gc` log lines, not assumed.
 
 ## Decisions
 
@@ -57,7 +66,8 @@ Each decision has the form: decision; reason; evidence.
    86,400 equals the lowest native TTL cap among the resolvers (Knot `ttl-max` 1d, PowerDNS `max_ttl` 86400,
    Unbound `cache-max-ttl` 86400 default), so no cap truncates it. Evidence: schema/default listings above and
    `unbound-checkconf -o cache-max-ttl` = 86400 on the pinned image (verified). BIND's `max-cache-ttl` is 604800
-   (`named -C`) and Hickory's TTL caps are not listed here; the smoke must show a decremented, not truncated, TTL.
+   (`named -C`); Hickory's cap `MAX_TTL` is 86400 (crates/resolver/src/cache.rs:532, decision 6). The smoke still
+   has to show a decremented, not truncated, TTL for every resolver.
 4. Legitimate warm set: W = 100 distinct explicit A records `b<n>.<benign-namespace>.home.lan. 86400 IN A
    <original benign wildcard address>` (n = 1..100), instead of the wildcard. Reason: a single cached wildcard
    expansion per name is natively resolver-specific; explicit records make each name an ordinary cached A answer
@@ -72,6 +82,13 @@ Each decision has the form: decision; reason; evidence.
    so recency order at the window start is not the window query order. Warm names are never queried between
    warm-up and window. Reason: design anti-goal (refreshing LRU position) and the owner's requirement.
    The delay between warm-up end and window start is recorded from timestamps and is not tuned.
+   Warm-up evidence (so an unreset cache cannot hide): the client answers (content and TTL) and per-name
+   timestamps are archived, and a separate short tcpdump capture of the resolver namespace (warmup.pcap, taken in
+   the existing capture container before the window collectors, stopped before them) is archived. Chosen over the
+   resolver-namespace kernel UDP counters of ADR 0039 because counters only give totals, while the pcap shows
+   per warm name whether an upstream query was sent. Validity rule: every warm name must appear as an upstream
+   query qname during warm-up, otherwise the cache reset is in doubt and the phase is invalid. The window
+   collectors (captures, resources, delivery, quiescence) are unchanged.
 6. Hit/miss: a legitimate window query is a miss when the resolver capture contains at least one outgoing DNS
    query (UDP or TCP, resolver address to root/authority/sink address, any qtype) whose qname equals the warm
    name and whose capture time is at or after that client query's send time minus the existing 5 ms clock bound;
@@ -79,8 +96,28 @@ Each decision has the form: decision; reason; evidence.
    separate from hit/miss. Reason: each warm name is queried by the client exactly once and never by anything
    else, so any upstream query for its exact qname can only come from that client query (a retransmission counts
    once). Intermediate QNAME-minimised ancestor queries do not count because they do not name the warm qname.
-   Limit: a resolver that answered from cache after probing the upstream for another reason is still a hit, and
-   a resolver that serves stale or prefetches would blur the distinction; none runs with TTL 86400 in 10 s.
+   Secondary, independent indicator (never overrides the capture rule): the answer TTL in the client capture. A
+   warm-up answer fetched into an empty cache carries 86,400; a window hit carries a decremented TTL (the window
+   starts seconds after warm-up); a miss refetches and carries 86,400 again. Per run the analyzer reports how many
+   queries agree and disagree between the capture rule and the TTL indicator. If a resolver's TTL presentation is
+   uninformative (for example it always rewrites the TTL), that is reported with evidence from the smoke.
+   Stale/prefetch cannot confound a hit, per resolver, from the configuration the lab actually runs:
+   - BIND 9.18.50 and 9.20.31: `named -C` shows `prefetch 2 9;` (9.18.50 line 39, 9.20.31 line 33),
+     `stale-answer-enable false;` (lines 134 and 131) and `stale-cache-enable false;` (lines 136 and 133). Prefetch
+     triggers only when an answer with original TTL >= 9 s is requested within its last 2 s; with TTL 86,400
+     the remaining TTL stays about 86,000 s during the minutes-long phase, so it cannot trigger.
+   - Unbound: lab config `prefetch: no`, `serve-expired: no` (resolvers/unbound.py render).
+   - PowerDNS 5.4.9: `recordcache.refresh_on_ttl_perc: 0`, `recordcache.serve_stale_extensions: 0`
+     (`--config=default`); the lab config leaves them unset.
+   - Knot 6.5.1: `kresctl schema` has `options/serve-stale` default false and no prediction/prefetch option
+     anywhere in the schema (the schema walk for `predict|stale|prefetch|serve` found only serve-stale and an
+     unrelated forward description); the lab config does not enable any module beyond `hints`.
+   - Hickory 0.26.4: no `prefetch` or `serve_stale` match in `crates/resolver/src/recursor/` or `cache.rs` of the
+     v0.26.4 clone (grep, case-insensitive).
+   TTL caps do not truncate 86,400: Hickory `pub const MAX_TTL: u32 = 86400_u32` (crates/resolver/src/cache.rs:532),
+   positive max TTL defaults to MAX_TTL and min to 0 (crates/resolver/src/config.rs:555-575, defaults None at 675-678);
+   so 86,400 is at the cap, not above it. Evidence for the rest is in decision 3.
+   Limit: a resolver that probes the upstream for another reason is still a hit by this rule.
    Evidence: design "Cache-hit evidence".
 7. Cache-size calibration, per resolver, control-only (baseline phase only, never attack traffic), W = 100
    fresh warm names per run, native unit kept. Search: start at the value in the table below, double until the
@@ -105,7 +142,8 @@ Each decision has the form: decision; reason; evidence.
    If 2 x S_min is not larger than the native default the two cells coincide in size and both are kept
    (they act as a repeat check).
 8. Default-size cells leave every cache knob unset (BIND, Unbound, Knot, PowerDNS) or untouched (Hickory), the
-   AGENTS.md rule for default profiles. The calibrated cell sets only the knobs above; every other native
+   AGENTS.md rule for default profiles. "Default" means the lab's generated configuration with the knob unset, so
+   the binary's compiled default applies (for Unbound 4 MiB each, not the pinned image's bundled unbound.conf). The calibrated cell sets only the knobs above; every other native
    limit, record ceiling, NS scrub limit and localhost guard stays enabled. If a resolver stores fewer than 90
    NS records, that is an outcome.
 9. Attack rate 1,000 QPS, benign rate 10 QPS, window 10 s, one pass, for every cell; unsigned; default profile.
@@ -126,6 +164,30 @@ Each decision has the form: decision; reason; evidence.
     selected only by the new scenario `cacheflush-ns-referral`, a warm-up step in the stream observer only when a
     phase carries a cacheflush section, per-adapter optional cache settings supplied through the plan, and the
     protocol/ARMS entry. Existing arms keep byte-identical protocols and tests.
+
+14. Deliberate, arm-specific departure from AGENTS.md ("All observing DNS queries precede the final native reset"):
+    the warm-up queries follow the final reset. Reason: the warmed cache state is the measured object, so the
+    reset-then-warm order is required by the experiment. Why it does not contaminate the measurement: warm names
+    live in the benign namespace and are disjoint from the attack namespace and from `firewall.home.lan` used by
+    the cache proof; warm-up completes before any resource sampler, window capture or stream starts, so none of
+    those windows contain it; the sequence is identical in the baseline and load phases of every pair; and
+    warm-up is archived and checked (decision 5).
+15. Native logs as secondary evidence: each phase already archives `containers.log` (all service logs through
+    `docker compose logs`, preflight.py `_phase` finally-block), which includes the resolver's own output for all six
+    resolvers (BIND `-g` stderr, Unbound `-d`, Knot manager/cache-gc, PowerDNS loglevel 4, Hickory `-q` warnings
+    and errors only). Nothing extra needs adding. Content (BIND record-limit rejections like Q05, Knot
+    cache-gc lines, resolver errors) is read as secondary evidence only; absence of a line is not evidence of absence.
+16. Calibration cost bound (worst case: every size below the stop bound fails; start values from the table):
+    BIND 2 MiB to 256 MiB = 8 sizes: 7 failing runs + 3 passing = 10 runs per BIND version (20 for two);
+    Unbound 64 KiB to 8 MiB = 8 sizes: 10; Knot 8 KiB to 128 MiB (stop bound 2 x 100M = 200M, the largest
+    doubling not above it) = 15 sizes: 17 runs; PowerDNS 1,024 to 2,097,152 entries = 12 sizes: 14; Hickory 1 to
+    2,097,152 = 22 sizes: 24. Worst case 85 control runs (10 + 10 + 10 + 17 + 14 + 24). Expected counts are lower (S_min is expected near the
+    start for the bytes-based caches given a warm set of about 100 small answers; Hickory about 8 doublings,
+    11 runs). Existing baseline-phase wall times: 123.0 s (data/study/raw/20261207T104943Z-campaign-523e29c2a9,
+    idle-baseline phase of a main-study pair, native resolver with the quiescence check) and 33.9 s
+    (data/pilot/raw/20261207T182526Z-rate-calibration-861dda16c4, the Hickory pilot idle-baseline phase). With
+    the warm-up added (about 100 sequential queries), a control run is expected between 40 s and 130 s: worst case
+    under 3 h, expected about 1 h. The bound is accepted; Hickory keeps start 1.
 
 ## Not decided here
 
