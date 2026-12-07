@@ -71,3 +71,23 @@ recorded in docs/resolvers/hickory.md as they are measured.
   families re-analyse byte-identically.
 
 Evidence (ignored data/, local): smoke raw 20261207T181446Z-e6665757 (official), 20261207T181501Z-0ad22cf2, 20261207T181510Z-6851644f, 20261207T181519Z-bebf2e6b (source default/tightened/relaxed); failed diagnostics 20261207T181621Z-dnssec-check-3154689b89 and 20261207T181712Z-dnssec-check-8428ad7f0b; pilots (in run order: hickory 25/1000, src default 25/1000, tightened 25/1000, relaxed 25/1000): 20261207T181934Z-rate-calibration-2382560b2b, 20261207T182043Z-rate-calibration-985003dfec, 20261207T182157Z-rate-calibration-f7a57d9a54, 20261207T182307Z-rate-calibration-8a4932c090, 20261207T182416Z-rate-calibration-9c45f97692, 20261207T182526Z-rate-calibration-861dda16c4, 20261207T182637Z-rate-calibration-95023a5f39, 20261207T182748Z-rate-calibration-07942066f2.
+
+## Amendment 2026-12-07: protocol freeze, collection and the relaxed cell
+
+- Arm `hickory-extension` (`experiments/protocol.py`): unsigned only, four cells (official `hickory` default; `hickory-src`
+  default, tightened, relaxed) times five repetitions = 20 planned pairs, bound to the four 1,000 QPS capacity analyses; official
+  and source-built cells are never pooled. Existing arms and the frozen study are unchanged.
+- Registrations: protocol-f0a2b22e6f19f58c79892890 with campaign-20261207T183958Z-4b4b67479fc9 was never run (a formatting fix to
+  `protocol.py` changed the frozen source inventory); the protocol was refrozen as protocol-cbd99aa6347120e28e9bfa99 and registered as
+  campaign-20261207T184030Z-c29a603ad69b. Both are retained.
+- Outcome: hickory-src relaxed repetition 2 exhausted its three attempts on late attack-namespace SERVFAIL replies from the resolver
+  after the candidate quiescence start (143, 1,575 and 314 packets, nothing else; no adapter traffic in the window). Declared not
+  measurable under the unchanged validity rules (the quiescence budget was not lengthened); the single 1,000 QPS pilot that did
+  reach quiescence is disclosed. Remaining cells were finished by an ADR 0032-style finite continuation on the identical frozen
+  protocol and source (`scripts/continue_hickory.py`, master `hickory-continuation-20261207`, publication `scripts/publish_hickory.py`):
+  15 of 15 measurable pairs valid; 18 attempts, 3 failed, 0 invalid.
+- Uncredited outcomes of the failed attempts are extracted offline (`scripts/hickory_uncredited.py`) and reported separately; they are
+  not repetitions.
+- Selection bias: the excluded cell is where the effect is strongest, so valid-pair summaries are biased toward less-affected conditions
+  (the same holds for the earlier BIND 9.16.2 exclusions). Owned-signed remains not measurable on 0.26.4.
+- Results and the official-vs-source divergence: docs/results/extension-arms-2026-12-07.md section 6.

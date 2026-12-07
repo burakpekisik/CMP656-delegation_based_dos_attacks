@@ -1,0 +1,27 @@
+{
+  "aggregate_manifest_sha256": "d631d3cd89d43a0697a604d2a31d5aabbaa3a8f13de61fe14cf823f640b10edf",
+  "aggregation_scope": "scientific study across independent, individually incomplete native batches",
+  "campaign_complete": true,
+  "continuation_plan_sha256": "09380b9c7fe0d11026b2e6a3819c8d454fe29b03043b445aaa6da32f521e5234",
+  "files_sha256": {
+    "capture-factors.pdf": "5bc01d5b1196a5cd467331bce88ab57f8e79e2d34b3c4c63c227873ed316df57",
+    "capture-factors.png": "1a2a50cae4b48cc41dc1a8a929175114647a3fdc165010cb99b4dbd55ca2102b",
+    "capture-factors.svg": "68fa962c58084f9aed8a800eeabf36eb5ec19a1dd3c90124f31c72563a270f5f",
+    "client-latency.pdf": "b9d89d919c13f9045bfa5e34181fe6ba90e68ce012d99635ba49fd46559db630",
+    "client-latency.png": "a5073c7ce24f6ed72d64a72d0398e3ff2c3568884fd82d52fb0af22ffe5262c2",
+    "client-latency.svg": "1c5d9ef7306034ca7ecf2b4a66ae574ca343a4fa11f92203674b385b4450c4bc",
+    "mitigation-cost.pdf": "e0922bcf9f9939dd139cdf969e96f5f05c36b8df85208880fbe63e0a3c88130b",
+    "mitigation-cost.png": "5ad3b6dad704c9a2a87b41e8e52706f8e9955c4efd83dc5b466f3a061a8b42cb",
+    "mitigation-cost.svg": "3c51a88263087d0be3e21e04a377d1928c13b0a4b8a575c735035d26c5614550",
+    "report.md": "13d5277a546753e04b11b344e080e9a3bee453baa0158da2c230471504803a81",
+    "resolver-resources.pdf": "22a31528a8a9bf3d5e741ea250a3ca8cad54700a477e8656689a430b5501b182",
+    "resolver-resources.png": "a71bbafc0a2a3b8ba6e86401eeca01b3a6f3ae635481c88825a48fa44e771a06",
+    "resolver-resources.svg": "9a26e3ac2d070b2afb0c82f6282582f1e04fa870b0ae741307f162ae48d75795"
+  },
+  "kind": "scientific-campaign-report",
+  "orchestrator_sha256": "2d1fa3a411e7cc19f7d816e03fbabc1337eb4aa3f6f0d169d49b358328b2ff72",
+  "original_render": "/home/ali_burak/Projects/CMP656/reports/study/generated/hickory-continuation-20261207-report-4c4f0d3567",
+  "original_render_manifest_sha256": "c5e341686314bdf0187fd39f67c056967635213db20b7e13ca3a410f462837e8",
+  "schema_version": 1,
+  "status": "completed"
+}

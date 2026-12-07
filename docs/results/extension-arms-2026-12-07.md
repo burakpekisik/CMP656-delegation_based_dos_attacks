@@ -1,6 +1,6 @@
 # Extension arms results (2026-12-07)
 
-Status: complete for the four extension arms; every table cell is the median of run-level values from valid paired runs, with the per-run range
+Status: complete for the five extension arms (the Hickory arm is complete for three of its four planned cells; the fourth is declared not measurable); every table cell is the median of run-level values from valid paired runs, with the per-run range
 (min to max over the five runs) in parentheses where it varies (five repetitions, 1,000 attack QPS, 5 benign QPS) read from the
 archived campaign analyses, never invented or pooled. The frozen 130-pair study
 ([study results](study-2026-12-06.md)) is unchanged. Descriptive only: no significance claims, no
@@ -14,6 +14,7 @@ confidence intervals, no CVE mapping. Failed and invalid attempts are retained i
 | BIND 9.16 controls | campaign-20261207T032630Z-49c9242beacf, then continuation batch campaign-20261207T042225Z-3b2ee84ad171 (`scripts/continue_bind916.py`) | 20 of 20 measurable (+1 retained from the excluded cell) | 4 failed in batch 1 (3 on 9.16.2 signed repetition 4), 1 invalid in batch 2 |
 | Original loopback | campaign-20261207T051808Z-0ed3b0e8cb00 (fresh registration) | 65 of 65 | 1 failed (rec_control probe timeout); earlier abandoned registration campaign-20261207T050645Z-a62d5aac7c11 (2 valid, 1 failed) not counted |
 | 60 s sensitivity | campaign-20261207T084955Z-b5f4edcbc3d0 | 65 of 65 | 3 invalid (delivery/headroom) and 1 failed (client validation) |
+| Hickory DNS (unsigned only) | campaign-20261207T184030Z-c29a603ad69b (protocol-cbd99aa6347120e28e9bfa99), then continuation batch campaign-20261207T184938Z-48c2228558bd (`scripts/continue_hickory.py`, master `hickory-continuation-20261207`) | 15 of 15 measurable (hickory official default, hickory-src default and tightened) | 3 failed (all on hickory-src relaxed repetition 2); an earlier registration campaign-20261207T183958Z-4b4b67479fc9 (protocol-f0a2b22e6f19f58c79892890) was never run |
 
 Code identity: each registration ran under one frozen source tree. The loopback registration was
 restarted after two analyzer fixes (loopback packets counted once from the host-incoming record;
@@ -209,11 +210,98 @@ Knot send root-wildcard queries (see section 3 target queries/input) but not the
 outcome, and CPU deltas are similar or somewhat lower under loopback (PowerDNS 6.2 vs 10.0 pp default,
 Knot 20.7 vs 99.4 pp median, whose sink median reflects a saturated run set).
 
+## 6. Hickory DNS 0.26.4 (ADR 0039)
+
+Optional proposal extension, unsigned only, 1,000 attack QPS, 5 benign QPS, 10 s, isolated sink. The cells are
+the official image `hickory` (default only; the recursor limits are compile-time constants) and lab-built
+`hickory-src` variants of v0.26.4 varying only `MAX_GLUELESS_FOLLOW` (default 5, tightened 2, relaxed 20).
+Official and source-built cells are never pooled. Same definitions and per-run ranges as above (median and min to max over n=5, descriptive).
+
+| Mode | Resolver | Profile | n | Baseline success | Loaded success | Δ p50 (ms) | Δ send CPU (pp) | Upstream queries/input | Target queries/input | Capture IPv4 records/input | IPv4 byte factor |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| unsigned | hickory | default | 5 | 1 | 0.78 (0.78 to 0.82) | -0.339 (-0.396 to -0.319) | 38.7 (32.6 to 40.7) | 0.424 (0.351 to 0.442) | 0.286 (0.216 to 0.294) | 0.443 (0.357 to 0.46) | 0.476 (0.388 to 0.494) |
+| unsigned | hickory-src | default | 5 | 1 | 0.9 (0.68 to 1) | -0.29 (-0.372 to -0.186) | 32.5 (20 to 45.9) | 0.389 (0.208 to 0.441) | 0.219 (0.0505 to 0.289) | 0.419 (0.225 to 0.462) | 0.442 (0.237 to 0.495) |
+| unsigned | hickory-src | tightened | 5 | 1 | 0.96 (0.92 to 1) | -0.344 (-0.38 to -0.23) | 23.1 (18.2 to 23.8) | 0.217 (0.117 to 0.229) | 0.153 (0.0474 to 0.164) | 0.222 (0.151 to 0.249) | 0.241 (0.146 to 0.262) |
+| unsigned | hickory-src | relaxed | 0 | not measurable (see below) | | | | | | | |
+
+Published aggregate: `data/study/processed/hickory-continuation-20261207-aggregate-e9aaed990d` (15 of 15, loaded
+success is the validated expected-answer rate over 50 benign inputs; the Δ p50 is the median over the successful clients
+only, so it is conditional on success). Standard figures: `docs/results/published/extensions/hickory/`.
+
+Per-run loaded benign success (repetitions 1 to 5): official default 0.78, 0.82, 0.78, 0.78, 0.82; source default 0.68, 0.70, 0.96, 1.00, 0.90;
+source tightened 0.96, 1.00, 0.96, 0.96, 0.92. Sampled resolver cgroup memory maxima (not RSS): official 545 to 757 MB, source default
+171 to 756 MB, source tightened 285 to 382 MB. Because Hickory has a single worker, send-window CPU of 40 to 46 pp does not mean a
+saturated core: it is the resolver-container CPU-fraction difference over the clock-aligned window.
+
+Descriptive reading. Legitimate clients lose a measurable share of answers (timeouts) at 1,000 QPS in the official and source-default
+cells; the tightened variant has the lowest median upstream amplification (0.217 against 0.389 for source default) and the least
+legitimate-client loss, but the per-run ranges of tightened and default overlap on both metrics (0.117 to 0.229 against 0.208 to
+0.441), so with n=5 this is a direction, not an established effect. The per-input denominator is the observed attack input count, not the count of completed
+resolutions, so a lower upstream count per input can also reflect a worker that is behind; that reading is inferred and was not tested.
+
+Official versus source default (never pooled, one build each): medians are close (upstream queries/input 0.424 and 0.389, loaded
+success 0.78 and 0.90, Δ send CPU 38.7 and 32.5 pp) but the source-default ranges are much wider (0.208 to 0.441 and 0.68 to 1.00)
+than the official ones (0.351 to 0.442 and 0.78 to 0.82). The earlier single-pair 1,000 QPS pilots differed in the same
+way (0.2236 against 0.1578 upstream/input). The two builds share source, toolchain and feature set evidence but are different
+binaries (musl/ring, official image against lab build), so equivalence is not claimed; the divergence at saturation is disclosed and
+unexplained here.
+
+### Relaxed (MAX_GLUELESS_FOLLOW 20): declared not measurable under the unchanged rules
+
+hickory-src relaxed repetition 2 failed all three attempts (raw 20261207T184310Z-campaign-8c13b4939b, ...184430Z-campaign-c759b8fe70,
+...184543Z-campaign-de56ccb90a) with "DNS traffic occurred during the candidate quiescence interval". The retained resolver capture
+shows that after the candidate quiet start (about 2.26 to 2.28 s after the attack process ended) the only DNS packets were UDP
+responses from the resolver to the attack client, rcode SERVFAIL, for attack-namespace names: 143, 1,575 and 314 packets, spanning
+2.28 to 2.31 s, 2.92 to 4.06 s and 2.28 to 2.32 s after the attack process ended. There was no upstream query, no sink traffic and no
+benign traffic. These are late replies to queries the client had already abandoned (the native two-second timeout had expired): the single
+worker keeps finishing queued attack work after the native gauges and task states read idle. No adapter probe or restart runs in that window.
+This confirms in practice that sampled idle gauges do not prove drain. The 1,000 QPS relaxed capacity pilot did reach quiescence once, so
+the finding is: 0 of 3 campaign attempts on one planned pair were quiescent, and the cell was not tested further (three-attempt budget, ADR 0032 pattern
+with this cell excluded in `scripts/continue_hickory.py`). The quiescence budget was not lengthened and no rule was changed.
+
+Uncredited descriptive outcomes of those attempts (extracted offline with the analyzer's own client, amplification, delivery, resource
+and send-window CPU functions by `scripts/hickory_uncredited.py`; **uncredited: failed quiescence, not valid repetitions**; never mixed into the
+cell medians above; baseline benign success was 1.0 in all four):
+
+| Source | Loaded success (timeouts of 50) | Δ p50 (ms, successes only) | Δ send CPU (pp) | Upstream queries/input | Sampled resolver memory max (MB) |
+|---|---|---|---|---|---|
+| failed attempt 1 | 0.18 (41) | +112.7 | 94.7 | 1.107 | 1,623 |
+| failed attempt 2 | 0.58 (21) | -0.40 | 63.0 | 0.775 | 1,434 |
+| failed attempt 3 | 0.72 (14) | -0.27 | 57.5 | 0.896 | 1,130 |
+| capacity pilot (valid analysis, not a repetition) | 0.30 (35) | -0.25 | 82.2 | 0.991 | 1,503 |
+
+The relaxed cell shows the strongest effect on the legitimate client (3 of the 4 observations, success 0.18 to 0.58) and the highest memory.
+
+### Selection bias from excluded cells
+
+The cells declared not measurable (here hickory-src relaxed; earlier the BIND 9.16.2 owned-signed cell and the 9.16.2 unsigned cell)
+are exactly where the attack effect was strongest: the failing condition is the one in which the resolver is still working after
+load stops. Excluding them biases every valid-pair summary toward less-affected conditions. The valid-cell tables above therefore must
+not be read as the worst case, and no cross-cell ranking of mitigation strength is justified without the excluded cell.
+
+### DNSSEC: owned-signed not measurable on 0.26.4
+
+Not a campaign cell. The retained diagnostic `data/pilot/raw/20261207T183431Z-hickory-wildcard-dnssec/` (`scripts/hickory_wildcard_dnssec.py`)
+shows, for the official image and the source default on the same clean signed zones, that the validated sentinel returns AD while the
+namespaced wildcard name returns SERVFAIL (also with CD) and the resolver logs a Bogus nsec1 wildcard proof; the zones verify with
+`dnssec-verify` and all five other resolver families validate the same wildcard. Hickory 0.26.4 owned-signed is therefore a finding, not a
+measurement; no signed pilot or campaign was run. Details and the untested upstream main fixes are in docs/resolvers/hickory.md.
+
+### Registration and publication history (all retained)
+
+- campaign-20261207T183958Z-4b4b67479fc9 and protocol-f0a2b22e6f19f58c79892890 were never run (no attempts): after freezing,
+  `ruff format --check` flagged `experiments/protocol.py`; reformatting changed the frozen source inventory, so the protocol was refrozen
+  (protocol-cbd99aa6347120e28e9bfa99) and registered again. Never mixed.
+- Aggregates: `...-aggregate-4977eabb64` (the controller's own first publication, which omitted `required_pairs`, fails to load by
+  design, as for BIND 9.16) and `...-aggregate-7377f07c3c` (completed aggregate whose rendering was not run in the report dependency group;
+  superseded) are retained; `...-aggregate-e9aaed990d` is the verified publication.
+- Attempts: 18 total, 15 valid, 3 failed, 0 invalid.
+
 ## Figures
 
 Rendered with the existing renderer from the verified aggregates, real data only, under
 `docs/results/published/extensions/`: per-arm standard report and figure sets in `knot/`, `bind916/`,
-`loopback/` and `sixty/` (each with the renderer's own manifest), and combined per-run figures in
+`loopback/`, `sixty/` and `hickory/` (each with the renderer's own manifest), and combined per-run figures in
 `combined/` (`knot-variant-sweep`, `bind916-vs-current-defaults`, `sixty-vs-ten-second`, each as
 PDF/SVG/PNG, with `manifest.json` listing input aggregates and file hashes; generated by
 `scripts/extension_figures.py`, tables by `scripts/extension_tables.py`). The 9.16.2 point in the
@@ -232,3 +320,5 @@ The package build (`make build`: sdist and wheel) succeeded. Every published agg
 current parser: `...-700249ffd8e1-aggregate-7d0ef97951`), BIND 9.16 20 of 20 (excluded cell disclosed),
 original-loopback 65 of 65 and 60 s sensitivity 65 of 65 all verify. The failed first BIND 9.16 publication
 (`...-aggregate-f69d54e44d`) is retained and fails to load by design.
+
+The Hickory aggregate (`hickory-continuation-20261207-aggregate-e9aaed990d`, 15 of 15 measurable pairs) also reloads with `load_aggregate`. Its JSON, CSV and the uncredited extraction of the failed relaxed attempts are copied to `docs/results/published/extensions/hickory/` (`aggregate.json`, `pairs.csv`, `uncredited-relaxed-attempts.json`).

@@ -757,5 +757,12 @@ planned contribution is therefore deliberately not fulfilled and must not be rep
 Proposal section 2/3: Hickory DNS (Rust) as an optional addition. Implemented adapter, official and
 source-built variants, restart-based cache proof, honest missing gauges, smoke and eight unsigned 25/1,000 QPS
 capacity pilots. The owned-root DNSSEC diagnostic failed for v0.26.4 (benign wildcard SERVFAIL, mechanism in docs/resolvers/hickory.md), so no signed
-arm exists. Gaps: no protocol frozen, no repetitions, official build features inferred, 1,000 QPS pairs saturate one
+arm exists. Gaps (superseded by the collection note below): official build features inferred, 1,000 QPS pairs saturate one
 worker. The frozen study and existing arms are unchanged. See docs/resolvers/hickory.md.
+
+Hickory collection (2026-12-07 continuation): the `hickory-extension` arm is frozen and collected for its three measurable unsigned
+cells (hickory official default, hickory-src default and tightened; 15 of 15 valid pairs, 5 repetitions each, never pooled).
+hickory-src relaxed is declared not measurable (3 failed attempts, late resolver SERVFAIL replies after the candidate quiescence start),
+which biases valid-pair summaries toward less-affected conditions; owned-signed is not measurable on 0.26.4. Remaining gaps: official
+and source-built default diverge at saturation without an explained cause; one relaxed pair was tried; sampled quiescence only;
+descriptive n=5. See docs/results/extension-arms-2026-12-07.md section 6 and ADR 0039.

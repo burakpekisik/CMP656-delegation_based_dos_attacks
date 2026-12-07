@@ -1,0 +1,363 @@
+[
+  {
+    "baseline": {
+      "amplification_coverage_issues": [],
+      "benign_failed": 0,
+      "benign_failures": {
+        "timeout": 0
+      },
+      "benign_sent": 50,
+      "benign_success_rate": 1.0,
+      "benign_valid": 50,
+      "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": null,
+      "capture_tagged_outgoing_ipv4_packets_per_attack_input": null,
+      "observed_attack_inputs": 0,
+      "resolver_common_send_coverage_fraction": 0.9635472059249878,
+      "resolver_common_send_cpu_fraction": 0.004314059523435126,
+      "resolver_common_send_cpu_seconds": 0.041568,
+      "resolver_common_send_sampled_max_memory_bytes": 2932736,
+      "resolver_observation_cpu_fraction": 0.0035778421387481518,
+      "resolver_observation_cpu_seconds": 0.044294,
+      "resolver_observation_sampled_max_memory_bytes": 2932736,
+      "resolver_observation_seconds": 12.380087852478027,
+      "tagged_target_dns_queries_per_attack_input": null,
+      "tagged_upstream_dns_queries_per_attack_input": null,
+      "valid_latency_p50_seconds": 0.001217,
+      "valid_latency_p95_seconds": 0.002137,
+      "valid_latency_p95_status": "descriptive-nearest-rank",
+      "valid_latency_samples": 50
+    },
+    "label": "uncredited: failed quiescence, not valid repetitions",
+    "loaded": {
+      "amplification_coverage_issues": [],
+      "benign_failed": 41,
+      "benign_failures": {
+        "timeout": 41
+      },
+      "benign_sent": 50,
+      "benign_success_rate": 0.18,
+      "benign_valid": 9,
+      "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": 1.2336819852941177,
+      "capture_tagged_outgoing_ipv4_packets_per_attack_input": 1.1412,
+      "observed_attack_inputs": 10000,
+      "resolver_common_send_coverage_fraction": 0.9610826432859845,
+      "resolver_common_send_cpu_fraction": 0.9513483140206237,
+      "resolver_common_send_cpu_seconds": 9.142738,
+      "resolver_common_send_sampled_max_memory_bytes": 1623351296,
+      "resolver_observation_cpu_fraction": 0.658918297267397,
+      "resolver_observation_cpu_seconds": 9.564541,
+      "resolver_observation_sampled_max_memory_bytes": 1623351296,
+      "resolver_observation_seconds": 14.5155189037323,
+      "tagged_target_dns_queries_per_attack_input": 0.5718,
+      "tagged_upstream_dns_queries_per_attack_input": 1.1072,
+      "valid_latency_p50_seconds": 0.113873,
+      "valid_latency_p95_seconds": null,
+      "valid_latency_p95_status": "insufficient-successes",
+      "valid_latency_samples": 9
+    },
+    "loaded_minus_baseline": {
+      "benign_success_rate": -0.8200000000000001,
+      "resolver_common_send_cpu_fraction": 0.9470342544971886,
+      "resolver_common_send_cpu_seconds": 9.10117,
+      "resolver_common_send_sampled_max_memory_bytes": 1620418560,
+      "resolver_observation_cpu_fraction": 0.6553404551286489,
+      "resolver_observation_cpu_seconds": 9.520247,
+      "resolver_observation_sampled_max_memory_bytes": 1620418560,
+      "valid_latency_p50_seconds": 0.112656,
+      "valid_latency_p95_seconds": null
+    },
+    "mode": "unsigned",
+    "native_limits": {
+      "MAX_GLUELESS_FOLLOW": {
+        "binary_default": 5,
+        "source": "lab-source-build-constant",
+        "value": 20
+      },
+      "MAX_QUERIES_PER_REQUEST": {
+        "binary_default": 200,
+        "source": "v0.26.4 handle.rs:1145 constant",
+        "value": 200
+      }
+    },
+    "pair_id": "p8c13b4939b464985bc680aba416ff828-u000006",
+    "phase_status": {
+      "idle-baseline": "completed",
+      "loaded": "failed"
+    },
+    "profile": "relaxed",
+    "raw_run_id": "20261207T184310Z-campaign-8c13b4939b",
+    "repetition": 2,
+    "resolver": "hickory-src",
+    "sequence": null
+  },
+  {
+    "baseline": {
+      "amplification_coverage_issues": [],
+      "benign_failed": 0,
+      "benign_failures": {
+        "timeout": 0
+      },
+      "benign_sent": 50,
+      "benign_success_rate": 1.0,
+      "benign_valid": 50,
+      "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": null,
+      "capture_tagged_outgoing_ipv4_packets_per_attack_input": null,
+      "observed_attack_inputs": 0,
+      "resolver_common_send_coverage_fraction": 0.9498739957809448,
+      "resolver_common_send_cpu_fraction": 0.003801662132071645,
+      "resolver_common_send_cpu_seconds": 0.036111,
+      "resolver_common_send_sampled_max_memory_bytes": 2662400,
+      "resolver_observation_cpu_fraction": 0.0031774650983858693,
+      "resolver_observation_cpu_seconds": 0.039155,
+      "resolver_observation_sampled_max_memory_bytes": 2662400,
+      "resolver_observation_seconds": 12.322715997695923,
+      "tagged_target_dns_queries_per_attack_input": null,
+      "tagged_upstream_dns_queries_per_attack_input": null,
+      "valid_latency_p50_seconds": 0.001151,
+      "valid_latency_p95_seconds": 0.001379,
+      "valid_latency_p95_status": "descriptive-nearest-rank",
+      "valid_latency_samples": 50
+    },
+    "label": "uncredited: failed quiescence, not valid repetitions",
+    "loaded": {
+      "amplification_coverage_issues": [],
+      "benign_failed": 21,
+      "benign_failures": {
+        "timeout": 21
+      },
+      "benign_sent": 50,
+      "benign_success_rate": 0.58,
+      "benign_valid": 29,
+      "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": 0.8546783088235295,
+      "capture_tagged_outgoing_ipv4_packets_per_attack_input": 0.7813,
+      "observed_attack_inputs": 10000,
+      "resolver_common_send_coverage_fraction": 0.9514991674907833,
+      "resolver_common_send_cpu_fraction": 0.6337175330792367,
+      "resolver_common_send_cpu_seconds": 6.02965,
+      "resolver_common_send_sampled_max_memory_bytes": 1337044992,
+      "resolver_observation_cpu_fraction": 0.5262520812844723,
+      "resolver_observation_cpu_seconds": 7.608201,
+      "resolver_observation_sampled_max_memory_bytes": 1433526272,
+      "resolver_observation_seconds": 14.457331895828247,
+      "tagged_target_dns_queries_per_attack_input": 0.2507,
+      "tagged_upstream_dns_queries_per_attack_input": 0.7752,
+      "valid_latency_p50_seconds": 0.000749,
+      "valid_latency_p95_seconds": 1.021246,
+      "valid_latency_p95_status": "descriptive-nearest-rank",
+      "valid_latency_samples": 29
+    },
+    "loaded_minus_baseline": {
+      "benign_success_rate": -0.42000000000000004,
+      "resolver_common_send_cpu_fraction": 0.6299158709471651,
+      "resolver_common_send_cpu_seconds": 5.993539,
+      "resolver_common_send_sampled_max_memory_bytes": 1334382592,
+      "resolver_observation_cpu_fraction": 0.5230746161860864,
+      "resolver_observation_cpu_seconds": 7.569046,
+      "resolver_observation_sampled_max_memory_bytes": 1430863872,
+      "valid_latency_p50_seconds": -0.0004019999999999999,
+      "valid_latency_p95_seconds": 1.019867
+    },
+    "mode": "unsigned",
+    "native_limits": {
+      "MAX_GLUELESS_FOLLOW": {
+        "binary_default": 5,
+        "source": "lab-source-build-constant",
+        "value": 20
+      },
+      "MAX_QUERIES_PER_REQUEST": {
+        "binary_default": 200,
+        "source": "v0.26.4 handle.rs:1145 constant",
+        "value": 200
+      }
+    },
+    "pair_id": "pc759b8fe70a145d88dc445dec1cdc875-u000006",
+    "phase_status": {
+      "idle-baseline": "completed",
+      "loaded": "failed"
+    },
+    "profile": "relaxed",
+    "raw_run_id": "20261207T184430Z-campaign-c759b8fe70",
+    "repetition": 2,
+    "resolver": "hickory-src",
+    "sequence": null
+  },
+  {
+    "baseline": {
+      "amplification_coverage_issues": [],
+      "benign_failed": 0,
+      "benign_failures": {
+        "timeout": 0
+      },
+      "benign_sent": 50,
+      "benign_success_rate": 1.0,
+      "benign_valid": 50,
+      "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": null,
+      "capture_tagged_outgoing_ipv4_packets_per_attack_input": null,
+      "observed_attack_inputs": 0,
+      "resolver_common_send_coverage_fraction": 0.9481594800949097,
+      "resolver_common_send_cpu_fraction": 0.0038004155162160097,
+      "resolver_common_send_cpu_seconds": 0.036034,
+      "resolver_common_send_sampled_max_memory_bytes": 2678784,
+      "resolver_observation_cpu_fraction": 0.00319497492775196,
+      "resolver_observation_cpu_seconds": 0.03942,
+      "resolver_observation_sampled_max_memory_bytes": 2678784,
+      "resolver_observation_seconds": 12.338124990463257,
+      "tagged_target_dns_queries_per_attack_input": null,
+      "tagged_upstream_dns_queries_per_attack_input": null,
+      "valid_latency_p50_seconds": 0.001161,
+      "valid_latency_p95_seconds": 0.001336,
+      "valid_latency_p95_status": "descriptive-nearest-rank",
+      "valid_latency_samples": 50
+    },
+    "label": "uncredited: failed quiescence, not valid repetitions",
+    "loaded": {
+      "amplification_coverage_issues": [],
+      "benign_failed": 14,
+      "benign_failures": {
+        "timeout": 14
+      },
+      "benign_sent": 50,
+      "benign_success_rate": 0.72,
+      "benign_valid": 36,
+      "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": 0.9973115808823529,
+      "capture_tagged_outgoing_ipv4_packets_per_attack_input": 0.9235,
+      "observed_attack_inputs": 10000,
+      "resolver_common_send_coverage_fraction": 0.9524994340961995,
+      "resolver_common_send_cpu_fraction": 0.5787763858486806,
+      "resolver_common_send_cpu_seconds": 5.50977,
+      "resolver_common_send_sampled_max_memory_bytes": 1129787392,
+      "resolver_observation_cpu_fraction": 0.40002764694210563,
+      "resolver_observation_cpu_seconds": 5.766939,
+      "resolver_observation_sampled_max_memory_bytes": 1129787392,
+      "resolver_observation_seconds": 14.416351079940796,
+      "tagged_target_dns_queries_per_attack_input": 0.3928,
+      "tagged_upstream_dns_queries_per_attack_input": 0.8957,
+      "valid_latency_p50_seconds": 0.000896,
+      "valid_latency_p95_seconds": 1.69998,
+      "valid_latency_p95_status": "descriptive-nearest-rank",
+      "valid_latency_samples": 36
+    },
+    "loaded_minus_baseline": {
+      "benign_success_rate": -0.28,
+      "resolver_common_send_cpu_fraction": 0.5749759703324646,
+      "resolver_common_send_cpu_seconds": 5.473736,
+      "resolver_common_send_sampled_max_memory_bytes": 1127108608,
+      "resolver_observation_cpu_fraction": 0.3968326720143537,
+      "resolver_observation_cpu_seconds": 5.727519,
+      "resolver_observation_sampled_max_memory_bytes": 1127108608,
+      "valid_latency_p50_seconds": -0.00026499999999999994,
+      "valid_latency_p95_seconds": 1.698644
+    },
+    "mode": "unsigned",
+    "native_limits": {
+      "MAX_GLUELESS_FOLLOW": {
+        "binary_default": 5,
+        "source": "lab-source-build-constant",
+        "value": 20
+      },
+      "MAX_QUERIES_PER_REQUEST": {
+        "binary_default": 200,
+        "source": "v0.26.4 handle.rs:1145 constant",
+        "value": 200
+      }
+    },
+    "pair_id": "pde56ccb90ae44986ae98962321cba507-u000006",
+    "phase_status": {
+      "idle-baseline": "completed",
+      "loaded": "failed"
+    },
+    "profile": "relaxed",
+    "raw_run_id": "20261207T184543Z-campaign-de56ccb90a",
+    "repetition": 2,
+    "resolver": "hickory-src",
+    "sequence": null
+  },
+  {
+    "baseline": {
+      "amplification_coverage_issues": [],
+      "benign_failed": 0,
+      "benign_failures": {
+        "timeout": 0
+      },
+      "benign_sent": 50,
+      "benign_success_rate": 1.0,
+      "benign_valid": 50,
+      "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": null,
+      "capture_tagged_outgoing_ipv4_packets_per_attack_input": null,
+      "observed_attack_inputs": 0,
+      "resolver_common_send_coverage_fraction": 0.9519788026809692,
+      "resolver_common_send_cpu_fraction": 0.003847774750534607,
+      "resolver_common_send_cpu_seconds": 0.03663,
+      "resolver_common_send_sampled_max_memory_bytes": 2904064,
+      "resolver_observation_cpu_fraction": 0.0032400249301511755,
+      "resolver_observation_cpu_seconds": 0.039914,
+      "resolver_observation_sampled_max_memory_bytes": 2904064,
+      "resolver_observation_seconds": 12.319041013717651,
+      "tagged_target_dns_queries_per_attack_input": null,
+      "tagged_upstream_dns_queries_per_attack_input": null,
+      "valid_latency_p50_seconds": 0.001215,
+      "valid_latency_p95_seconds": 0.001685,
+      "valid_latency_p95_status": "descriptive-nearest-rank",
+      "valid_latency_samples": 50
+    },
+    "label": "capacity pilot (valid analysis, not a campaign repetition)",
+    "loaded": {
+      "amplification_coverage_issues": [],
+      "benign_failed": 35,
+      "benign_failures": {
+        "timeout": 35
+      },
+      "benign_sent": 50,
+      "benign_success_rate": 0.3,
+      "benign_valid": 15,
+      "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": 1.1004090073529411,
+      "capture_tagged_outgoing_ipv4_packets_per_attack_input": 1.0137,
+      "observed_attack_inputs": 10000,
+      "resolver_common_send_coverage_fraction": 0.951496185646464,
+      "resolver_common_send_cpu_fraction": 0.8261180324886884,
+      "resolver_common_send_cpu_seconds": 7.860109,
+      "resolver_common_send_sampled_max_memory_bytes": 1503363072,
+      "resolver_observation_cpu_fraction": 0.5788460245505049,
+      "resolver_observation_cpu_seconds": 8.339268,
+      "resolver_observation_sampled_max_memory_bytes": 1503363072,
+      "resolver_observation_seconds": 14.406712055206299,
+      "tagged_target_dns_queries_per_attack_input": 0.516,
+      "tagged_upstream_dns_queries_per_attack_input": 0.991,
+      "valid_latency_p50_seconds": 0.000966,
+      "valid_latency_p95_seconds": null,
+      "valid_latency_p95_status": "insufficient-successes",
+      "valid_latency_samples": 15
+    },
+    "loaded_minus_baseline": {
+      "benign_success_rate": -0.7,
+      "resolver_common_send_cpu_fraction": 0.8222702577381538,
+      "resolver_common_send_cpu_seconds": 7.823479,
+      "resolver_common_send_sampled_max_memory_bytes": 1500459008,
+      "resolver_observation_cpu_fraction": 0.5756059996203537,
+      "resolver_observation_cpu_seconds": 8.299354000000001,
+      "resolver_observation_sampled_max_memory_bytes": 1500459008,
+      "valid_latency_p50_seconds": -0.000249,
+      "valid_latency_p95_seconds": null
+    },
+    "mode": "unsigned",
+    "native_limits": {
+      "MAX_GLUELESS_FOLLOW": {
+        "binary_default": 5,
+        "source": "lab-source-build-constant",
+        "value": 20
+      },
+      "MAX_QUERIES_PER_REQUEST": {
+        "binary_default": 200,
+        "source": "v0.26.4 handle.rs:1145 constant",
+        "value": 200
+      }
+    },
+    "pair_id": null,
+    "phase_status": "pilot",
+    "profile": "relaxed",
+    "raw_run_id": "20261207T182748Z-rate-calibration-07942066f2",
+    "repetition": 1,
+    "resolver": "hickory-src",
+    "sequence": null
+  }
+]

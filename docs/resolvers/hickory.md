@@ -1,8 +1,9 @@
 # Hickory DNS recursor support (optional extension, ADR 0039)
 
 Hickory DNS 0.26.4 (tag v0.26.4, commit 12fd043e6b3a7d56c5a53170ed0e7c6517cb96aa) is an optional
-proposal extension. It is outside the frozen 130-pair study and the existing extension arms. No
-protocol for it is frozen yet. Hickory itself labels its recursive resolver experimental.
+proposal extension. It is outside the frozen 130-pair study and the existing extension arms. The
+unsigned `hickory-extension` protocol is frozen and collected (three measurable cells, relaxed declared not measurable); see
+docs/results/extension-arms-2026-12-07.md section 6. Hickory itself labels its recursive resolver experimental.
 
 ## Images
 
