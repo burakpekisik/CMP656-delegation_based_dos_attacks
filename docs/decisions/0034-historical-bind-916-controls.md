@@ -25,3 +25,20 @@ pilots use separate `delegation-bind916-*` recipes. Collection needs a separate 
 Cells are per version, default profile, per DNSSEC arm that is verified. Results are compared with
 the 9.18/9.20 data only descriptively. The signed arm is included only where owned-anchor validation
 is proven natively without changing the methodology.
+
+## Pilot outcomes (2026-12-07)
+
+Smoke checks (benign, cache reset proof) passed for all three versions. `named -C` is rejected by
+9.16.2 and 9.16.6, so their built-in defaults are recorded as `default-not-observable`; 9.16.33
+reports `max-recursion-queries 100`. Capacity pilots (25 and 1,000 attack QPS, five benign QPS):
+- 9.16.33 unsigned and owned-signed pairs completed and were analyzed (delivery, calibration,
+  quiescence, DNSSEC passed; no benign timeouts).
+- 9.16.6 unsigned pairs completed (benign timeouts 4/50 at 25 QPS, 11/50 at 1,000 QPS). Both signed
+  9.16.6 attempts failed client validation.
+- 9.16.2 failed all four attempts: at 25 QPS the benign client observed ICMP packets (late replies
+  after the two-second deadline), which the existing client validator rejects as non-UDP peer
+  traffic; at 1,000 QPS the resolver stopped answering bounded `rndc status` within three seconds.
+Failed attempts stay retained as failed pilot evidence. The validator was not relaxed: treating
+late-reply ICMP as a benign-client timeout would be a methodology change needing its own decision.
+Activity snapshots, archived DNSSEC verification and rndc paths were generalized for 9.16 without
+touching 9.18/9.20 behavior. A separate protocol arm for these controls is not implemented yet.
