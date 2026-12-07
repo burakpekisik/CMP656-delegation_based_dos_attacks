@@ -81,10 +81,16 @@ def adapt_inputs(
     if phase.get("phase") not in ("loaded", "idle-baseline") or run_id[-1] != ("l" if loaded else "b"):
         raise WorkloadError("Run ID does not match the planned phase")
     benign_token, attack_token = "b-" + run_id, "a-" + run_id
+    passes = phase.get("passes", 1)
+    if type(passes) is not int or not 1 <= passes <= 6:
+        raise WorkloadError("Unsupported number of workload passes")
+    # Each pass replays the original rows in its own fresh namespace; one pass keeps the base token.
+    attack_tokens = [attack_token] if passes == 1 else [f"{attack_token}-p{k}" for k in range(passes)]
+    benign_tokens = [benign_token] if passes == 1 else [f"{benign_token}-p{k}" for k in range(passes)]
     if (
         phase.get("benign_namespace") != benign_token
         or phase.get("attack_namespace") != (attack_token if loaded else None)
-        or len(attack_token) > 50
+        or len(attack_tokens[-1]) > 50
     ):
         raise WorkloadError("Planned namespaces do not match the run identity or DNS label limits")
     benign = query_rows(inputs[INPUTS[0]].decode(), "b")
@@ -108,11 +114,12 @@ def adapt_inputs(
                 raise WorkloadError("Duplicate upstream referral target")
             targets.add((owner, target))
             owners[f"attack{owner}.home.lan. A"] += 1
-            renamed_owner = dns_name(f"attack{owner}.{attack_token}.home.lan.")
-            renamed_target = dns_name(f"ns{target}.fake{target}.fake{owner}-{attack_token}.")
-            records.append(f"{renamed_owner} IN NS {renamed_target}")
+            for token in attack_tokens:
+                renamed_owner = dns_name(f"attack{owner}.{token}.home.lan.")
+                renamed_target = dns_name(f"ns{target}.fake{target}.fake{owner}-{token}.")
+                records.append(f"{renamed_owner} IN NS {renamed_target}")
         elif re.fullmatch(r"\*\s+IN\s+A\s+127\.0\.0\.\d+\s*", line):
-            records.append(f"*.{benign_token} IN A {wildcard[0]}")
+            records.extend(f"*.{token} IN A {wildcard[0]}" for token in benign_tokens)
         else:
             records.append(line)
     if set(owners) != set(attack) or len(set(owners.values())) != 1:
@@ -134,23 +141,38 @@ def adapt_inputs(
         root = re.sub(
             r"(?m)^(\*\s+IN\s+A\s+)127\.0\.0\.89([ \t]*)$", lambda match: match[1] + sink_ip + match[2], root
         )
+    if passes == 1:
+        benign_text = renamed(benign, benign_token)
+    else:
+        used = phase["benign_qps"] * phase["duration_seconds"]
+        if used % passes or used > len(benign):
+            raise WorkloadError("Benign input rows cannot be split evenly across the passes")
+        size = used // passes
+        benign_text = "".join(
+            renamed(benign[k * size : (k + 1) * size], token) for k, token in enumerate(benign_tokens)
+        )
     files = {
-        "benign.txt": renamed(benign, benign_token),
-        "attack.txt": renamed(attack, attack_token) if loaded else "",
+        "benign.txt": benign_text,
+        "attack.txt": "".join(renamed(attack, token) for token in attack_tokens) if loaded else "",
         "authority.zone": remap_zone("\n".join(records) + "\n", root_ip, auth_ip),
         "root.zone": root,
     }
     metadata = {
-        "benign": {"queries": len(benign), "unique_names": len(set(benign)), "expected_a": wildcard[0]},
+        "benign": {
+            "queries": len(benign) if passes == 1 else used,
+            "unique_names": len(set(benign)) if passes == 1 else len(set(benign[:used])),
+            "expected_a": wildcard[0],
+        },
         "attack": {
-            "queries": len(attack) if loaded else 0,
-            "unique_names": len(set(attack)) if loaded else 0,
+            "queries": len(attack) * passes if loaded else 0,
+            "unique_names": len(set(attack)) * passes if loaded else 0,
         },
         "referrals": {
             "owners": len(owners),
             "records": sum(owners.values()),
             "per_owner": next(iter(owners.values())),
             "namespace": attack_token,
+            **({"passes": passes, "pass_namespaces": attack_tokens} if passes > 1 else {}),
         },
         "root_wildcard": {
             "original": "127.0.0.89",

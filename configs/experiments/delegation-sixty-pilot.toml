@@ -1,0 +1,16 @@
+schema_version = 1
+
+[experiment]
+id = "delegation-sixty-pilot"
+stage = "pilot"
+resolvers = ["bind-9.18", "bind-9.20", "unbound", "knot-6", "powerdns"]
+profiles = ["default", "tightened", "relaxed"]
+scenario = "nrdelegation-reproduction"
+target_mode = "isolated-sink"
+
+# Capacity pilots for the 60 s sensitivity arm (ADR 0038); not campaign repetitions.
+[workload]
+attack_qps = [1000]
+benign_qps = 5
+duration_seconds = 60
+passes = 6

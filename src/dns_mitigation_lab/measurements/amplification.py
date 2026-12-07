@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -17,9 +18,11 @@ from dns_mitigation_lab.measurements.tcp import conversations, segment
 
 def namespace(name: str, benign: str, attack: str) -> str:
     labels = name.lower().rstrip(".").split(".")
-    if benign in labels:
+    # Multi-pass workloads append '-p<k>' to their per-pass namespace tokens (ADR0038).
+    plain = [re.sub(r"-p[0-9]+$", "", label) for label in labels]
+    if benign in labels or benign in plain:
         return "benign"
-    if attack in labels or any(label.endswith("-" + attack) for label in labels):
+    if attack in labels or attack in plain or any(label.endswith("-" + attack) for label in labels + plain):
         return "attack"
     return "untagged"
 

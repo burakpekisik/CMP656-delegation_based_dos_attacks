@@ -275,3 +275,33 @@ def test_malformed_plan_reports_error_without_traceback(project, capsys):
     assert "Workload error:" in output.err
     assert "Traceback" not in output.err
     assert not output.out
+
+
+def test_multi_pass_replays_original_rows_in_disjoint_fresh_namespaces(inputs):
+    selected = {**phase(), "passes": 3, "benign_qps": 1, "duration_seconds": 3}
+    files, metadata = adapt(inputs, selected)
+    base = selected["attack_namespace"]
+    attack = files["attack.txt"].splitlines()
+    assert len(attack) == 9 and metadata["attack"] == {"queries": 9, "unique_names": 6}
+    for k in range(3):
+        chunk = attack[3 * k : 3 * k + 3]
+        assert all(f".{base}-p{k}.home.lan." in row for row in chunk)
+        original = [row.replace(f".{base}-p{k}.home.lan.", ".home.lan.") for row in chunk]
+        assert original == inputs[INPUTS[1]].decode().splitlines()
+    targets = {row.split()[-1] for row in files["authority.zone"].splitlines() if " IN NS " in row}
+    assert len(targets) == 12 and all(any(t.endswith(f"-{base}-p{k}.") for k in range(3)) for t in targets)
+    benign = files["benign.txt"].splitlines()
+    benign_base = selected["benign_namespace"]
+    assert len(benign) == 3 and metadata["benign"]["queries"] == 3
+    assert [f".{benign_base}-p{k}.home.lan." in row for k, row in enumerate(benign)] == [True] * 3
+    wildcards = [r for r in files["authority.zone"].splitlines() if r.startswith("*.")]
+    assert len(wildcards) == 3 and metadata["referrals"]["pass_namespaces"][2] == f"{base}-p2"
+
+
+def test_single_pass_and_invalid_pass_counts(inputs):
+    single, _ = adapt(inputs, phase())
+    assert ".-p" not in single["attack.txt"] and "-p0" not in single["attack.txt"]
+    with pytest.raises(WorkloadError):
+        adapt(inputs, {**phase(), "passes": 7, "benign_qps": 1, "duration_seconds": 7})
+    with pytest.raises(WorkloadError, match="evenly"):
+        adapt(inputs, {**phase(), "passes": 2, "benign_qps": 1, "duration_seconds": 3})

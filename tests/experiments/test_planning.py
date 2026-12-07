@@ -209,3 +209,15 @@ def test_invalid_calibration_does_not_silently_change_experiment(project: Path, 
 def test_experiment_id_cannot_escape_the_config_directory(project: Path, capsys):
     assert main(["experiment", "plan", "--root", str(project), "--experiment", "../../study"]) == 2
     assert "Configuration error:" in capsys.readouterr().err
+
+
+def test_passes_appear_in_phases_only_for_multi_pass_experiments(project: Path):
+    assert all("passes" not in p for u in plan(project)["schedule"] for p in u["phases"])
+    config = load_config(project)
+    sixty = load_experiment_config(config, "delegation-sixty-study")
+    assert sixty.passes == 6 and sixty.duration_seconds == 60
+    built = build_plan(config, sixty, plan_id="p" + "b" * 32)
+    assert all(
+        p["passes"] == 6 and p["duration_seconds"] == 60 for u in built["schedule"] for p in u["phases"]
+    )
+    assert load_experiment_config(config, "delegation-study").passes == 1

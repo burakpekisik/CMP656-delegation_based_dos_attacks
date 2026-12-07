@@ -92,6 +92,10 @@ def validated_phase(project: ProjectConfig, plan_path: Path, run_id: str) -> tup
             "benign_qps": experiment.benign_qps,
             "duration_seconds": experiment.duration_seconds,
         }
+        if experiment.passes > 1:
+            expected_values["passes"] = experiment.passes
+        elif "passes" in phase:
+            raise PlanError("Phase declares passes that its hashed experiment does not")
         if any(type(phase.get(k)) is not type(v) or phase.get(k) != v for k, v in expected_values.items()):
             raise PlanError("Phase workload parameters differ from the hashed experiment")
         if (

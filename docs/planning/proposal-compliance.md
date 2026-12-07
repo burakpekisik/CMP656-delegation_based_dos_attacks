@@ -710,3 +710,9 @@ measurable under the unchanged validity rules; remaining gap: collection pending
 Proposal topology kept the original loopback wildcard targets; the main study substituted an
 isolated sink (Q04). ADR 0037 adds a 13-cell unsigned loopback arm with its own analyzer path and
 kernel observations. Remaining gap: native pilots and collection.
+
+## 2026-12-07 60 s sensitivity arm (code)
+
+Proposal windows are short controlled sends; ADR 0038 adds a 60 s six-pass sensitivity arm (13
+unsigned cells, 65 pairs) with per-pass fresh namespaces. Remaining gap: native pilots and
+collection.

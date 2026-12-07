@@ -50,6 +50,14 @@ ARMS = {
         "recipe_resolvers": {"delegation-bind916-study": ("bind-9.16.6", "bind-9.16.33")},
         "cells": 5,
     },
+    "sixty-second-sensitivity": {
+        "kind": "mitigation-cost-sensitivity-protocol",
+        "recipes": ("delegation-sixty-study",),
+        "resolvers": STUDY_RESOLVERS,
+        "modes": {"unsigned"},
+        "passes": 6,
+        "cells": 13,
+    },
     "original-loopback": {
         "kind": "mitigation-cost-loopback-protocol",
         "recipes": ("delegation-loopback-study",),
@@ -69,6 +77,12 @@ RUNTIME_INPUTS = ("lab/compose.yaml", "lab/task-affinity.c", "pyproject.toml", "
 ARM_BY_KIND = {spec["kind"]: name for name, spec in ARMS.items()}
 LAB_BUILD_KEYS = ("image", "kresd-sha256", "libkres-sha256")
 EXTENSION_BOUNDARIES = {
+    "sixty-second-sensitivity": {
+        "duration": (
+            "60 s sensitivity: six passes of the original 10,000 attack rows, each in a distinct fresh "
+            "namespace (ADR0038); still a bounded window, not sustained capacity"
+        ),
+    },
     "original-loopback": {
         "targets": (
             "original 127.0.0.89 wildcard targets inside the resolver namespace; no sink (ADR0037); "
@@ -142,6 +156,10 @@ def inventory(directory: Path) -> dict[str, str]:
 def recipe_state(project: ProjectConfig, arm: str = "study") -> tuple[dict, list[dict], dict]:
     spec = ARMS[arm]
     recipes = {name: asdict(load_experiment_config(project, name)) for name in spec["recipes"]}
+    for recipe in recipes.values():
+        # Single-pass recipes keep their historical recipe shape (and thus frozen protocol hashes).
+        if recipe["passes"] == 1:
+            del recipe["passes"]
     resolvers = {name: asdict(load_resolver_config(project, name)) for name in spec["resolvers"]}
     required = []
     parameters = set()
@@ -154,6 +172,7 @@ def recipe_state(project: ProjectConfig, arm: str = "study") -> tuple[dict, list
             or set(recipe["profiles"]) != spec.get("profiles", {"default", "tightened", "relaxed"})
             or recipe["target_mode"] != spec.get("target_mode", "isolated-sink")
             or len(recipe["attack_qps"]) != 1
+            or recipe.get("passes", 1) != spec.get("passes", 1)
         ):
             raise ProtocolError("Study recipe differs from the disclosed single-rate owned matrix")
         parameters.add((recipe["attack_qps"][0], recipe["benign_qps"], recipe["duration_seconds"]))
@@ -173,8 +192,9 @@ def recipe_state(project: ProjectConfig, arm: str = "study") -> tuple[dict, list
     # Reuse the exact native generator bounds instead of creating a second capacity envelope.
     from dns_mitigation_lab.workloads.pacing import stream_limit
 
-    stream_limit("attack", attack, duration, calibration=True)
-    stream_limit("benign", benign, duration, calibration=True)
+    passes = spec.get("passes", 1)
+    stream_limit("attack", attack, duration, calibration=True, passes=passes)
+    stream_limit("benign", benign, duration, calibration=True, passes=passes)
     if attack <= benign:
         raise ProtocolError("Study attack rate must exceed the benign rate")
     return (
@@ -380,7 +400,7 @@ def build_protocol(project: ProjectConfig, analyses: list[Path], arm: str = "stu
                 {"mode": "unsigned", "resolver": "knot-6", "profile": profile, "status": "unsupported"}
                 for profile in ("tightened", "relaxed")
             ]
-            if arm == "original-loopback"
+            if arm in ("original-loopback", "sixty-second-sensitivity")
             else [
                 {
                     "mode": "unsigned",

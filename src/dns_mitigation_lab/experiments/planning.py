@@ -64,6 +64,7 @@ def build_plan(project: ProjectConfig, experiment: ExperimentConfig, *, plan_id:
                     "attack_qps": rate if loaded else 0,
                     "benign_qps": experiment.benign_qps,
                     "duration_seconds": experiment.duration_seconds,
+                    **({"passes": experiment.passes} if experiment.passes > 1 else {}),
                 }
             )
         schedule.append(

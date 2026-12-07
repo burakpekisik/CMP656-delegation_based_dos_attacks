@@ -67,9 +67,9 @@ finally:
 
 
 def command(
-    resolver_ip: str, stream: str, qps: int, duration: int, *, calibration: bool = False
+    resolver_ip: str, stream: str, qps: int, duration: int, *, calibration: bool = False, passes: int = 1
 ) -> list[str]:
-    outstanding = stream_limit(stream, qps, duration, calibration=calibration)
+    outstanding = stream_limit(stream, qps, duration, calibration=calibration, passes=passes)
     return [
         "dnsperf",
         "-f",
@@ -163,6 +163,7 @@ def run_streams(context: dict) -> dict:
                     qps,
                     duration,
                     calibration=context.get("calibration", False),
+                    passes=phase.get("passes", 1),
                 ),
                 "deadline_seconds": duration + 7,
             }

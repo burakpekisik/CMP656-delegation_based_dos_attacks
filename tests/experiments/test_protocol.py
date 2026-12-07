@@ -252,3 +252,16 @@ def test_original_loopback_arm_has_thirteen_unsigned_cells_and_no_sink_policy(pr
     assert "loopback_kernel" in draft["validity_policy"] and "sink_kernel" not in draft["validity_policy"]
     assert "sink-capture" not in draft["validity_policy"]["resources"]["roles"]
     assert {c["profile"] for c in draft["unavailable_cells"]} == {"tightened", "relaxed"}
+
+
+def test_sixty_second_arm_declares_six_passes_and_keeps_single_pass_recipes_unchanged(project):
+    config = load_config(project)
+    recipe, cells, parameters = module.recipe_state(config, "sixty-second-sensitivity")
+    assert len(cells) == 13 and parameters["duration_seconds"] == 60
+    assert recipe["experiments"]["delegation-sixty-study"]["passes"] == 6
+    main_recipe, _, _ = module.recipe_state(config)
+    assert all("passes" not in item for item in main_recipe["experiments"].values())
+    draft = module.build_protocol(config, [], "sixty-second-sensitivity")
+    assert draft["kind"] == "mitigation-cost-sensitivity-protocol"
+    assert draft["required_campaign_pairs"] == 65
+    assert "six passes" in draft["boundaries"]["duration"]

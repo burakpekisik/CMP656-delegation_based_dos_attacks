@@ -87,6 +87,7 @@ class ExperimentConfig:
     duration_seconds: int | None
     target_mode: str = "original-loopback"
     dnssec_mode: str = "unsigned"
+    passes: int = 1
 
 
 @dataclass(frozen=True)
@@ -287,7 +288,7 @@ def load_experiment_config(project: ProjectConfig, experiment_id: str) -> Experi
     workload = doc["workload"]
     if not isinstance(workload, dict):
         raise ConfigError("workload: expected a TOML table")
-    if unknown := workload.keys() - {"attack_qps", "benign_qps", "duration_seconds"}:
+    if unknown := workload.keys() - {"attack_qps", "benign_qps", "duration_seconds", "passes"}:
         raise ConfigError(f"workload: unknown keys: {', '.join(sorted(unknown))}")
     attack = workload.get("attack_qps", [])
     if not isinstance(attack, list) or ("attack_qps" in workload and not attack):
@@ -304,6 +305,10 @@ def load_experiment_config(project: ProjectConfig, experiment_id: str) -> Experi
             raise ConfigError("workload: every attack rate must exceed the benign rate")
     if duration is not None:
         _integer(duration, 1, "workload.duration_seconds")
+    passes = workload.get("passes", 1)
+    _integer(passes, 1, "workload.passes")
+    if passes > 6 or (passes > 1 and duration is None):
+        raise ConfigError("workload.passes: expected 1..6 and an explicit duration for multi-pass runs")
     return ExperimentConfig(
         experiment_id,
         Stage(exp["stage"]),
@@ -315,6 +320,7 @@ def load_experiment_config(project: ProjectConfig, experiment_id: str) -> Experi
         duration,
         mode,
         dnssec,
+        passes,
     )
 
 
