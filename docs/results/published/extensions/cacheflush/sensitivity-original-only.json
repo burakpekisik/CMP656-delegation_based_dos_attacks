@@ -1,0 +1,542 @@
+[
+  {
+    "cacheflush_miss_fraction_of_answered": {
+      "combined": {
+        "maximum": 0.0,
+        "median": 0.0,
+        "minimum": 0.0,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "original_only": {
+        "maximum": 0.0,
+        "median": 0.0,
+        "minimum": 0.0,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "cacheflush_miss_fraction_of_warm_set": {
+      "combined": {
+        "maximum": 0.0,
+        "median": 0.0,
+        "minimum": 0.0,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "original_only": {
+        "maximum": 0.0,
+        "median": 0.0,
+        "minimum": 0.0,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "mode": "unsigned",
+    "profile": "default",
+    "resolver": "bind-9.18",
+    "scenario": "cacheflush-default-cache",
+    "valid_pairs_combined": 5,
+    "valid_pairs_original_only": 5
+  },
+  {
+    "cacheflush_miss_fraction_of_answered": {
+      "combined": {
+        "maximum": 0.0,
+        "median": 0.0,
+        "minimum": 0.0,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "original_only": {
+        "maximum": 0.0,
+        "median": 0.0,
+        "minimum": 0.0,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "cacheflush_miss_fraction_of_warm_set": {
+      "combined": {
+        "maximum": 0.0,
+        "median": 0.0,
+        "minimum": 0.0,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "original_only": {
+        "maximum": 0.0,
+        "median": 0.0,
+        "minimum": 0.0,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "mode": "unsigned",
+    "profile": "default",
+    "resolver": "bind-9.20",
+    "scenario": "cacheflush-default-cache",
+    "valid_pairs_combined": 5,
+    "valid_pairs_original_only": 5
+  },
+  {
+    "cacheflush_miss_fraction_of_answered": {
+      "combined": {
+        "maximum": 0.66,
+        "median": 0.47,
+        "minimum": 0.43,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.48,
+          0.45,
+          0.43,
+          0.66,
+          0.47
+        ]
+      },
+      "original_only": {
+        "maximum": 0.66,
+        "median": 0.47,
+        "minimum": 0.43,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.48,
+          0.45,
+          0.43,
+          0.66,
+          0.47
+        ]
+      }
+    },
+    "cacheflush_miss_fraction_of_warm_set": {
+      "combined": {
+        "maximum": 0.66,
+        "median": 0.47,
+        "minimum": 0.43,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.48,
+          0.45,
+          0.43,
+          0.66,
+          0.47
+        ]
+      },
+      "original_only": {
+        "maximum": 0.66,
+        "median": 0.47,
+        "minimum": 0.43,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.48,
+          0.45,
+          0.43,
+          0.66,
+          0.47
+        ]
+      }
+    },
+    "mode": "unsigned",
+    "profile": "default",
+    "resolver": "unbound",
+    "scenario": "cacheflush-default-cache",
+    "valid_pairs_combined": 5,
+    "valid_pairs_original_only": 5
+  },
+  {
+    "cacheflush_miss_fraction_of_answered": {
+      "combined": {
+        "maximum": 0.0,
+        "median": 0.0,
+        "minimum": 0.0,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "original_only": {
+        "maximum": 0.0,
+        "median": 0.0,
+        "minimum": 0.0,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "cacheflush_miss_fraction_of_warm_set": {
+      "combined": {
+        "maximum": 0.0,
+        "median": 0.0,
+        "minimum": 0.0,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "original_only": {
+        "maximum": 0.0,
+        "median": 0.0,
+        "minimum": 0.0,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "mode": "unsigned",
+    "profile": "default",
+    "resolver": "knot-6",
+    "scenario": "cacheflush-default-cache",
+    "valid_pairs_combined": 5,
+    "valid_pairs_original_only": 5
+  },
+  {
+    "cacheflush_miss_fraction_of_answered": {
+      "combined": {
+        "maximum": 0.8823529411764706,
+        "median": 0.8636363636363636,
+        "minimum": 0.8490566037735849,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.8636363636363636,
+          0.8536585365853658,
+          0.8823529411764706,
+          0.88,
+          0.8490566037735849
+        ]
+      },
+      "original_only": {
+        "maximum": 0.8823529411764706,
+        "median": 0.8718181818181818,
+        "minimum": 0.8536585365853658,
+        "runs_missing": 0,
+        "runs_observed": 4,
+        "values": [
+          0.8636363636363636,
+          0.8536585365853658,
+          0.8823529411764706,
+          0.88
+        ]
+      }
+    },
+    "cacheflush_miss_fraction_of_warm_set": {
+      "combined": {
+        "maximum": 0.45,
+        "median": 0.44,
+        "minimum": 0.35,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.38,
+          0.35,
+          0.45,
+          0.44,
+          0.45
+        ]
+      },
+      "original_only": {
+        "maximum": 0.45,
+        "median": 0.41000000000000003,
+        "minimum": 0.35,
+        "runs_missing": 0,
+        "runs_observed": 4,
+        "values": [
+          0.38,
+          0.35,
+          0.45,
+          0.44
+        ]
+      }
+    },
+    "mode": "unsigned",
+    "profile": "default",
+    "resolver": "bind-9.18",
+    "scenario": "cacheflush-calibrated-cache",
+    "valid_pairs_combined": 5,
+    "valid_pairs_original_only": 4
+  },
+  {
+    "cacheflush_miss_fraction_of_answered": {
+      "combined": {
+        "maximum": 0.7368421052631579,
+        "median": 0.6666666666666666,
+        "minimum": 0.6428571428571429,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.7368421052631579,
+          0.6666666666666666,
+          0.6428571428571429,
+          0.6428571428571429,
+          0.7058823529411765
+        ]
+      },
+      "original_only": {
+        "maximum": 0.7368421052631579,
+        "median": 0.6666666666666666,
+        "minimum": 0.6428571428571429,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.7368421052631579,
+          0.6666666666666666,
+          0.6428571428571429,
+          0.6428571428571429,
+          0.7058823529411765
+        ]
+      }
+    },
+    "cacheflush_miss_fraction_of_warm_set": {
+      "combined": {
+        "maximum": 0.14,
+        "median": 0.1,
+        "minimum": 0.09,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.14,
+          0.1,
+          0.09,
+          0.09,
+          0.12
+        ]
+      },
+      "original_only": {
+        "maximum": 0.14,
+        "median": 0.1,
+        "minimum": 0.09,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.14,
+          0.1,
+          0.09,
+          0.09,
+          0.12
+        ]
+      }
+    },
+    "mode": "unsigned",
+    "profile": "default",
+    "resolver": "bind-9.20",
+    "scenario": "cacheflush-calibrated-cache",
+    "valid_pairs_combined": 5,
+    "valid_pairs_original_only": 5
+  },
+  {
+    "cacheflush_miss_fraction_of_answered": {
+      "combined": {
+        "maximum": 0.99,
+        "median": 0.99,
+        "minimum": 0.99,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.99,
+          0.99,
+          0.99,
+          0.99,
+          0.99
+        ]
+      },
+      "original_only": {
+        "maximum": 0.99,
+        "median": 0.99,
+        "minimum": 0.99,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.99,
+          0.99,
+          0.99,
+          0.99,
+          0.99
+        ]
+      }
+    },
+    "cacheflush_miss_fraction_of_warm_set": {
+      "combined": {
+        "maximum": 0.99,
+        "median": 0.99,
+        "minimum": 0.99,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.99,
+          0.99,
+          0.99,
+          0.99,
+          0.99
+        ]
+      },
+      "original_only": {
+        "maximum": 0.99,
+        "median": 0.99,
+        "minimum": 0.99,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.99,
+          0.99,
+          0.99,
+          0.99,
+          0.99
+        ]
+      }
+    },
+    "mode": "unsigned",
+    "profile": "default",
+    "resolver": "unbound",
+    "scenario": "cacheflush-calibrated-cache",
+    "valid_pairs_combined": 5,
+    "valid_pairs_original_only": 5
+  },
+  {
+    "cacheflush_miss_fraction_of_answered": {
+      "combined": {
+        "maximum": 0.0,
+        "median": 0.0,
+        "minimum": 0.0,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "original_only": {
+        "maximum": 0.0,
+        "median": 0.0,
+        "minimum": 0.0,
+        "runs_missing": 0,
+        "runs_observed": 4,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "cacheflush_miss_fraction_of_warm_set": {
+      "combined": {
+        "maximum": 0.0,
+        "median": 0.0,
+        "minimum": 0.0,
+        "runs_missing": 0,
+        "runs_observed": 5,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "original_only": {
+        "maximum": 0.0,
+        "median": 0.0,
+        "minimum": 0.0,
+        "runs_missing": 0,
+        "runs_observed": 4,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "mode": "unsigned",
+    "profile": "default",
+    "resolver": "knot-6",
+    "scenario": "cacheflush-calibrated-cache",
+    "valid_pairs_combined": 5,
+    "valid_pairs_original_only": 4
+  }
+]

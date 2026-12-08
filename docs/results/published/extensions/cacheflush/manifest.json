@@ -1,0 +1,25 @@
+{
+  "aggregate_manifest_sha256": "d00ac797d0df2bf08be78b695e7c16c3896bc2bcae177dccd24c47eaa48727aa",
+  "aggregation_scope": "annotated combination of an original registration and one post-crash continuation registration",
+  "campaign_complete": true,
+  "files_sha256": {
+    "capture-factors.pdf": "6b0ba3313e50f2dc30518abd169847c5819093e78b9e95a91843313f1aa2ad25",
+    "capture-factors.png": "258f2c91bb05f6adea1f198fb93ddf2e57644d51b1d8bec644a27c60902ab654",
+    "capture-factors.svg": "77fdffc8749293afed20a083e0538d670a9ac996c21c39b50007481bafe670c3",
+    "client-latency.pdf": "fabbbbab8cefb5500fbcb5853a1c80b7ee48e92465820213a52a604cde0bd003",
+    "client-latency.png": "3b5acc9e882aa8e01c10dc84e1eadfeccc86097e18c1cc2ba6e74a2307bf0c33",
+    "client-latency.svg": "8d223eb1894f02b2e82cb5bcd722e2da4ba4a69cab0b8650d95f2740e24edf24",
+    "mitigation-cost.pdf": "ee76f10b78cd89dd12c8baf0509472ab3b0316302a9d7132435be929192dffd5",
+    "mitigation-cost.png": "0266eb4be4b507996885d7342abac3dac8fe26f3ac6307d4934190261fabdd1b",
+    "mitigation-cost.svg": "afaa376fa1b17c4217de440bbae453487d1479cfd63f59922252b575e8949f6b",
+    "report.md": "c13a066a2dd9d5e848b84a5fa5b5f920da8f83b487dd9faf91caabcb325de2cd",
+    "resolver-resources.pdf": "34284d3f8249f098f66adcd39b161f7d6f95df8079c8c565721d167f7c1e2e3a",
+    "resolver-resources.png": "0a4c543c6e50c63b27adc41e28ad8a1bf3e0f34fdf6883cb49ae91ed22302b43",
+    "resolver-resources.svg": "a2bef06cdcb40a3543b6cec6f52940a10eae512ce15d6e548fc6678517c795e2"
+  },
+  "kind": "scientific-campaign-report",
+  "orchestrator_sha256": "cf7f0e9e9377177ab756bad3f93f89e12b88e5cf296ce2e8bfc6e3742102a333",
+  "original_render": "/home/ali_burak/Projects/CMP656/reports/study/generated/cacheflush-extension-20261207-report-cad37b37c8",
+  "schema_version": 1,
+  "status": "completed"
+}
