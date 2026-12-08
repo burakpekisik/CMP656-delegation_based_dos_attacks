@@ -515,3 +515,14 @@ kept in `.tmp/cacheflush/pilots-stale/`. Only the protocol.py input hash, the pl
 `delegation-cacheflush-calibrated-pilot` p0ce9b3addf19462d81106b3a906a9421 -> p3b4bf5a826bf47e0b07290f5fcb34550. The rc 2 launches
 materialized nothing, so they consume no attempt of the three-attempt cell budget. The pilot runner continues to the next cell after an
 rc 0 run; each cell has one attempt and every outcome is read after analysis before any re-run.
+
+### Amendment 12: post-reboot pilot round, outcome of the first pass and one re-run (2026-12-08)
+
+First-pass outcome (infrastructure gates only; no miss fraction or latency was consulted). Seven of the eight cells were eligible
+capacity evidence. The unbound default-cache cell (raw `data/pilot/raw/20261208T051227Z-rate-calibration-b21b9319bc`, analysis
+`...-analysis-7ab1441f2f`) was ineligible with reasons `invalid-bounded-delivery` and `loaded:calibration`: in the loaded phase the attack
+stream violated "input pacing differs from the bounded nominal schedule" (maximum schedule error 0.013459 s against the 0.01 s tolerance;
+the benign stream and every count check passed). The frozen protocol builder reports exactly this one missing capacity cell, so no
+protocol can be frozen from this round alone.
+Decision: re-run only the unbound default-cache cell, attempt 2 of at most 3, same plan and repetition-1 pair, on the first-pass-selection
+rule (the first attempt that passes every gate is selected; the failed attempt is retained). The other seven cells are not re-run.
