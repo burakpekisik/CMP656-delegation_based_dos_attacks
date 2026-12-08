@@ -487,7 +487,7 @@ capacity evidence spanning different environments (`experiments/protocol.py:484-
 topology or placement environments"; the environment includes the changed MemTotal), and a frozen protocol needs eligible evidence for
 all eight cells.
 
-Decision (finite; approved by the coordinator under the owner's standing instruction to continue the CacheFlush work to completion with supervision, the owner being absent at the time; the owner will review it afterwards):
+Decision (finite; approved by the coordinator under the owner's standing instruction to continue the CacheFlush work to completion with supervision, the owner being absent at the time; the owner will review it afterwards; reviewed and accepted by the owner, Amendment 14):
 1. No source, configuration, package or lock change. The new protocol must show an identical source inventory and identical
    inputs; the only differing bound field is the host environment (a diff of the two `protocol.json` files lists every difference).
 2. Before any pilot, offline: the continuation's seeded condition order must reproduce the original prefix (the order key is a
@@ -543,3 +543,15 @@ with cache knobs unset (binary defaults, 4 MiB msg and rrset), not the klutchell
 are upper bounds and Knot's is a measured doubling step; PowerDNS was excluded for a persistent kernel queue (CLOSE_WAIT sockets with unread data) and
 Hickory for upstream DNS continuing into the quiescence interval, not for their cache behaviour; neither the Knot zero-miss outcome nor the BIND
 calibrated failures has an established mechanism in this arm.
+
+### Amendment 14 (2026-12-08): owner review of Amendment 11
+
+The owner reviewed Amendment 11 after the continuation and accepted it; the combined 40-pair result stays the reported result. Reasons
+recorded at the review: (1) the 38-pair original registration alone leaves knot-6 calibrated and bind-9.18 calibrated at four repetitions,
+below the proposal's minimum of five per configuration (proposal section 3); (2) no validity gate, threshold, source, configuration or lock
+changed, and the two frozen protocols differ only in host `MemTotal` (16376287232 to 16376291328 bytes; list-order aside, the per-cell capacity
+evidence differs only in paths, manifest hashes and that value); (3) the 38-pair sensitivity line changes no cell conclusion (bind-9.18 calibrated
+warm-set miss fraction 0.41 on four pairs against 0.44 on five, inside the per-run range 0.35 to 0.45; knot-6 calibrated 0 in both); (4) the same
+finite-continuation pattern was accepted for the main study (ADR 0032). Limit kept: an unmeasured post-reboot difference beyond `MemTotal`
+(for example a restarted Docker daemon or cold page cache) cannot be excluded; the post-reboot pilots passed every infrastructure gate and the
+two continuation pairs fall inside the other repetitions' ranges, which is consistent with, but does not prove, comparability.
