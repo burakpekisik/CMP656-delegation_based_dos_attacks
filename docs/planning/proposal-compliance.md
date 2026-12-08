@@ -777,3 +777,12 @@ rule (p95 only with at least 20 successes, otherwise missing). Added as separate
 docs/results/published/extensions/tail-latency/ with a hashed manifest. Limits: p95 is conditional on successful answers, so timeouts appear
 only in the success rate; with about 50 answers per phase it is roughly the third-slowest answer (descriptive, not robust); isolated spikes
 are listed by run id. No new measurement was made; no p99 claim.
+
+## 2026-12-08 CacheFlush optional extension (ADR 0044)
+
+Proposal section 2/3: CacheFlush as an optional addition. Implemented workload adapter, warm-up phase, capture-based hit/miss classification,
+control-only cache calibration, optional native cache settings in five adapters, an eight-cell arm (four resolvers x default/calibrated cache)
+and the annotated combined aggregate. 40 of 40 valid pairs (38 original registration + 2 post-crash continuation, protocol identical except host
+MemTotal); PowerDNS and Hickory declared not measurable with attempts retained. See docs/results/cacheflush-extension-2026-12-07.md.
+Remaining gaps: one attack rate, 10 s windows, default profile and unsigned only; calibrated sizes are lab settings and upper bounds for BIND,
+Unbound and PowerDNS; warm-up follows the final reset by design; the continuation ran after a host reboot (documented, sensitivity line shown).

@@ -25,6 +25,10 @@ historical BIND 9.16 controls (20 pairs; 9.16.2 not measurable), original-loopba
 measurable, ADR 0039/0041). Results docs now also report p95 tail latency of successful answers (ADR 0040), and every decision is
 listed with its reason in [methodology rationale](docs/planning/methodology-rationale.md). Read [extension results](docs/results/extension-arms-2026-12-07.md),
 ADR 0033 to 0038 and their limits (self-directed loopback targets; Knot loopback emission unexplained).
+CacheFlush extension (2026-12-07/08, ADR 0044): 90-NS delegation flood against a warmed 100-name legitimate set at the native default and a
+calibrated reduced cache size, four measurable resolvers (BIND 9.18/9.20, Unbound, Knot 6; PowerDNS and Hickory declared not measurable), 40 of 40
+valid pairs as an annotated combination of the original registration (38) and a post-crash continuation (2) with a 38-pair sensitivity line.
+Read [CacheFlush results](docs/results/cacheflush-extension-2026-12-07.md) and [operations](docs/experiments/cacheflush.md).
 
 Implement Ali Burak Pekışık's CMP656 proposal, **Delegation-Based Amplification Attacks on DNS
 Recursive Resolvers: A 2026 Cross-Version and Cross-Implementation Measurement Study**.

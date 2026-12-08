@@ -526,3 +526,14 @@ the benign stream and every count check passed). The frozen protocol builder rep
 protocol can be frozen from this round alone.
 Decision: re-run only the unbound default-cache cell, attempt 2 of at most 3, same plan and repetition-1 pair, on the first-pass-selection
 rule (the first attempt that passes every gate is selected; the failed attempt is retained). The other seven cells are not re-run.
+
+### Amendment 13: continuation outcome (2026-12-08)
+
+Eight post-reboot capacity pilots (seven passing on the first pass, unbound default-cache on its second attempt after the pacing gate of
+Amendment 12) froze `protocol-a21e1564b422278646967137`. Comparison with `protocol-4c6ea781bbdf1e0a5ed1e5d0`: source and input hashes and all
+other bound fields are identical; the only differing bound field is `environment.host.accounting_host.MemTotal` (16376287232 to 16376291328 bytes;
+per-cell capacity evidence differs only in analysis/raw paths, manifest hashes and that field). The fresh registration
+`campaign-20261208T052743Z-877c88f9a184` carries the identical seeded order (40 of 40 units; kernel ICMP defaults equal to the original). Sequences
+38 (knot-6 calibrated repetition 3) and 39 (bind-9.18 calibrated repetition 5) were each valid on their first attempt with verified cleanup, run one
+attempt at a time by `scripts/continue_cacheflush.py`. The study is 40 of 40 as an annotated combination (`scripts/publish_cacheflush.py`), with a
+38-pair sensitivity line (no cell conclusion changes). Results: `docs/results/cacheflush-extension-2026-12-07.md`.

@@ -69,3 +69,10 @@ resolvers, five valid pairs per cell. Calibrated recipes are added after the sea
   materializing") because the stored pilot plans hashed a `protocol.py` older than 7b49b87. The plans were regenerated from the unchanged
   source (stale copies in `.tmp/cacheflush/pilots-stale/`; plan ids p6ad7caae... -> p5ffd214e..., p0ce9b3ad... -> p3b4bf5a8...). No raw
   evidence was produced by the rc 2 launches, so no attempt was consumed. See ADR 0044, operations note.
+
+- 2026-12-08, continuation: eight post-reboot pilots (unbound default-cache re-run once after a 13.5 ms schedule error, ADR 0044 Amendment 12); the
+  frozen protocol protocol-a21e1564b422278646967137 differs from the original only in host MemTotal; the two missing pairs were collected with
+  `scripts/continue_cacheflush.py` (one attempt per invocation, both valid on attempt 1) under campaign-20261208T052743Z-877c88f9a184; the
+  combination is published by `scripts/publish_cacheflush.py` (annotated, plus a 38-pair sensitivity file). One earlier publish call created an
+  aggregate directory (`cacheflush-extension-20261207-aggregate-b2b36de5d1`) before failing at rendering because the optional report dependency group
+  was not selected (`uv run --locked --group report`); it is an unreferenced immutable leftover. Results: docs/results/cacheflush-extension-2026-12-07.md.

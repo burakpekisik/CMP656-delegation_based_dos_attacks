@@ -34,6 +34,8 @@ The results documents are the only source for claims about measured behaviour:
   rejected attempts, unsupported profiles and interpretation limits visible.
 - [Extension arms, 2026-12-07](docs/results/extension-arms-2026-12-07.md): Knot source variants, historical BIND 9.16 controls,
   original-loopback topology, a 60 s sensitivity arm and the Hickory DNS arm, plus the p95 tail-latency sections.
+- [CacheFlush extension, 2026-12-07/08](docs/results/cacheflush-extension-2026-12-07.md): cache-eviction cost to a warmed legitimate set for
+  four resolvers at two cache sizes, 40 valid pairs (annotated combination with a 38-pair sensitivity line).
 - [Portable report](docs/results/published/report.md) and its figures in `docs/results/published/`.
 
 Results are descriptive, from short bounded windows; they do not establish sustained capacity or general attack immunity.
@@ -41,7 +43,7 @@ Results are descriptive, from short bounded windows; they do not establish susta
 ## Why the study is built this way
 
 [Methodology rationale](docs/planning/methodology-rationale.md) lists each measurement and phase with its reason and the decision
-record. Decisions are in `docs/decisions/` (the index is at the end of the rationale document, ADR 0001 to 0043).
+record. Decisions are in `docs/decisions/` (the index is at the end of the rationale document, ADR 0001 to 0044).
 [Proposal compliance](docs/planning/proposal-compliance.md) compares each step with the original proposal.
 
 ## Working on the project
