@@ -77,6 +77,8 @@ resolvers, five valid pairs per cell. Calibrated recipes are added after the sea
   aggregate directory (`cacheflush-extension-20261207-aggregate-b2b36de5d1`) before failing at rendering because the optional report dependency group
   was not selected (`uv run --locked --group report`); it is an unreferenced immutable leftover. Results: docs/results/cacheflush-extension-2026-12-07.md.
 
+- 2026-12-08, uncredited extraction (ADR 0041, ADR 0044 Amendment 15): `uv run --locked python scripts/cacheflush_uncredited.py OUT RAW_DIR...` over the 12 failed PowerDNS/Hickory pilot attempts; offline and read-only, new output files only, no native run. Output in `docs/results/published/extensions/cacheflush-uncredited/`.
+
 ## Script lint reformat (2026-12-08)
 
 `scripts/publish_cacheflush.py` and `scripts/continue_cacheflush.py` were reformatted when `make lint` was extended to `scripts/`

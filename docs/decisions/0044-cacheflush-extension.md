@@ -555,3 +555,32 @@ warm-set miss fraction 0.41 on four pairs against 0.44 on five, inside the per-r
 finite-continuation pattern was accepted for the main study (ADR 0032). Limit kept: an unmeasured post-reboot difference beyond `MemTotal`
 (for example a restarted Docker daemon or cold page cache) cannot be excluded; the post-reboot pilots passed every infrastructure gate and the
 two continuation pairs fall inside the other repetitions' ranges, which is consistent with, but does not prove, comparability.
+
+### Amendment 15 (2026-12-08): uncredited descriptive extraction of the 12 failed pilot attempts (ADR 0041), offline only
+
+Decision: apply [ADR 0041](0041-uncredited-extraction-and-selection-bias.md) to the four cells declared not measurable in Amendment 8
+(powerdns and hickory, each with the default and the calibrated cache). The 12 retained capacity-pilot attempts are summarized offline by
+`scripts/cacheflush_uncredited.py`, which reuses the analyzer functions and the per-phase metric definitions of valid analyses and guards each
+call so a refusal keeps its exact text and the dependent values stay missing. Outputs are new files only:
+`data/pilot/processed/cacheflush-uncredited-20261208-b/` (the first run `...-20261208/` differs only in the wording of one refusal message and is
+superseded; neither was overwritten) and the portable copy `docs/results/published/extensions/cacheflush-uncredited/` (`uncredited.json`
+sha256 `05bf0b3f5cfb0548f054acdf30296fb9546640031b0fe2fbf0ecb645b7d117dd`, hashed `manifest.json`).
+
+No new native or Docker run is made. Reason: ADR 0041 covers failed attempts of not-measurable cells, and new attempts would fail the same
+unchanged quiescence gate and add no information beyond the existing raw evidence. No gate, deadline or budget changes.
+
+Attempts (Amendments 6 to 8): hickory default `20261207T212344Z-rate-calibration-b1d4380611`, `...214638Z-...-40adde27ee`, `...215458Z-...-1199c64eaa`;
+hickory calibrated `...213247Z-...-d273f37c78`, `...214819Z-...-2a2a9b107d`, `...215639Z-...-ae550e2ea6`; powerdns default
+`...212919Z-...-cab4cb860f`, `...215004Z-...-d2ba0a002f`, `...215824Z-...-decdeb2d83`; powerdns calibrated `...213912Z-...-7f2e01dee0`,
+`...215152Z-...-c338f2d35e`, `...220010Z-...-6068d38313`.
+
+Outcome: 11 of 12 attempts have a complete baseline and a loaded phase whose client, CacheFlush (warm-up passed, TTL indicator 0 disagreements) and
+delivery analyses ran; hickory default attempt 1 has only a baseline whose delivery analysis refuses the native clocks, so its metrics are missing.
+All 12 failed inside the quiescence stage. Rows are labelled "uncredited: failed quiescence, not valid repetitions", never pooled and never added
+to any cell. Descriptive counts are in [the results](../results/cacheflush-extension-2026-12-07.md#uncredited-descriptive-rows-adr-0041).
+Correction note (Amendment 7 is not edited): its table lists powerdns calibrated attempt 2 (`c338f2d35e`) with "same deadline", but the archived
+gate is a docker exec timeout of the `/proc/net` socket read at the quiescence deadline edge (0.106 s); powerdns default attempt 3 (`decdeb2d83`)
+failed the same way on `rec_control get taskqueue-size`, and `6068d38313` on the socket read. They are deadline-edge failures of the quiescence
+polling, as Amendment 8 describes. The Knot log markers do not apply to these resolvers. The 40-pair combined and 38-pair sensitivity valid
+results are unchanged. Limits: n<=3 per cell, failed pilots, 10 s windows; no mechanism is claimed (the 5 s PowerDNS record-cache pruning of
+Amendment 5 and Hickory's moka TinyLFU-style admission are context only).

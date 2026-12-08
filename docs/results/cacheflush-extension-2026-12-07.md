@@ -73,6 +73,74 @@ Findings (read from the table, not extrapolated):
   `stuck cache cleared` are 0.
 - Warm-up checks passed in every phase (every warm name fetched upstream once, answer TTLs 86400).
 
+## Uncredited descriptive rows (ADR 0041)
+
+**uncredited: failed quiescence, not valid repetitions.** PowerDNS Recursor and Hickory DNS are not measurable in this arm (ADR 0044,
+Amendments 6 to 8). Under [ADR 0041](../decisions/0041-uncredited-extraction-and-selection-bias.md) their 12 retained capacity-pilot
+attempts (three per cell, four cells) were summarized offline by `scripts/cacheflush_uncredited.py` (ADR 0044, Amendment 15), which reuses
+the analyzer's own functions (client validation, CacheFlush warm-up and hit/miss/failure rule, delivery, resources, send-window CPU) and the same
+per-phase metric definitions as the valid table. No new run was made. One row per attempt; there are no medians, ranges or other pooled
+values, and these rows are not part of any cell of the valid table above. Source:
+`docs/results/published/extensions/cacheflush-uncredited/uncredited.json` (sha256 `05bf0b3f5cfb0548f054acdf30296fb9546640031b0fe2fbf0ecb645b7d117dd`,
+hashed `manifest.json` beside it).
+
+All attempts are single 10 s capacity pilots (attack 1,000 QPS, benign 10 QPS, W=100 warm names, 100 benign queries per phase), n=1 per row,
+n<=3 per cell. Loaded-phase columns: warm-set names classified hit / miss / failure by the unchanged rule (they sum to 100), benign success
+(valid expected answers of 100 sent), and p50 / p95 of valid answers in milliseconds (p95 is reported only because at least 20 answers
+were valid, ADR 0040). Calibrated knobs come from each attempt's archived native cache setting: Hickory `response_cache_size` 512 (responses,
+rendered config plus `--validate`, not a running-state value); PowerDNS `recordcache.max_entries` 2048 and `packetcache.max_entries` 1024
+(entries, running values equal the requested ones). Default cells leave every cache knob unset (binary defaults Hickory 1,048,576 responses;
+PowerDNS 1,000,000 record and 500,000 packet entries).
+
+| Cell | Raw attempt | Phases with evidence | Hits | Misses | Failures | Benign success | p50 / p95 ms | Failing gate (archived text) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| hickory default | `20261207T212344Z-rate-calibration-b1d4380611` | baseline only (loaded not started) | missing | missing | missing | missing | missing | baseline-phase quiescence: "Capture/socket clocks do not establish a common native time base" (delivery analysis of that baseline also refuses: "Inconsistent native wall/monotonic clocks or process lifetime") |
+| hickory default | `20261207T214638Z-rate-calibration-40adde27ee` | baseline + loaded | 59 | 0 | 41 | 0.59 | 429 / 1106 | "DNS traffic occurred during the candidate quiescence interval" |
+| hickory default | `20261207T215458Z-rate-calibration-1199c64eaa` | baseline + loaded | 56 | 0 | 44 | 0.56 | 551 / 1166 | "DNS traffic occurred during the candidate quiescence interval" |
+| hickory calibrated | `20261207T213247Z-rate-calibration-d273f37c78` | baseline + loaded | 1 | 42 | 57 | 0.43 | 844 / 1801 | "Socket snapshot lacks live DNS UDP/TCP listeners" |
+| hickory calibrated | `20261207T214819Z-rate-calibration-2a2a9b107d` | baseline + loaded | 1 | 42 | 57 | 0.43 | 1080 / 1834 | "DNS traffic occurred during the candidate quiescence interval" |
+| hickory calibrated | `20261207T215639Z-rate-calibration-ae550e2ea6` | baseline + loaded | 1 | 35 | 64 | 0.36 | 815 / 1904 | "DNS traffic occurred during the candidate quiescence interval" |
+| powerdns default | `20261207T212919Z-rate-calibration-cab4cb860f` | baseline + loaded | 79 | 0 | 21 | 0.79 | 165 / 270 | "Native/kernel quiescence deadline exceeded; partial rounds retained" |
+| powerdns default | `20261207T215004Z-rate-calibration-d2ba0a002f` | baseline + loaded | 77 | 0 | 23 | 0.77 | 156 / 254 | "Native/kernel quiescence deadline exceeded; partial rounds retained" |
+| powerdns default | `20261207T215824Z-rate-calibration-decdeb2d83` | baseline + loaded | 85 | 0 | 15 | 0.85 | 169 / 270 | docker exec timeout of `rec_control get taskqueue-size` (0.074 s) at the quiescence deadline edge |
+| powerdns calibrated | `20261207T213912Z-rate-calibration-7f2e01dee0` | baseline + loaded | 21 | 60 | 19 | 0.81 | 332 / 452 | "Native/kernel quiescence deadline exceeded; partial rounds retained" |
+| powerdns calibrated | `20261207T215152Z-rate-calibration-c338f2d35e` | baseline + loaded | 22 | 58 | 20 | 0.80 | 329 / 528 | docker exec timeout of the `/proc/net` socket read (0.106 s) at the quiescence deadline edge |
+| powerdns calibrated | `20261207T220010Z-rate-calibration-6068d38313` | baseline + loaded | 38 | 43 | 19 | 0.81 | 278 / 447 | docker exec timeout of the `/proc/net` socket read (0.023 s) at the quiescence deadline edge |
+
+Idle baselines: in every phase whose metrics could be computed (11 of the 12 baselines) the warm set is 100 hits / 0 misses / 0 failures
+and benign success is 1.0; the warm-up check passed and the TTL indicator disagreed with the capture rule 0 times in all 23 phases with evidence.
+Only the baseline of `b1d4380611` has no metrics: its delivery analysis refuses the native clocks, so its resource/calibration values and every
+dependent metric stay missing (its client and CacheFlush analyses still ran: 100 / 0 / 0). The loaded phase of that attempt never started.
+
+All 12 attempts failed inside the quiescence stage, after the common send window, so the label holds. The three docker exec timeouts are
+commands of the quiescence polling whose timeout was the remaining quiescence budget (deadline-edge failures, as Amendment 8 describes). In the
+seven loaded phases that failed by deadline, timeout or listener check (six PowerDNS attempts and `d273f37c78`) the archived observations carry no quiescence block, so the quiescence reconstruction
+itself could not be run (recorded as refused, not as passed); in the other loaded phases it returns "invalid".
+
+Observations (descriptive; no mechanism is established by this data):
+
+- At the default cache size both resolvers show 0 misses with 15 to 44 failures (client timeouts). The loss in those rows is unanswered
+  benign queries, not names fetched again, under the same definition as the valid table. Hickory default: 41 and 44 failures (success 0.59,
+  0.56); PowerDNS default: 21, 23 and 15 failures (success 0.79, 0.77, 0.85).
+- At the calibrated size Hickory shows 1 hit with 35 to 42 misses and 57 to 64 failures (success 0.36 to 0.43 across the three rows), and
+  PowerDNS shows 21 to 38 hits with 43 to 60 misses and 19 to 20 failures. The two Hickory rows `d273f37c78` and `2a2a9b107d` both show 1/42/57
+  and success 0.43; they are distinct attempts (different raw ids and latencies, p50 844 ms against 1,080 ms), the equal counts are an observation,
+  not a duplicate. A coordinator cross-check of the pcaps (own parser, upper bound because it also counts names that later failed) found 61, 58 and 60 distinct
+  warm names sent upstream after warm-up end in `2a2a9b107d`, `d273f37c78` and `7f2e01dee0`, and 0 in `cab4cb860f` and `40adde27ee`;
+  this agrees with the misses above and is not the rule's value.
+- Resolver send-window CPU fractions in the loaded phases were 0.93 (PowerDNS, all six attempts) and 0.98 (Hickory), the same metric as the valid
+  table; no capacity claim follows from pilots that failed quiescence.
+- The Knot-specific log markers of the valid evidence section ("CRITICAL", "LMDB refusing writes", "stuck cache cleared") are not applicable to
+  PowerDNS or Hickory; zero counts of those Knot strings in these logs mean nothing and are not reported as evidence.
+- Context only, not an explanation of these values: PowerDNS prunes its record cache every 5 s (ADR 0044, Amendment 5), and Hickory's cache is
+  a moka cache with TinyLFU-style admission. The CLOSE_WAIT sockets (PowerDNS) and the upstream UDP sockets draining after the window
+  (Hickory) of Amendments 7 and 8 explain why the cells were excluded, not these hit/miss/failure values.
+
+**Selection bias (ADR 0041).** The excluded cells may be where the effect is strongest or weakest, and the reason for exclusion (quiescence
+gate failure after a loaded window) is not independent of load. The valid-pair summaries above cover only four of six resolver families; they
+are not a ranking across all six, and they are not extended by these rows. The valid results are unchanged: the 40-pair annotated combination and
+its 38-pair original-only sensitivity line are exactly as published, with no uncredited value entered into any cell.
+
 ## Limits
 
 - Short 10 s windows at one attack rate (1,000 QPS), default profile, unsigned; not sustained capacity.
@@ -92,3 +160,5 @@ Findings (read from the table, not extrapolated):
 
 Files: `docs/results/published/extensions/cacheflush/` (aggregate.json, pairs.csv, sensitivity-original-only.json, figures, report.md and
 hashed manifest).
+
+Uncredited per-attempt rows of the two excluded resolvers (ADR 0041, not valid repetitions): `docs/results/published/extensions/cacheflush-uncredited/` (`uncredited.json`, hashed `manifest.json`).

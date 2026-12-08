@@ -786,3 +786,5 @@ and the annotated combined aggregate. 40 of 40 valid pairs (38 original registra
 MemTotal); PowerDNS and Hickory declared not measurable with attempts retained. See docs/results/cacheflush-extension-2026-12-07.md.
 Remaining gaps: one attack rate, 10 s windows, default profile and unsigned only; calibrated sizes are lab settings; BIND and Unbound S_min are upper bounds (Unbound's
 default cell is the binary's 4 MiB default, not the image's bundled config); warm-up follows the final reset by design; the continuation ran after a host reboot (documented, sensitivity line shown).
+
+CacheFlush uncredited extraction (2026-12-08, ADR 0044 Amendment 15): the 12 failed PowerDNS/Hickory pilot attempts were summarized offline under ADR 0041 as descriptive rows labelled not valid repetitions. They add no valid repetitions, change no cell and do not alter the proposal's five-repetition coverage statement (eight measurable cells at five; four cells not measurable).
