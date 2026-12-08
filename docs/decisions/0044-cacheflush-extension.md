@@ -503,3 +503,15 @@ Decision (finite; approved by the coordinator under the owner's standing instruc
    pairs that labels the two continuation pairs, plus a sensitivity line computed from the 38 original pairs only stating whether any
    cell conclusion changes; the limits section lists the post-reboot pilots and the environment difference.
 6. If the two pairs cannot be produced inside this budget, the 38/40 result is reported with this evidence.
+
+### Operations note (post-reboot pilot round, 2026-12-08)
+
+The first post-reboot pilot launch failed for all cells before any DNS work (rc 2, no raw evidence): "Plan inputs changed; generate a new
+plan before materializing". The stored pilot plans hashed an older `experiments/protocol.py`, changed by the scope-reduction commit
+7b49b87 after those plans were written. Cause: input-hash check in `experiments/plans.py`, not a change made for the continuation (no
+source, config or lock change). The two pilot plans were regenerated from the unchanged source with `experiment plan`; the stale plans are
+kept in `.tmp/cacheflush/pilots-stale/`. Only the protocol.py input hash, the plan id and the pair ids differ:
+`delegation-cacheflush-pilot` p6ad7caae259b4a0a843318b91fe4a2fa -> p5ffd214e820f43259f83be27dbf4d7df;
+`delegation-cacheflush-calibrated-pilot` p0ce9b3addf19462d81106b3a906a9421 -> p3b4bf5a826bf47e0b07290f5fcb34550. The rc 2 launches
+materialized nothing, so they consume no attempt of the three-attempt cell budget. The pilot runner continues to the next cell after an
+rc 0 run; each cell has one attempt and every outcome is read after analysis before any re-run.

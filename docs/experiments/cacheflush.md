@@ -64,3 +64,8 @@ resolvers, five valid pairs per cell. Calibrated recipes are added after the sea
 - 2026-12-08: full per-run control analyses archived (ADR 0044 amendment 5): 33 valid control runs, TTL indicator agreement 3,299 of 3,300, warm-up to window gap 0.83 to 1.04 s, PowerDNS pruning explained from rec-5.4.9 sources.
 - 2026-12-08: host (WSL) crash during the campaign at attempt 39 of the journal (sequence 38); scoped recovery published `20261207T234703Z-campaign-b83fec96f2-recovery-6704c20255`, cleanup verified; ADR 0044 amendment 10.
 - 2026-12-08: runner lesson: a campaign runner must not start the next attempt before the previous journal outcome is read; the post-reboot attempts 2 and 3 of sequence 38 were consumed by the MemTotal identity gate because attempt 3 started before attempt 2's outcome was read (the gate would have failed it anyway). Continuation declared in ADR 0044 amendment 11.
+
+- 2026-12-08, post-reboot pilot round: the first launch failed for every cell with rc 2 ("Plan inputs changed; generate a new plan before
+  materializing") because the stored pilot plans hashed a `protocol.py` older than 7b49b87. The plans were regenerated from the unchanged
+  source (stale copies in `.tmp/cacheflush/pilots-stale/`; plan ids p6ad7caae... -> p5ffd214e..., p0ce9b3ad... -> p3b4bf5a8...). No raw
+  evidence was produced by the rc 2 launches, so no attempt was consumed. See ADR 0044, operations note.
