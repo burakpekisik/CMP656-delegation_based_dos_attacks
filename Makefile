@@ -26,8 +26,8 @@ check: ## Validate project configuration without starting containers
 	$(UV) run --locked dns-lab config validate
 
 lint: ## Check Python lint and formatting
-	$(UV) run --locked ruff check src tests
-	$(UV) run --locked ruff format --check src tests
+	$(UV) run --locked ruff check src tests scripts
+	$(UV) run --locked ruff format --check src tests scripts
 
 test: ## Run unit tests without Docker or experiment traffic
 	$(UV) run --locked pytest -q

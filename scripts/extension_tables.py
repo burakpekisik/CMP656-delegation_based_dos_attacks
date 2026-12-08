@@ -47,24 +47,41 @@ def row(ps):
     return {
         "n": len(ps),
         "bsucc": rng([b["benign_success_rate"] for b in B]),
-        "lsucc": rng([l["benign_success_rate"] for l in L]),
+        "lsucc": rng([x["benign_success_rate"] for x in L]),
         "dp50": rng([d["valid_latency_p50_seconds"] for d in D], 1000),
         "dcpu": rng([d["resolver_common_send_cpu_fraction"] for d in D], 100),
-        "up": rng([l["tagged_upstream_dns_queries_per_attack_input"] for l in L]),
-        "tgt": rng([l["tagged_target_dns_queries_per_attack_input"] for l in L]),
-        "rec": rng([l["capture_tagged_outgoing_ipv4_packets_per_attack_input"] for l in L]),
-        "byt": rng([l["capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes"] for l in L]),
+        "up": rng([x["tagged_upstream_dns_queries_per_attack_input"] for x in L]),
+        "tgt": rng([x["tagged_target_dns_queries_per_attack_input"] for x in L]),
+        "rec": rng([x["capture_tagged_outgoing_ipv4_packets_per_attack_input"] for x in L]),
+        "byt": rng([x["capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes"] for x in L]),
     }
 
 
 def md(rows, extra_target=False):
-    h = "| Mode | Resolver | Profile | n | Baseline success | Loaded success | Δ p50 (ms) | Δ send CPU (pp) | Upstream queries/input | Target queries/input | Capture IPv4 records/input | IPv4 byte factor |"
+    h = (
+        "| Mode | Resolver | Profile | n | Baseline success | Loaded success | Δ p50 (ms) | Δ send CPU (pp) "
+        "| Upstream queries/input | Target queries/input | Capture IPv4 records/input | IPv4 byte factor |"
+    )
     out = [h, "|" + "---|" * 12]
     for k, ps in sorted(rows.items()):
         r = row(ps)
         out.append(
-            "| " + " | ".join([*k, str(r["n"]), f(r["bsucc"]), f(r["lsucc"]), f(r["dp50"]), f(r["dcpu"]),
-                                f(r["up"]), f(r["tgt"]), f(r["rec"]), f(r["byt"])]) + " |"
+            "| "
+            + " | ".join(
+                [
+                    *k,
+                    str(r["n"]),
+                    f(r["bsucc"]),
+                    f(r["lsucc"]),
+                    f(r["dp50"]),
+                    f(r["dcpu"]),
+                    f(r["up"]),
+                    f(r["tgt"]),
+                    f(r["rec"]),
+                    f(r["byt"]),
+                ]
+            )
+            + " |"
         )
     return "\n".join(out)
 
@@ -73,13 +90,18 @@ def compare(a, b, label):
     """Per-cell median differences b minus a for cells present in both (unsigned only)."""
     ra, rb = cells(a), cells(b)
     out = [
-        f"| Mode | Resolver | Profile | {label} Δ send CPU (pp) | Δ p50 (ms) | Loaded success | Δ send CPU (pp) | Δ p50 (ms) | Loaded success |",
+        f"| Mode | Resolver | Profile | {label} Δ send CPU (pp) | Δ p50 (ms) | Loaded success "
+        "| Δ send CPU (pp) | Δ p50 (ms) | Loaded success |",
         "|" + "---|" * 9,
     ]
     for k in sorted(set(ra) & set(rb)):
         x, y = row(ra[k]), row(rb[k])
         out.append(
-            "| " + " | ".join([*k, f(x["dcpu"]), f(x["dp50"]), f(x["lsucc"]), f(y["dcpu"]), f(y["dp50"]), f(y["lsucc"])]) + " |"
+            "| "
+            + " | ".join(
+                [*k, f(x["dcpu"]), f(x["dp50"]), f(x["lsucc"]), f(y["dcpu"]), f(y["dp50"]), f(y["lsucc"])]
+            )
+            + " |"
         )
     return "\n".join(out)
 

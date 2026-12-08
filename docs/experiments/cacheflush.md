@@ -76,3 +76,11 @@ resolvers, five valid pairs per cell. Calibrated recipes are added after the sea
   combination is published by `scripts/publish_cacheflush.py` (annotated, plus a 38-pair sensitivity file). One earlier publish call created an
   aggregate directory (`cacheflush-extension-20261207-aggregate-b2b36de5d1`) before failing at rendering because the optional report dependency group
   was not selected (`uv run --locked --group report`); it is an unreferenced immutable leftover. Results: docs/results/cacheflush-extension-2026-12-07.md.
+
+## Script lint reformat (2026-12-08)
+
+`scripts/publish_cacheflush.py` and `scripts/continue_cacheflush.py` were reformatted when `make lint` was extended to `scripts/`
+(line wrapping, import order). The published manifest's `orchestrator_sha256` (`cf7f0e9e...`) identifies the publisher as committed in
+`ca3ea0a`, before the reformat. The reformat is behaviour-neutral: the abstract syntax tree of `publish_cacheflush.py` is identical
+before and after apart from its docstring text (the long `NOTE` string was re-split; implicit concatenation yields the same constant),
+so the published outputs were not re-generated. `continue_cacheflush.py` differs only in import order.

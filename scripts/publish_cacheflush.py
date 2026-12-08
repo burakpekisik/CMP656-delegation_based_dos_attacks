@@ -1,7 +1,8 @@
 """Publish the annotated combined CacheFlush study (ADR 0044, Amendment 11).
 
-Joins the 38 valid pairs of the original registration with the two post-crash continuation pairs under the re-frozen protocol and
-labels each pair with its origin. A sensitivity aggregation computed from the 38 original pairs alone is stored beside it.
+Joins the 38 valid pairs of the original registration with the two post-crash continuation pairs under the
+re-frozen protocol and labels each pair with its origin. A sensitivity aggregation computed from the 38
+original pairs alone is stored beside it.
 """
 
 import argparse
@@ -21,10 +22,14 @@ from dns_mitigation_lab.provenance import checked_source_inventory
 
 NOTE = (
     "# Annotated combined CacheFlush study\n\n"
-    "This study joins 38 valid pairs of the original registration with 2 valid pairs of a fresh registration made after a host crash "
-    "(ADR 0044, Amendments 10 and 11). The continuation protocol is identical to the original except the host MemTotal "
-    "(16376287232 to 16376291328 bytes); every pair carries its origin label. The individual registrations remain incomplete "
-    "(38/40 and 2/40 valid pairs). The sensitivity file computed from the 38 original pairs alone is stored in the aggregate "
+    "This study joins 38 valid pairs of the original registration with 2 valid pairs of a fresh "
+    "registration made after a host crash "
+    "(ADR 0044, Amendments 10 and 11). The continuation protocol is identical to the original "
+    "except the host MemTotal "
+    "(16376287232 to 16376291328 bytes); every pair carries its origin label. The individual "
+    "registrations remain incomplete "
+    "(38/40 and 2/40 valid pairs). The sensitivity file computed from the 38 original pairs alone "
+    "is stored in the aggregate "
     "directory.\n\n"
 )
 
@@ -61,7 +66,9 @@ def main():
         for pair in report["pairs"]:
             pairs.append({**pair, "origin": label, "origin_campaign_id": report["campaign_id"]})
     pairs.sort(key=lambda p: p["sequence"])
-    if len({p["sequence"] for p in pairs}) != len(pairs) or [p["sequence"] for p in pairs] != list(range(len(pairs))):
+    if len({p["sequence"] for p in pairs}) != len(pairs) or [p["sequence"] for p in pairs] != list(
+        range(len(pairs))
+    ):
         raise CampaignError("Combined pairs are not one contiguous seeded sequence")
     cells_all = aggregate_cells(pairs, protocol["required_cells"], protocol["repetitions"])
     cells_orig = aggregate_cells(
@@ -83,9 +90,16 @@ def main():
         "inputs": [i for r in reports for i in r["inputs"]],
         "active_attempt": None,
         "unpublished_journal_parts": [],
-        "aggregation_scope": "annotated combination of an original registration and one post-crash continuation registration",
+        "aggregation_scope": (
+            "annotated combination of an original registration and one post-crash continuation registration"
+        ),
         "native_batches": [
-            {"campaign": r["campaign_id"], "aggregate": str(o), "valid_pairs": r["valid_pairs"], "origin": lab}
+            {
+                "campaign": r["campaign_id"],
+                "aggregate": str(o),
+                "valid_pairs": r["valid_pairs"],
+                "origin": lab,
+            }
             for r, o, lab in zip(reports, outputs, labels, strict=True)
         ],
         "kernel_references": [r["kernel_reference"] for r in reports],
@@ -110,7 +124,8 @@ def main():
             "aggregation_scope": report["aggregation_scope"],
             "native_aggregate_manifests": {str(o): digest(o / "manifest.json") for o in outputs},
             "files_sha256": {
-                n: digest(destination / n) for n in ("aggregate.json", "pairs.csv", "sensitivity-original-only.json")
+                n: digest(destination / n)
+                for n in ("aggregate.json", "pairs.csv", "sensitivity-original-only.json")
             },
         },
     )

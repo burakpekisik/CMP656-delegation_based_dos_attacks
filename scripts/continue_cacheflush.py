@@ -1,19 +1,25 @@
-"""One-attempt-at-a-time continuation of the CacheFlush extension after the host crash (ADR 0044, Amendment 11).
+"""One-attempt-at-a-time continuation of the CacheFlush extension after the host crash.
 
-The original registration holds 38 valid pairs (sequences 0 to 37). A fresh registration of the re-frozen protocol (identical
-except the host MemTotal) carries the same seeded order; only sequences 38 and 39 are run here, at most three attempts each.
-Each invocation executes exactly one attempt and prints its outcome, so every outcome is read before the next attempt starts.
+See ADR 0044, Amendment 11. The original registration holds 38 valid pairs (sequences 0 to 37). A fresh
+registration of the re-frozen protocol (identical except the host MemTotal) carries the same seeded order;
+only sequences 38 and 39 are run here, at most three attempts each. Each invocation executes exactly one
+attempt and prints its outcome, so every outcome is read before the next attempt starts.
 """
 
 import argparse
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
-from datetime import UTC, datetime
 
 from dns_mitigation_lab.config import load_config
 from dns_mitigation_lab.experiments.cache_calibration import wait_for_memory
-from dns_mitigation_lab.experiments.campaign import CampaignError, CampaignSession, campaign_state, load_campaign
+from dns_mitigation_lab.experiments.campaign import (
+    CampaignError,
+    CampaignSession,
+    campaign_state,
+    load_campaign,
+)
 from dns_mitigation_lab.experiments.study import execute_attempt
 
 IDENTITY = ("mode", "resolver", "profile", "repetition", "scenario", "attack_qps_condition")
@@ -73,7 +79,9 @@ def main():
         session._event("attempt-started", attempt=spec)
         outcome = execute_attempt(session, spec)
         session.finish(spec, outcome)
-    print(json.dumps({"sequence": sequence, "attempt": spec["attempt_number"], "outcome": outcome}, default=str))
+    print(
+        json.dumps({"sequence": sequence, "attempt": spec["attempt_number"], "outcome": outcome}, default=str)
+    )
 
 
 if __name__ == "__main__":

@@ -22,15 +22,12 @@ from dns_mitigation_lab.config import load_config
 from dns_mitigation_lab.experiments.aggregation import aggregate_campaign, csv_pairs
 from dns_mitigation_lab.experiments.campaign import (
     CampaignError,
-    CampaignSession,
     _save,
     campaign_state,
     load_campaign,
-    register_campaign,
 )
 from dns_mitigation_lab.experiments.protocol import digest, read_protocol_snapshot
 from dns_mitigation_lab.experiments.reporting import render_campaign
-from dns_mitigation_lab.experiments.study import execute_attempt
 from dns_mitigation_lab.measurements.aggregation import aggregate_cells
 from dns_mitigation_lab.provenance import checked_source_inventory
 
@@ -250,9 +247,7 @@ def publish(project, master, plan, controls):
 
 def run(project, master):
     plan = json.loads((master / "plan.json").read_text())
-    controls = [
-        Path(json.loads(f.read_text())["campaign"]) for f in sorted(master.glob("batch-*.json"))
-    ]
+    controls = [Path(json.loads(f.read_text())["campaign"]) for f in sorted(master.glob("batch-*.json"))]
     schedules = [load_campaign(project, c)[1] for c in controls]
     states = [campaign_state(project, c) for c in controls]
     if len(join_progress(schedules, states)) != plan["required_pairs"]:

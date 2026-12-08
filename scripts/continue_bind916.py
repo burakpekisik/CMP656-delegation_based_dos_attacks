@@ -276,8 +276,9 @@ def run(project, master, predecessor=None, protocol_directory=None):
             "prior_registration_sha256": digest(predecessor / "manifest.json"),
             "kernel_conditions": kernel_values(state),
             "reason": (
-                "9.16.2 owned-signed repetition 4 exhausted three attempts on resolver control-plane/listener "
-                "loss; cell declared not measurable, remaining cells completed; all attempts preserved"
+                "9.16.2 owned-signed repetition 4 exhausted three attempts on resolver "
+                "control-plane/listener loss; cell declared not measurable, remaining cells "
+                "completed; all attempts preserved"
             ),
             "scope": (
                 "Operational retry amendment; identical frozen measurement source, inputs, validity "
