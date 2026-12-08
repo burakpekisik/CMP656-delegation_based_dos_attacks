@@ -487,7 +487,7 @@ capacity evidence spanning different environments (`experiments/protocol.py:484-
 topology or placement environments"; the environment includes the changed MemTotal), and a frozen protocol needs eligible evidence for
 all eight cells.
 
-Decision (finite, owner/coordinator approved):
+Decision (finite; approved by the coordinator under the owner's standing instruction to continue the CacheFlush work to completion with supervision, the owner being absent at the time; the owner will review it afterwards):
 1. No source, configuration, package or lock change. The new protocol must show an identical source inventory and identical
    inputs; the only differing bound field is the host environment (a diff of the two `protocol.json` files lists every difference).
 2. Before any pilot, offline: the continuation's seeded condition order must reproduce the original prefix (the order key is a
