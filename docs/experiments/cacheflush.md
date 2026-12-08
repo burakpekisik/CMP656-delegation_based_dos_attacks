@@ -62,3 +62,4 @@ resolvers, five valid pairs per cell. Calibrated recipes are added after the sea
 
 - 2026-12-07 to 08: smoke (six resolvers, default cache) and control-only searches; one failed smoke run (code defect, retained) and Knot search re-runs under ADR 0044 amendments 2 and 3. Results and run ids: ADR 0044 amendment 4.
 - 2026-12-08: full per-run control analyses archived (ADR 0044 amendment 5): 33 valid control runs, TTL indicator agreement 3,299 of 3,300, warm-up to window gap 0.83 to 1.04 s, PowerDNS pruning explained from rec-5.4.9 sources.
+- 2026-12-08: host (WSL) crash during the campaign at attempt 39 of the journal (sequence 38); scoped recovery published `20261207T234703Z-campaign-b83fec96f2-recovery-6704c20255`, cleanup verified; ADR 0044 amendment 10.

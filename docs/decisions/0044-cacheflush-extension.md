@@ -457,3 +457,17 @@ first-passing pilots of Amendment 6, analysed offline with the current analyzer 
 `data/study/campaigns/campaign-20261207T220547Z-0beafd1fa46c` (no native run executed by registration). Source,
 configuration and lock are frozen from here: any change stales the protocol and needs fresh evidence and a new
 registration, not mixed runs.
+
+### Amendment 10 (2026-12-08): host crash during the campaign and scoped recovery (infrastructure interruption)
+
+WSL crashed and restarted while the registered campaign `campaign-20261207T220547Z-0beafd1fa46c` was running (host uptime
+about 1 minute at 07:57 local). 38 attempts had finished, all valid. The in-flight attempt
+`pb83fec96f2e94d33aa04f32f777d4e51` (pair `p7380cc6169ce49859e28310836e499ba-u000014`, sequence 38, calibrated-cache cell, raw
+`data/study/raw/20261207T234703Z-campaign-b83fec96f2`) was interrupted in its baseline phase; its eight containers were left in
+Exited(255). Explicit scoped recovery (ADR 0029, `dns-lab campaign recover`) removed only that attempt's owned containers,
+preserved the partial raw files and published the recovery report
+`data/study/processed/20261207T234703Z-campaign-b83fec96f2-recovery-6704c20255` (manifest sha256 993b6ed2...). The attempt is
+journaled as **failed, cleanup_verified true** with the error "Interrupted attempt retains incomplete/unusable raw evidence"
+(no `summary.json` was ever written). This is an infrastructure interruption, not a measurement outcome; it consumes one of the
+three attempts of that repetition under the unchanged budget. Nothing else on the host was touched. The campaign resumes
+unchanged (serialized, memory check before each pair).
