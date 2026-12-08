@@ -136,8 +136,7 @@ Observations (descriptive; no mechanism is established by this data):
   a moka cache with TinyLFU-style admission. The CLOSE_WAIT sockets (PowerDNS) and the upstream UDP sockets draining after the window
   (Hickory) of Amendments 7 and 8 explain why the cells were excluded, not these hit/miss/failure values.
 
-**Selection bias (ADR 0041).** The excluded cells may be where the effect is strongest or weakest, and the reason for exclusion (quiescence
-gate failure after a loaded window) is not independent of load. The valid-pair summaries above cover only four of six resolver families; they
+**Selection bias (ADR 0041).** The excluded cells may be where the effect is strongest or weakest. Inference (labelled): 11 of the 12 attempts failed the quiescence stage after a loaded window (the twelfth, `b1d4380611`, in its idle baseline), so exclusion may depend on how a resolver behaves under load. The valid-pair summaries above cover only four of six resolver families; they
 are not a ranking across all six, and they are not extended by these rows. The valid results are unchanged: the 40-pair annotated combination and
 its 38-pair original-only sensitivity line are exactly as published, with no uncredited value entered into any cell.
 
