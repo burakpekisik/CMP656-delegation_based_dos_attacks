@@ -1,0 +1,2174 @@
+{
+  "attempts": [
+    {
+      "attack_qps_condition": 1000,
+      "attempt_status": "failed",
+      "cache_setting": {
+        "knobs": {},
+        "mode": "default"
+      },
+      "failing_gate": "Capture/socket clocks do not establish a common native time base; observation evidence retained",
+      "label": "uncredited: failed quiescence, not valid repetitions",
+      "phases": [
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 100,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "refused: delivery analysis refused",
+            "delivery": "refused: MeasurementError: Inconsistent native wall/monotonic clocks or process lifetime",
+            "quiescence": "refused: ValueError: Capture/socket clocks do not establish a common native time base"
+          },
+          "error": "Capture/socket clocks do not establish a common native time base; observation evidence retained",
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": null,
+          "metrics_missing_because": [
+            "calibration"
+          ],
+          "native_cache_setting": {
+            "evidence": "rendered TOML plus hickory-dns --validate; not a running-state dump",
+            "knobs": {
+              "ns_cache_size": {
+                "binary_default": 1024,
+                "requested": null,
+                "source": "binary-default"
+              },
+              "response_cache_size": {
+                "binary_default": 1048576,
+                "rendered": null,
+                "requested": null,
+                "source": "v0.26.4 source default (recursor/mod.rs:647)"
+              }
+            },
+            "unit": "responses"
+          },
+          "observations_status": "failed",
+          "phase": "idle-baseline",
+          "status": "failed"
+        },
+        {
+          "error": null,
+          "evidence": "absent",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": null,
+          "metrics_missing_because": [
+            "no evidence"
+          ],
+          "phase": "loaded",
+          "status": "not-started"
+        }
+      ],
+      "profile": "default",
+      "raw_run_id": "20261207T212344Z-rate-calibration-b1d4380611",
+      "resolver": "hickory"
+    },
+    {
+      "attack_qps_condition": 1000,
+      "attempt_status": "failed",
+      "cache_setting": {
+        "knobs": {},
+        "mode": "default"
+      },
+      "failing_gate": "DNS traffic occurred during the candidate quiescence interval; observation evidence retained",
+      "label": "uncredited: failed quiescence, not valid repetitions",
+      "phases": [
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 100,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "passed"
+          },
+          "error": null,
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 0,
+            "benign_failures": {
+              "timeout": 0
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 1.0,
+            "benign_valid": 100,
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": null,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": null,
+            "observed_attack_inputs": 0,
+            "resolver_common_send_coverage_fraction": 0.9489973068237305,
+            "resolver_common_send_cpu_fraction": 0.0018657587195122318,
+            "resolver_common_send_cpu_seconds": 0.017706,
+            "resolver_common_send_sampled_max_memory_bytes": 13840384,
+            "resolver_observation_cpu_fraction": 0.0015191952241910302,
+            "resolver_observation_cpu_seconds": 0.018738,
+            "resolver_observation_sampled_max_memory_bytes": 13840384,
+            "resolver_observation_seconds": 12.33416199684143,
+            "tagged_target_dns_queries_per_attack_input": null,
+            "tagged_upstream_dns_queries_per_attack_input": null,
+            "valid_latency_p50_seconds": 0.000351,
+            "valid_latency_p95_seconds": 0.000477,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 100
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "evidence": "rendered TOML plus hickory-dns --validate; not a running-state dump",
+            "knobs": {
+              "ns_cache_size": {
+                "binary_default": 1024,
+                "requested": null,
+                "source": "binary-default"
+              },
+              "response_cache_size": {
+                "binary_default": 1048576,
+                "rendered": null,
+                "requested": null,
+                "source": "v0.26.4 source default (recursor/mod.rs:647)"
+              }
+            },
+            "unit": "responses"
+          },
+          "observations_status": "completed",
+          "phase": "idle-baseline",
+          "status": "completed"
+        },
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 41,
+            "cacheflush_hits": 59,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 59,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "invalid"
+          },
+          "error": "DNS traffic occurred during the candidate quiescence interval; observation evidence retained",
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 41,
+            "benign_failures": {
+              "timeout": 41
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 0.59,
+            "benign_valid": 59,
+            "cacheflush_failures": 41,
+            "cacheflush_hits": 59,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": 13.667191814546747,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": 13.5693,
+            "observed_attack_inputs": 10000,
+            "resolver_common_send_coverage_fraction": 0.9529385902691928,
+            "resolver_common_send_cpu_fraction": 0.9796442754099648,
+            "resolver_common_send_cpu_seconds": 9.335188,
+            "resolver_common_send_sampled_max_memory_bytes": 658878464,
+            "resolver_observation_cpu_fraction": 0.952632971446479,
+            "resolver_observation_cpu_seconds": 13.761736,
+            "resolver_observation_sampled_max_memory_bytes": 720031744,
+            "resolver_observation_seconds": 14.446000099182129,
+            "tagged_target_dns_queries_per_attack_input": 0.59,
+            "tagged_upstream_dns_queries_per_attack_input": 11.6745,
+            "valid_latency_p50_seconds": 0.429441,
+            "valid_latency_p95_seconds": 1.10613,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 59
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "evidence": "rendered TOML plus hickory-dns --validate; not a running-state dump",
+            "knobs": {
+              "ns_cache_size": {
+                "binary_default": 1024,
+                "requested": null,
+                "source": "binary-default"
+              },
+              "response_cache_size": {
+                "binary_default": 1048576,
+                "rendered": null,
+                "requested": null,
+                "source": "v0.26.4 source default (recursor/mod.rs:647)"
+              }
+            },
+            "unit": "responses"
+          },
+          "observations_status": "failed",
+          "phase": "loaded",
+          "status": "failed"
+        }
+      ],
+      "profile": "default",
+      "raw_run_id": "20261207T214638Z-rate-calibration-40adde27ee",
+      "resolver": "hickory"
+    },
+    {
+      "attack_qps_condition": 1000,
+      "attempt_status": "failed",
+      "cache_setting": {
+        "knobs": {},
+        "mode": "default"
+      },
+      "failing_gate": "DNS traffic occurred during the candidate quiescence interval; observation evidence retained",
+      "label": "uncredited: failed quiescence, not valid repetitions",
+      "phases": [
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 100,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "passed"
+          },
+          "error": null,
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 0,
+            "benign_failures": {
+              "timeout": 0
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 1.0,
+            "benign_valid": 100,
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": null,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": null,
+            "observed_attack_inputs": 0,
+            "resolver_common_send_coverage_fraction": 0.9536098957061767,
+            "resolver_common_send_cpu_fraction": 0.0018605092165975812,
+            "resolver_common_send_cpu_seconds": 0.017742,
+            "resolver_common_send_sampled_max_memory_bytes": 13217792,
+            "resolver_observation_cpu_fraction": 0.0014971485669026605,
+            "resolver_observation_cpu_seconds": 0.018533,
+            "resolver_observation_sampled_max_memory_bytes": 13217792,
+            "resolver_observation_seconds": 12.378865003585815,
+            "tagged_target_dns_queries_per_attack_input": null,
+            "tagged_upstream_dns_queries_per_attack_input": null,
+            "valid_latency_p50_seconds": 0.000354,
+            "valid_latency_p95_seconds": 0.000543,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 100
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "evidence": "rendered TOML plus hickory-dns --validate; not a running-state dump",
+            "knobs": {
+              "ns_cache_size": {
+                "binary_default": 1024,
+                "requested": null,
+                "source": "binary-default"
+              },
+              "response_cache_size": {
+                "binary_default": 1048576,
+                "rendered": null,
+                "requested": null,
+                "source": "v0.26.4 source default (recursor/mod.rs:647)"
+              }
+            },
+            "unit": "responses"
+          },
+          "observations_status": "completed",
+          "phase": "idle-baseline",
+          "status": "completed"
+        },
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 44,
+            "cacheflush_hits": 56,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 56,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "invalid"
+          },
+          "error": "DNS traffic occurred during the candidate quiescence interval; observation evidence retained",
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 44,
+            "benign_failures": {
+              "timeout": 44
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 0.56,
+            "benign_valid": 56,
+            "cacheflush_failures": 44,
+            "cacheflush_hits": 56,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": 13.604232685901447,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": 13.3831,
+            "observed_attack_inputs": 10000,
+            "resolver_common_send_coverage_fraction": 0.9517379712984552,
+            "resolver_common_send_cpu_fraction": 0.9768530524670342,
+            "resolver_common_send_cpu_seconds": 9.291119,
+            "resolver_common_send_sampled_max_memory_bytes": 646483968,
+            "resolver_observation_cpu_fraction": 0.9505935013678964,
+            "resolver_observation_cpu_seconds": 13.727785,
+            "resolver_observation_sampled_max_memory_bytes": 694849536,
+            "resolver_observation_seconds": 14.441277980804443,
+            "tagged_target_dns_queries_per_attack_input": 0.6017,
+            "tagged_upstream_dns_queries_per_attack_input": 11.734,
+            "valid_latency_p50_seconds": 0.550511,
+            "valid_latency_p95_seconds": 1.166374,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 56
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "evidence": "rendered TOML plus hickory-dns --validate; not a running-state dump",
+            "knobs": {
+              "ns_cache_size": {
+                "binary_default": 1024,
+                "requested": null,
+                "source": "binary-default"
+              },
+              "response_cache_size": {
+                "binary_default": 1048576,
+                "rendered": null,
+                "requested": null,
+                "source": "v0.26.4 source default (recursor/mod.rs:647)"
+              }
+            },
+            "unit": "responses"
+          },
+          "observations_status": "failed",
+          "phase": "loaded",
+          "status": "failed"
+        }
+      ],
+      "profile": "default",
+      "raw_run_id": "20261207T215458Z-rate-calibration-1199c64eaa",
+      "resolver": "hickory"
+    },
+    {
+      "attack_qps_condition": 1000,
+      "attempt_status": "failed",
+      "cache_setting": {
+        "knobs": {
+          "response_cache_size": 512
+        },
+        "mode": "calibrated"
+      },
+      "failing_gate": "Socket snapshot lacks live DNS UDP/TCP listeners; observation evidence retained",
+      "label": "uncredited: failed quiescence, not valid repetitions",
+      "phases": [
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 100,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "passed"
+          },
+          "error": null,
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 0,
+            "benign_failures": {
+              "timeout": 0
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 1.0,
+            "benign_valid": 100,
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": null,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": null,
+            "observed_attack_inputs": 0,
+            "resolver_common_send_coverage_fraction": 0.9501326084136963,
+            "resolver_common_send_cpu_fraction": 0.0019208897619534546,
+            "resolver_common_send_cpu_seconds": 0.018251,
+            "resolver_common_send_sampled_max_memory_bytes": 13971456,
+            "resolver_observation_cpu_fraction": 0.0015476441365829734,
+            "resolver_observation_cpu_seconds": 0.019133,
+            "resolver_observation_sampled_max_memory_bytes": 13971456,
+            "resolver_observation_seconds": 12.362661123275757,
+            "tagged_target_dns_queries_per_attack_input": null,
+            "tagged_upstream_dns_queries_per_attack_input": null,
+            "valid_latency_p50_seconds": 0.000351,
+            "valid_latency_p95_seconds": 0.000455,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 100
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "evidence": "rendered TOML plus hickory-dns --validate; not a running-state dump",
+            "knobs": {
+              "ns_cache_size": {
+                "binary_default": 1024,
+                "requested": null,
+                "source": "binary-default"
+              },
+              "response_cache_size": {
+                "binary_default": 1048576,
+                "rendered": 512,
+                "requested": 512,
+                "source": "explicit"
+              }
+            },
+            "unit": "responses"
+          },
+          "observations_status": "completed",
+          "phase": "idle-baseline",
+          "status": "completed"
+        },
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 57,
+            "cacheflush_hits": 1,
+            "cacheflush_miss_fraction_of_answered": 0.9767441860465116,
+            "cacheflush_miss_fraction_of_warm_set": 0.42,
+            "cacheflush_misses": 42,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 43,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "refused: archived observations lack quiescence/captures"
+          },
+          "error": "Socket snapshot lacks live DNS UDP/TCP listeners; observation evidence retained",
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [
+              "resolver/sink UDP query observations differ; observation windows are not merged"
+            ],
+            "benign_failed": 57,
+            "benign_failures": {
+              "late_reply_after_deadline": 3,
+              "timeout": 54
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 0.43,
+            "benign_valid": 43,
+            "cacheflush_failures": 57,
+            "cacheflush_hits": 1,
+            "cacheflush_miss_fraction_of_answered": 0.9767441860465116,
+            "cacheflush_miss_fraction_of_warm_set": 0.42,
+            "cacheflush_misses": 42,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": 12.114132640270396,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": 12.2391,
+            "observed_attack_inputs": 10000,
+            "resolver_common_send_coverage_fraction": 0.953963321371193,
+            "resolver_common_send_cpu_fraction": 0.9757102818773368,
+            "resolver_common_send_cpu_seconds": 9.304668,
+            "resolver_common_send_sampled_max_memory_bytes": 440127488,
+            "resolver_observation_cpu_fraction": 0.9473382620204689,
+            "resolver_observation_cpu_seconds": 13.717765,
+            "resolver_observation_sampled_max_memory_bytes": 476033024,
+            "resolver_observation_seconds": 14.480324029922485,
+            "tagged_target_dns_queries_per_attack_input": null,
+            "tagged_upstream_dns_queries_per_attack_input": 10.3967,
+            "valid_latency_p50_seconds": 0.843808,
+            "valid_latency_p95_seconds": 1.800854,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 43
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "evidence": "rendered TOML plus hickory-dns --validate; not a running-state dump",
+            "knobs": {
+              "ns_cache_size": {
+                "binary_default": 1024,
+                "requested": null,
+                "source": "binary-default"
+              },
+              "response_cache_size": {
+                "binary_default": 1048576,
+                "rendered": 512,
+                "requested": 512,
+                "source": "explicit"
+              }
+            },
+            "unit": "responses"
+          },
+          "observations_status": "failed",
+          "phase": "loaded",
+          "status": "failed"
+        }
+      ],
+      "profile": "default",
+      "raw_run_id": "20261207T213247Z-rate-calibration-d273f37c78",
+      "resolver": "hickory"
+    },
+    {
+      "attack_qps_condition": 1000,
+      "attempt_status": "failed",
+      "cache_setting": {
+        "knobs": {
+          "response_cache_size": 512
+        },
+        "mode": "calibrated"
+      },
+      "failing_gate": "DNS traffic occurred during the candidate quiescence interval; observation evidence retained",
+      "label": "uncredited: failed quiescence, not valid repetitions",
+      "phases": [
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 100,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "passed"
+          },
+          "error": null,
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 0,
+            "benign_failures": {
+              "timeout": 0
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 1.0,
+            "benign_valid": 100,
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": null,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": null,
+            "observed_attack_inputs": 0,
+            "resolver_common_send_coverage_fraction": 0.9508285999298096,
+            "resolver_common_send_cpu_fraction": 0.0018823581875136313,
+            "resolver_common_send_cpu_seconds": 0.017898,
+            "resolver_common_send_sampled_max_memory_bytes": 2998272,
+            "resolver_observation_cpu_fraction": 0.0015290120044943877,
+            "resolver_observation_cpu_seconds": 0.018895,
+            "resolver_observation_sampled_max_memory_bytes": 2998272,
+            "resolver_observation_seconds": 12.357653141021729,
+            "tagged_target_dns_queries_per_attack_input": null,
+            "tagged_upstream_dns_queries_per_attack_input": null,
+            "valid_latency_p50_seconds": 0.00034,
+            "valid_latency_p95_seconds": 0.000435,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 100
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "evidence": "rendered TOML plus hickory-dns --validate; not a running-state dump",
+            "knobs": {
+              "ns_cache_size": {
+                "binary_default": 1024,
+                "requested": null,
+                "source": "binary-default"
+              },
+              "response_cache_size": {
+                "binary_default": 1048576,
+                "rendered": 512,
+                "requested": 512,
+                "source": "explicit"
+              }
+            },
+            "unit": "responses"
+          },
+          "observations_status": "completed",
+          "phase": "idle-baseline",
+          "status": "completed"
+        },
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 57,
+            "cacheflush_hits": 1,
+            "cacheflush_miss_fraction_of_answered": 0.9767441860465116,
+            "cacheflush_miss_fraction_of_warm_set": 0.42,
+            "cacheflush_misses": 42,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 43,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "invalid"
+          },
+          "error": "DNS traffic occurred during the candidate quiescence interval; observation evidence retained",
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 57,
+            "benign_failures": {
+              "late_reply_after_deadline": 2,
+              "timeout": 55
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 0.43,
+            "benign_valid": 43,
+            "cacheflush_failures": 57,
+            "cacheflush_hits": 1,
+            "cacheflush_miss_fraction_of_answered": 0.9767441860465116,
+            "cacheflush_miss_fraction_of_warm_set": 0.42,
+            "cacheflush_misses": 42,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": 15.879989430910438,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": 15.7258,
+            "observed_attack_inputs": 10000,
+            "resolver_common_send_coverage_fraction": 0.9508211894712926,
+            "resolver_common_send_cpu_fraction": 0.978178998254837,
+            "resolver_common_send_cpu_seconds": 9.29797,
+            "resolver_common_send_sampled_max_memory_bytes": 428498944,
+            "resolver_observation_cpu_fraction": 0.9509653996370343,
+            "resolver_observation_cpu_seconds": 13.760865,
+            "resolver_observation_sampled_max_memory_bytes": 483921920,
+            "resolver_observation_seconds": 14.470416069030762,
+            "tagged_target_dns_queries_per_attack_input": 0.5905,
+            "tagged_upstream_dns_queries_per_attack_input": 13.8604,
+            "valid_latency_p50_seconds": 1.079556,
+            "valid_latency_p95_seconds": 1.833549,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 43
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "evidence": "rendered TOML plus hickory-dns --validate; not a running-state dump",
+            "knobs": {
+              "ns_cache_size": {
+                "binary_default": 1024,
+                "requested": null,
+                "source": "binary-default"
+              },
+              "response_cache_size": {
+                "binary_default": 1048576,
+                "rendered": 512,
+                "requested": 512,
+                "source": "explicit"
+              }
+            },
+            "unit": "responses"
+          },
+          "observations_status": "failed",
+          "phase": "loaded",
+          "status": "failed"
+        }
+      ],
+      "profile": "default",
+      "raw_run_id": "20261207T214819Z-rate-calibration-2a2a9b107d",
+      "resolver": "hickory"
+    },
+    {
+      "attack_qps_condition": 1000,
+      "attempt_status": "failed",
+      "cache_setting": {
+        "knobs": {
+          "response_cache_size": 512
+        },
+        "mode": "calibrated"
+      },
+      "failing_gate": "DNS traffic occurred during the candidate quiescence interval; observation evidence retained",
+      "label": "uncredited: failed quiescence, not valid repetitions",
+      "phases": [
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 100,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "passed"
+          },
+          "error": null,
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 0,
+            "benign_failures": {
+              "timeout": 0
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 1.0,
+            "benign_valid": 100,
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": null,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": null,
+            "observed_attack_inputs": 0,
+            "resolver_common_send_coverage_fraction": 0.9491988897323609,
+            "resolver_common_send_cpu_fraction": 0.0018942289328919989,
+            "resolver_common_send_cpu_seconds": 0.01798,
+            "resolver_common_send_sampled_max_memory_bytes": 2678784,
+            "resolver_observation_cpu_fraction": 0.0015385057927480388,
+            "resolver_observation_cpu_seconds": 0.018989,
+            "resolver_observation_sampled_max_memory_bytes": 2678784,
+            "resolver_observation_seconds": 12.34249496459961,
+            "tagged_target_dns_queries_per_attack_input": null,
+            "tagged_upstream_dns_queries_per_attack_input": null,
+            "valid_latency_p50_seconds": 0.000353,
+            "valid_latency_p95_seconds": 0.000417,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 100
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "evidence": "rendered TOML plus hickory-dns --validate; not a running-state dump",
+            "knobs": {
+              "ns_cache_size": {
+                "binary_default": 1024,
+                "requested": null,
+                "source": "binary-default"
+              },
+              "response_cache_size": {
+                "binary_default": 1048576,
+                "rendered": 512,
+                "requested": 512,
+                "source": "explicit"
+              }
+            },
+            "unit": "responses"
+          },
+          "observations_status": "completed",
+          "phase": "idle-baseline",
+          "status": "completed"
+        },
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 64,
+            "cacheflush_hits": 1,
+            "cacheflush_miss_fraction_of_answered": 0.9722222222222222,
+            "cacheflush_miss_fraction_of_warm_set": 0.35,
+            "cacheflush_misses": 35,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 36,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "invalid"
+          },
+          "error": "DNS traffic occurred during the candidate quiescence interval; observation evidence retained",
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 64,
+            "benign_failures": {
+              "late_reply_after_deadline": 1,
+              "timeout": 63
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 0.36,
+            "benign_valid": 36,
+            "cacheflush_failures": 64,
+            "cacheflush_hits": 1,
+            "cacheflush_miss_fraction_of_answered": 0.9722222222222222,
+            "cacheflush_miss_fraction_of_warm_set": 0.35,
+            "cacheflush_misses": 35,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": 15.592052982521324,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": 15.4849,
+            "observed_attack_inputs": 10000,
+            "resolver_common_send_coverage_fraction": 0.9548181073335488,
+            "resolver_common_send_cpu_fraction": 0.9795741653062945,
+            "resolver_common_send_cpu_seconds": 9.349006,
+            "resolver_common_send_sampled_max_memory_bytes": 442744832,
+            "resolver_observation_cpu_fraction": 0.9520443879365194,
+            "resolver_observation_cpu_seconds": 13.76805,
+            "resolver_observation_sampled_max_memory_bytes": 497364992,
+            "resolver_observation_seconds": 14.461563110351562,
+            "tagged_target_dns_queries_per_attack_input": 0.5805,
+            "tagged_upstream_dns_queries_per_attack_input": 13.5812,
+            "valid_latency_p50_seconds": 0.814542,
+            "valid_latency_p95_seconds": 1.903805,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 36
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "evidence": "rendered TOML plus hickory-dns --validate; not a running-state dump",
+            "knobs": {
+              "ns_cache_size": {
+                "binary_default": 1024,
+                "requested": null,
+                "source": "binary-default"
+              },
+              "response_cache_size": {
+                "binary_default": 1048576,
+                "rendered": 512,
+                "requested": 512,
+                "source": "explicit"
+              }
+            },
+            "unit": "responses"
+          },
+          "observations_status": "failed",
+          "phase": "loaded",
+          "status": "failed"
+        }
+      ],
+      "profile": "default",
+      "raw_run_id": "20261207T215639Z-rate-calibration-ae550e2ea6",
+      "resolver": "hickory"
+    },
+    {
+      "attack_qps_condition": 1000,
+      "attempt_status": "failed",
+      "cache_setting": {
+        "knobs": {},
+        "mode": "default"
+      },
+      "failing_gate": "Native/kernel quiescence deadline exceeded; partial rounds retained; observation evidence retained",
+      "label": "uncredited: failed quiescence, not valid repetitions",
+      "phases": [
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 100,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "passed"
+          },
+          "error": null,
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 0,
+            "benign_failures": {
+              "timeout": 0
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 1.0,
+            "benign_valid": 100,
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": null,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": null,
+            "observed_attack_inputs": 0,
+            "resolver_common_send_coverage_fraction": 0.9517065048217773,
+            "resolver_common_send_cpu_fraction": 0.0024404582591719755,
+            "resolver_common_send_cpu_seconds": 0.023226,
+            "resolver_common_send_sampled_max_memory_bytes": 67186688,
+            "resolver_observation_cpu_fraction": 0.002028135443640815,
+            "resolver_observation_cpu_seconds": 0.025034,
+            "resolver_observation_sampled_max_memory_bytes": 67186688,
+            "resolver_observation_seconds": 12.34335708618164,
+            "tagged_target_dns_queries_per_attack_input": null,
+            "tagged_upstream_dns_queries_per_attack_input": null,
+            "valid_latency_p50_seconds": 0.000388,
+            "valid_latency_p95_seconds": 0.000474,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 100
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "knobs": {
+              "packetcache.max_entries": {
+                "binary_default": 500000,
+                "requested": null,
+                "running": 500000
+              },
+              "recordcache.max_entries": {
+                "binary_default": 1000000,
+                "requested": null,
+                "running": 1000000
+              }
+            },
+            "native_floor_entries": null,
+            "unit": "entries"
+          },
+          "observations_status": "completed",
+          "phase": "idle-baseline",
+          "status": "completed"
+        },
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 21,
+            "cacheflush_hits": 79,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 79,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "refused: archived observations lack quiescence/captures"
+          },
+          "error": "Native/kernel quiescence deadline exceeded; partial rounds retained; observation evidence retained",
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 21,
+            "benign_failures": {
+              "timeout": 21
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 0.79,
+            "benign_valid": 79,
+            "cacheflush_failures": 21,
+            "cacheflush_hits": 79,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": 11.308580441412795,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": 11.9296,
+            "observed_attack_inputs": 10000,
+            "resolver_common_send_coverage_fraction": 0.9508401528968352,
+            "resolver_common_send_cpu_fraction": 0.9260340150496308,
+            "resolver_common_send_cpu_seconds": 8.804337,
+            "resolver_common_send_sampled_max_memory_bytes": 136159232,
+            "resolver_observation_cpu_fraction": 0.7941733535604304,
+            "resolver_observation_cpu_seconds": 11.521034,
+            "resolver_observation_sampled_max_memory_bytes": 141881344,
+            "resolver_observation_seconds": 14.506951093673706,
+            "tagged_target_dns_queries_per_attack_input": 0.173,
+            "tagged_upstream_dns_queries_per_attack_input": 8.5934,
+            "valid_latency_p50_seconds": 0.16452,
+            "valid_latency_p95_seconds": 0.269963,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 79
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "knobs": {
+              "packetcache.max_entries": {
+                "binary_default": 500000,
+                "requested": null,
+                "running": 500000
+              },
+              "recordcache.max_entries": {
+                "binary_default": 1000000,
+                "requested": null,
+                "running": 1000000
+              }
+            },
+            "native_floor_entries": null,
+            "unit": "entries"
+          },
+          "observations_status": "failed",
+          "phase": "loaded",
+          "status": "failed"
+        }
+      ],
+      "profile": "default",
+      "raw_run_id": "20261207T212919Z-rate-calibration-cab4cb860f",
+      "resolver": "powerdns"
+    },
+    {
+      "attack_qps_condition": 1000,
+      "attempt_status": "failed",
+      "cache_setting": {
+        "knobs": {},
+        "mode": "default"
+      },
+      "failing_gate": "Native/kernel quiescence deadline exceeded; partial rounds retained; observation evidence retained",
+      "label": "uncredited: failed quiescence, not valid repetitions",
+      "phases": [
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 100,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "passed"
+          },
+          "error": null,
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 0,
+            "benign_failures": {
+              "timeout": 0
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 1.0,
+            "benign_valid": 100,
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": null,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": null,
+            "observed_attack_inputs": 0,
+            "resolver_common_send_coverage_fraction": 0.9510613918304444,
+            "resolver_common_send_cpu_fraction": 0.002425290333319746,
+            "resolver_common_send_cpu_seconds": 0.023066,
+            "resolver_common_send_sampled_max_memory_bytes": 51363840,
+            "resolver_observation_cpu_fraction": 0.0020041458579908864,
+            "resolver_observation_cpu_seconds": 0.024735,
+            "resolver_observation_sampled_max_memory_bytes": 51363840,
+            "resolver_observation_seconds": 12.34191608428955,
+            "tagged_target_dns_queries_per_attack_input": null,
+            "tagged_upstream_dns_queries_per_attack_input": null,
+            "valid_latency_p50_seconds": 0.000392,
+            "valid_latency_p95_seconds": 0.000478,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 100
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "knobs": {
+              "packetcache.max_entries": {
+                "binary_default": 500000,
+                "requested": null,
+                "running": 500000
+              },
+              "recordcache.max_entries": {
+                "binary_default": 1000000,
+                "requested": null,
+                "running": 1000000
+              }
+            },
+            "native_floor_entries": null,
+            "unit": "entries"
+          },
+          "observations_status": "completed",
+          "phase": "idle-baseline",
+          "status": "completed"
+        },
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 23,
+            "cacheflush_hits": 77,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 77,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "refused: archived observations lack quiescence/captures"
+          },
+          "error": "Native/kernel quiescence deadline exceeded; partial rounds retained; observation evidence retained",
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 23,
+            "benign_failures": {
+              "timeout": 23
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 0.77,
+            "benign_valid": 77,
+            "cacheflush_failures": 23,
+            "cacheflush_hits": 77,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": 11.496151119944738,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": 12.1703,
+            "observed_attack_inputs": 10000,
+            "resolver_common_send_coverage_fraction": 0.9563971263586232,
+            "resolver_common_send_cpu_fraction": 0.9336038671114967,
+            "resolver_common_send_cpu_seconds": 8.924156,
+            "resolver_common_send_sampled_max_memory_bytes": 136650752,
+            "resolver_observation_cpu_fraction": 0.8123672963052065,
+            "resolver_observation_cpu_seconds": 11.729198,
+            "resolver_observation_sampled_max_memory_bytes": 136650752,
+            "resolver_observation_seconds": 14.438294172286987,
+            "tagged_target_dns_queries_per_attack_input": 0.17,
+            "tagged_upstream_dns_queries_per_attack_input": 8.7073,
+            "valid_latency_p50_seconds": 0.156425,
+            "valid_latency_p95_seconds": 0.254327,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 77
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "knobs": {
+              "packetcache.max_entries": {
+                "binary_default": 500000,
+                "requested": null,
+                "running": 500000
+              },
+              "recordcache.max_entries": {
+                "binary_default": 1000000,
+                "requested": null,
+                "running": 1000000
+              }
+            },
+            "native_floor_entries": null,
+            "unit": "entries"
+          },
+          "observations_status": "failed",
+          "phase": "loaded",
+          "status": "failed"
+        }
+      ],
+      "profile": "default",
+      "raw_run_id": "20261207T215004Z-rate-calibration-d2ba0a002f",
+      "resolver": "powerdns"
+    },
+    {
+      "attack_qps_condition": 1000,
+      "attempt_status": "failed",
+      "cache_setting": {
+        "knobs": {},
+        "mode": "default"
+      },
+      "failing_gate": "docker: Command '['docker', 'exec', 'd4aeff94e3b59ce94db3e6f27672c5b0402da682616897afd84a8771589c309d', 'rec_control', '--config-dir=/lab/powerdns', 'get', 'taskqueue-size']' timed out after 0.074221911 seconds; observation evidence retained",
+      "label": "uncredited: failed quiescence, not valid repetitions",
+      "phases": [
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 100,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "passed"
+          },
+          "error": null,
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 0,
+            "benign_failures": {
+              "timeout": 0
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 1.0,
+            "benign_valid": 100,
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": null,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": null,
+            "observed_attack_inputs": 0,
+            "resolver_common_send_coverage_fraction": 0.9521249055862426,
+            "resolver_common_send_cpu_fraction": 0.00241722486881374,
+            "resolver_common_send_cpu_seconds": 0.023015,
+            "resolver_common_send_sampled_max_memory_bytes": 43524096,
+            "resolver_observation_cpu_fraction": 0.001998563754732088,
+            "resolver_observation_cpu_seconds": 0.024652,
+            "resolver_observation_sampled_max_memory_bytes": 43524096,
+            "resolver_observation_seconds": 12.334857940673828,
+            "tagged_target_dns_queries_per_attack_input": null,
+            "tagged_upstream_dns_queries_per_attack_input": null,
+            "valid_latency_p50_seconds": 0.000376,
+            "valid_latency_p95_seconds": 0.000489,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 100
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "knobs": {
+              "packetcache.max_entries": {
+                "binary_default": 500000,
+                "requested": null,
+                "running": 500000
+              },
+              "recordcache.max_entries": {
+                "binary_default": 1000000,
+                "requested": null,
+                "running": 1000000
+              }
+            },
+            "native_floor_entries": null,
+            "unit": "entries"
+          },
+          "observations_status": "completed",
+          "phase": "idle-baseline",
+          "status": "completed"
+        },
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 15,
+            "cacheflush_hits": 85,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 85,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "refused: archived observations lack quiescence/captures"
+          },
+          "error": "docker: Command '['docker', 'exec', 'd4aeff94e3b59ce94db3e6f27672c5b0402da682616897afd84a8771589c309d', 'rec_control', '--config-dir=/lab/powerdns', 'get', 'taskqueue-size']' timed out after 0.074221911 seconds; observation evidence retained",
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 15,
+            "benign_failures": {
+              "timeout": 15
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 0.85,
+            "benign_valid": 85,
+            "cacheflush_failures": 15,
+            "cacheflush_hits": 85,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": 11.204126814645944,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": 11.7848,
+            "observed_attack_inputs": 10000,
+            "resolver_common_send_coverage_fraction": 0.9536176091924761,
+            "resolver_common_send_cpu_fraction": 0.9309147780061093,
+            "resolver_common_send_cpu_seconds": 8.87559,
+            "resolver_common_send_sampled_max_memory_bytes": 133591040,
+            "resolver_observation_cpu_fraction": 0.8020277775010057,
+            "resolver_observation_cpu_seconds": 11.61075,
+            "resolver_observation_sampled_max_memory_bytes": 137564160,
+            "resolver_observation_seconds": 14.47674298286438,
+            "tagged_target_dns_queries_per_attack_input": 0.1699,
+            "tagged_upstream_dns_queries_per_attack_input": 8.5724,
+            "valid_latency_p50_seconds": 0.168851,
+            "valid_latency_p95_seconds": 0.26961,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 85
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "knobs": {
+              "packetcache.max_entries": {
+                "binary_default": 500000,
+                "requested": null,
+                "running": 500000
+              },
+              "recordcache.max_entries": {
+                "binary_default": 1000000,
+                "requested": null,
+                "running": 1000000
+              }
+            },
+            "native_floor_entries": null,
+            "unit": "entries"
+          },
+          "observations_status": "failed",
+          "phase": "loaded",
+          "status": "failed"
+        }
+      ],
+      "profile": "default",
+      "raw_run_id": "20261207T215824Z-rate-calibration-decdeb2d83",
+      "resolver": "powerdns"
+    },
+    {
+      "attack_qps_condition": 1000,
+      "attempt_status": "failed",
+      "cache_setting": {
+        "knobs": {
+          "packetcache.max_entries": 1024,
+          "recordcache.max_entries": 2048
+        },
+        "mode": "calibrated"
+      },
+      "failing_gate": "Native/kernel quiescence deadline exceeded; partial rounds retained; observation evidence retained",
+      "label": "uncredited: failed quiescence, not valid repetitions",
+      "phases": [
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 100,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "passed"
+          },
+          "error": null,
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 0,
+            "benign_failures": {
+              "timeout": 0
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 1.0,
+            "benign_valid": 100,
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": null,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": null,
+            "observed_attack_inputs": 0,
+            "resolver_common_send_coverage_fraction": 0.9529253005981445,
+            "resolver_common_send_cpu_fraction": 0.0024593743061800738,
+            "resolver_common_send_cpu_seconds": 0.023436,
+            "resolver_common_send_sampled_max_memory_bytes": 47366144,
+            "resolver_observation_cpu_fraction": 0.00200990072209475,
+            "resolver_observation_cpu_seconds": 0.024888,
+            "resolver_observation_sampled_max_memory_bytes": 47366144,
+            "resolver_observation_seconds": 12.38270115852356,
+            "tagged_target_dns_queries_per_attack_input": null,
+            "tagged_upstream_dns_queries_per_attack_input": null,
+            "valid_latency_p50_seconds": 0.000379,
+            "valid_latency_p95_seconds": 0.000479,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 100
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "knobs": {
+              "packetcache.max_entries": {
+                "binary_default": 500000,
+                "requested": 1024,
+                "running": 1024
+              },
+              "recordcache.max_entries": {
+                "binary_default": 1000000,
+                "requested": 2048,
+                "running": 2048
+              }
+            },
+            "native_floor_entries": null,
+            "unit": "entries"
+          },
+          "observations_status": "completed",
+          "phase": "idle-baseline",
+          "status": "completed"
+        },
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 19,
+            "cacheflush_hits": 21,
+            "cacheflush_miss_fraction_of_answered": 0.7407407407407407,
+            "cacheflush_miss_fraction_of_warm_set": 0.6,
+            "cacheflush_misses": 60,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 81,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "refused: archived observations lack quiescence/captures"
+          },
+          "error": "Native/kernel quiescence deadline exceeded; partial rounds retained; observation evidence retained",
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 19,
+            "benign_failures": {
+              "timeout": 19
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 0.81,
+            "benign_valid": 81,
+            "cacheflush_failures": 19,
+            "cacheflush_hits": 21,
+            "cacheflush_miss_fraction_of_answered": 0.7407407407407407,
+            "cacheflush_miss_fraction_of_warm_set": 0.6,
+            "cacheflush_misses": 60,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": 11.103583390296999,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": 11.7177,
+            "observed_attack_inputs": 10000,
+            "resolver_common_send_coverage_fraction": 0.9523439881653999,
+            "resolver_common_send_cpu_fraction": 0.9313116273202446,
+            "resolver_common_send_cpu_seconds": 8.866233,
+            "resolver_common_send_sampled_max_memory_bytes": 134045696,
+            "resolver_observation_cpu_fraction": 0.7861790342157906,
+            "resolver_observation_cpu_seconds": 11.363261,
+            "resolver_observation_sampled_max_memory_bytes": 134045696,
+            "resolver_observation_seconds": 14.453782796859741,
+            "tagged_target_dns_queries_per_attack_input": 0.1692,
+            "tagged_upstream_dns_queries_per_attack_input": 8.4424,
+            "valid_latency_p50_seconds": 0.331707,
+            "valid_latency_p95_seconds": 0.452092,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 81
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "knobs": {
+              "packetcache.max_entries": {
+                "binary_default": 500000,
+                "requested": 1024,
+                "running": 1024
+              },
+              "recordcache.max_entries": {
+                "binary_default": 1000000,
+                "requested": 2048,
+                "running": 2048
+              }
+            },
+            "native_floor_entries": null,
+            "unit": "entries"
+          },
+          "observations_status": "failed",
+          "phase": "loaded",
+          "status": "failed"
+        }
+      ],
+      "profile": "default",
+      "raw_run_id": "20261207T213912Z-rate-calibration-7f2e01dee0",
+      "resolver": "powerdns"
+    },
+    {
+      "attack_qps_condition": 1000,
+      "attempt_status": "failed",
+      "cache_setting": {
+        "knobs": {
+          "packetcache.max_entries": 1024,
+          "recordcache.max_entries": 2048
+        },
+        "mode": "calibrated"
+      },
+      "failing_gate": "docker: Command '['docker', 'exec', 'd4b178f9e980d4e36398034a46549804a9a7eb053c1d15883e53b0db0540987c', 'python3', '-c', \"\\nimport json, os, time\\ntables = {}\\nfor name in ['udp', 'udp6', 'tcp', 'tcp6']:\\n    with open('/proc/net/'+name) as f: tables[name] = f.read()\\nprint(json.dumps({'tables': tables, 'wall': time.time(), 'monotonic': time.monotonic(),\\n                  'net_namespace': os.readlink('/proc/self/ns/net'),\\n                  'cpus': sorted(os.sched_getaffinity(0))}))\\n\"]' timed out after 0.10580383 seconds; observation evidence retained",
+      "label": "uncredited: failed quiescence, not valid repetitions",
+      "phases": [
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 100,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "passed"
+          },
+          "error": null,
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 0,
+            "benign_failures": {
+              "timeout": 0
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 1.0,
+            "benign_valid": 100,
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": null,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": null,
+            "observed_attack_inputs": 0,
+            "resolver_common_send_coverage_fraction": 0.9512542009353637,
+            "resolver_common_send_cpu_fraction": 0.0024075583558506833,
+            "resolver_common_send_cpu_seconds": 0.022902,
+            "resolver_common_send_sampled_max_memory_bytes": 19927040,
+            "resolver_observation_cpu_fraction": 0.001962762720006804,
+            "resolver_observation_cpu_seconds": 0.024221,
+            "resolver_observation_sampled_max_memory_bytes": 19927040,
+            "resolver_observation_seconds": 12.340258836746216,
+            "tagged_target_dns_queries_per_attack_input": null,
+            "tagged_upstream_dns_queries_per_attack_input": null,
+            "valid_latency_p50_seconds": 0.00038,
+            "valid_latency_p95_seconds": 0.000499,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 100
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "knobs": {
+              "packetcache.max_entries": {
+                "binary_default": 500000,
+                "requested": 1024,
+                "running": 1024
+              },
+              "recordcache.max_entries": {
+                "binary_default": 1000000,
+                "requested": 2048,
+                "running": 2048
+              }
+            },
+            "native_floor_entries": null,
+            "unit": "entries"
+          },
+          "observations_status": "completed",
+          "phase": "idle-baseline",
+          "status": "completed"
+        },
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 20,
+            "cacheflush_hits": 22,
+            "cacheflush_miss_fraction_of_answered": 0.725,
+            "cacheflush_miss_fraction_of_warm_set": 0.58,
+            "cacheflush_misses": 58,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 80,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "refused: archived observations lack quiescence/captures"
+          },
+          "error": "docker: Command '['docker', 'exec', 'd4b178f9e980d4e36398034a46549804a9a7eb053c1d15883e53b0db0540987c', 'python3', '-c', \"\\nimport json, os, time\\ntables = {}\\nfor name in ['udp', 'udp6', 'tcp', 'tcp6']:\\n    with open('/proc/net/'+name) as f: tables[name] = f.read()\\nprint(json.dumps({'tables': tables, 'wall': time.time(), 'monotonic': time.monotonic(),\\n                  'net_namespace': os.readlink('/proc/self/ns/net'),\\n                  'cpus': sorted(os.sched_getaffinity(0))}))\\n\"]' timed out after 0.10580383 seconds; observation evidence retained",
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 20,
+            "benign_failures": {
+              "timeout": 20
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 0.8,
+            "benign_valid": 80,
+            "cacheflush_failures": 20,
+            "cacheflush_hits": 22,
+            "cacheflush_miss_fraction_of_answered": 0.725,
+            "cacheflush_miss_fraction_of_warm_set": 0.58,
+            "cacheflush_misses": 58,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": 10.55265246272412,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": 11.1469,
+            "observed_attack_inputs": 10000,
+            "resolver_common_send_coverage_fraction": 0.95440404035635,
+            "resolver_common_send_cpu_fraction": 0.932127694683896,
+            "resolver_common_send_cpu_seconds": 8.895003,
+            "resolver_common_send_sampled_max_memory_bytes": 124305408,
+            "resolver_observation_cpu_fraction": 0.7656884184249984,
+            "resolver_observation_cpu_seconds": 11.075954,
+            "resolver_observation_sampled_max_memory_bytes": 124305408,
+            "resolver_observation_seconds": 14.465353965759277,
+            "tagged_target_dns_queries_per_attack_input": 0.1704,
+            "tagged_upstream_dns_queries_per_attack_input": 7.9729,
+            "valid_latency_p50_seconds": 0.329294,
+            "valid_latency_p95_seconds": 0.528348,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 80
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "knobs": {
+              "packetcache.max_entries": {
+                "binary_default": 500000,
+                "requested": 1024,
+                "running": 1024
+              },
+              "recordcache.max_entries": {
+                "binary_default": 1000000,
+                "requested": 2048,
+                "running": 2048
+              }
+            },
+            "native_floor_entries": null,
+            "unit": "entries"
+          },
+          "observations_status": "failed",
+          "phase": "loaded",
+          "status": "failed"
+        }
+      ],
+      "profile": "default",
+      "raw_run_id": "20261207T215152Z-rate-calibration-c338f2d35e",
+      "resolver": "powerdns"
+    },
+    {
+      "attack_qps_condition": 1000,
+      "attempt_status": "failed",
+      "cache_setting": {
+        "knobs": {
+          "packetcache.max_entries": 1024,
+          "recordcache.max_entries": 2048
+        },
+        "mode": "calibrated"
+      },
+      "failing_gate": "docker: Command '['docker', 'exec', '8936c77fb9202f3635cbd4b39cd9173ea5d87874e13ce2388ff7e3673637e538', 'python3', '-c', \"\\nimport json, os, time\\ntables = {}\\nfor name in ['udp', 'udp6', 'tcp', 'tcp6']:\\n    with open('/proc/net/'+name) as f: tables[name] = f.read()\\nprint(json.dumps({'tables': tables, 'wall': time.time(), 'monotonic': time.monotonic(),\\n                  'net_namespace': os.readlink('/proc/self/ns/net'),\\n                  'cpus': sorted(os.sched_getaffinity(0))}))\\n\"]' timed out after 0.023451841 seconds; observation evidence retained",
+      "label": "uncredited: failed quiescence, not valid repetitions",
+      "phases": [
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 100,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "passed"
+          },
+          "error": null,
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 0,
+            "benign_failures": {
+              "timeout": 0
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 1.0,
+            "benign_valid": 100,
+            "cacheflush_failures": 0,
+            "cacheflush_hits": 100,
+            "cacheflush_miss_fraction_of_answered": 0.0,
+            "cacheflush_miss_fraction_of_warm_set": 0.0,
+            "cacheflush_misses": 0,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": null,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": null,
+            "observed_attack_inputs": 0,
+            "resolver_common_send_coverage_fraction": 0.9528756856918335,
+            "resolver_common_send_cpu_fraction": 0.0027229155271353113,
+            "resolver_common_send_cpu_seconds": 0.025946,
+            "resolver_common_send_sampled_max_memory_bytes": 11333632,
+            "resolver_observation_cpu_fraction": 0.0022379614834869776,
+            "resolver_observation_cpu_seconds": 0.027635,
+            "resolver_observation_sampled_max_memory_bytes": 11333632,
+            "resolver_observation_seconds": 12.348291158676147,
+            "tagged_target_dns_queries_per_attack_input": null,
+            "tagged_upstream_dns_queries_per_attack_input": null,
+            "valid_latency_p50_seconds": 0.000416,
+            "valid_latency_p95_seconds": 0.000541,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 100
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "knobs": {
+              "packetcache.max_entries": {
+                "binary_default": 500000,
+                "requested": 1024,
+                "running": 1024
+              },
+              "recordcache.max_entries": {
+                "binary_default": 1000000,
+                "requested": 2048,
+                "running": 2048
+              }
+            },
+            "native_floor_entries": null,
+            "unit": "entries"
+          },
+          "observations_status": "completed",
+          "phase": "idle-baseline",
+          "status": "completed"
+        },
+        {
+          "cacheflush_metrics": {
+            "cacheflush_failures": 19,
+            "cacheflush_hits": 38,
+            "cacheflush_miss_fraction_of_answered": 0.5308641975308642,
+            "cacheflush_miss_fraction_of_warm_set": 0.43,
+            "cacheflush_misses": 43,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100
+          },
+          "cacheflush_native_log_markers": {
+            "CRITICAL": 0,
+            "LMDB refusing writes": 0,
+            "stuck cache cleared": 0
+          },
+          "cacheflush_ttl_indicator": {
+            "agree": 81,
+            "disagree": 0,
+            "uninformative": 0
+          },
+          "cacheflush_violations": [],
+          "cacheflush_warmup_status": "passed",
+          "checks": {
+            "cacheflush": "passed",
+            "calibration": "passed",
+            "delivery": "passed",
+            "quiescence": "refused: archived observations lack quiescence/captures"
+          },
+          "error": "docker: Command '['docker', 'exec', '8936c77fb9202f3635cbd4b39cd9173ea5d87874e13ce2388ff7e3673637e538', 'python3', '-c', \"\\nimport json, os, time\\ntables = {}\\nfor name in ['udp', 'udp6', 'tcp', 'tcp6']:\\n    with open('/proc/net/'+name) as f: tables[name] = f.read()\\nprint(json.dumps({'tables': tables, 'wall': time.time(), 'monotonic': time.monotonic(),\\n                  'net_namespace': os.readlink('/proc/self/ns/net'),\\n                  'cpus': sorted(os.sched_getaffinity(0))}))\\n\"]' timed out after 0.023451841 seconds; observation evidence retained",
+          "evidence": "present",
+          "label": "uncredited: failed quiescence, not valid repetitions",
+          "metrics": {
+            "amplification_coverage_issues": [],
+            "benign_failed": 19,
+            "benign_failures": {
+              "timeout": 19
+            },
+            "benign_sent": 100,
+            "benign_success_rate": 0.81,
+            "benign_valid": 81,
+            "cacheflush_failures": 19,
+            "cacheflush_hits": 38,
+            "cacheflush_miss_fraction_of_answered": 0.5308641975308642,
+            "cacheflush_miss_fraction_of_warm_set": 0.43,
+            "cacheflush_misses": 43,
+            "cacheflush_ttl_indicator_disagree": 0,
+            "cacheflush_warm_set": 100,
+            "capture_tagged_outgoing_ipv4_bytes_per_attack_input_ipv4_bytes": 10.882138419001276,
+            "capture_tagged_outgoing_ipv4_packets_per_attack_input": 11.556,
+            "observed_attack_inputs": 10000,
+            "resolver_common_send_coverage_fraction": 0.9544389227778158,
+            "resolver_common_send_cpu_fraction": 0.9325652861105684,
+            "resolver_common_send_cpu_seconds": 8.900598,
+            "resolver_common_send_sampled_max_memory_bytes": 123203584,
+            "resolver_observation_cpu_fraction": 0.7674510372121778,
+            "resolver_observation_cpu_seconds": 11.083874,
+            "resolver_observation_sampled_max_memory_bytes": 123203584,
+            "resolver_observation_seconds": 14.442451000213623,
+            "tagged_target_dns_queries_per_attack_input": 0.1689,
+            "tagged_upstream_dns_queries_per_attack_input": 8.2041,
+            "valid_latency_p50_seconds": 0.27802,
+            "valid_latency_p95_seconds": 0.446668,
+            "valid_latency_p95_status": "descriptive-nearest-rank",
+            "valid_latency_samples": 81
+          },
+          "metrics_missing_because": [],
+          "native_cache_setting": {
+            "knobs": {
+              "packetcache.max_entries": {
+                "binary_default": 500000,
+                "requested": 1024,
+                "running": 1024
+              },
+              "recordcache.max_entries": {
+                "binary_default": 1000000,
+                "requested": 2048,
+                "running": 2048
+              }
+            },
+            "native_floor_entries": null,
+            "unit": "entries"
+          },
+          "observations_status": "failed",
+          "phase": "loaded",
+          "status": "failed"
+        }
+      ],
+      "profile": "default",
+      "raw_run_id": "20261207T220010Z-rate-calibration-6068d38313",
+      "resolver": "powerdns"
+    }
+  ],
+  "label": "uncredited: failed quiescence, not valid repetitions"
+}

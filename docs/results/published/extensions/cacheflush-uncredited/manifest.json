@@ -1,0 +1,22 @@
+{
+  "files": {
+    "uncredited.json": "05bf0b3f5cfb0548f054acdf30296fb9546640031b0fe2fbf0ecb645b7d117dd"
+  },
+  "label": "uncredited: failed quiescence, not valid repetitions",
+  "raw_attempts": [
+    "20261207T212344Z-rate-calibration-b1d4380611",
+    "20261207T214638Z-rate-calibration-40adde27ee",
+    "20261207T215458Z-rate-calibration-1199c64eaa",
+    "20261207T213247Z-rate-calibration-d273f37c78",
+    "20261207T214819Z-rate-calibration-2a2a9b107d",
+    "20261207T215639Z-rate-calibration-ae550e2ea6",
+    "20261207T212919Z-rate-calibration-cab4cb860f",
+    "20261207T215004Z-rate-calibration-d2ba0a002f",
+    "20261207T215824Z-rate-calibration-decdeb2d83",
+    "20261207T213912Z-rate-calibration-7f2e01dee0",
+    "20261207T215152Z-rate-calibration-c338f2d35e",
+    "20261207T220010Z-rate-calibration-6068d38313"
+  ],
+  "script_sha256": "358e9d1b96cc4e2b95cb62832bd64aa20d3fc1d30f0df1b96ec93270071141e5",
+  "source_script": "scripts/cacheflush_uncredited.py"
+}
