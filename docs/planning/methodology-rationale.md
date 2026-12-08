@@ -62,6 +62,7 @@ together with amplification and resolver resource use, relative to an idle basel
 | Memory maxima | Sampled cgroup usage maxima; not RSS or true peaks | [0014](../decisions/0014-raw-packet-and-resource-collectors.md) |
 | Capture factors (amplification) | Namespace-tagged UDP/TCP DNS messages, capture records and IPv4 bytes per observed attack input, kept separate; points are not summed | [0016](../decisions/0016-windowed-offline-amplification.md), [0014](../decisions/0014-raw-packet-and-resource-collectors.md) |
 | Runtime task census | Instrumented placement audit, kept out of clean cost measurements | [0020](../decisions/0020-instrumented-runtime-task-census.md) |
+| Tools named in the proposal but not used: valgrind (callgrind) and resperf | The proposal lists them as installed in the dnssim image. Resolver CPU was read from container (cgroup) statistics, as proposal section 2 states. dnssim uses valgrind to run `named` under callgrind for instruction profiles; instrumentation slows the resolver heavily, which would change the concurrent-load timing and benign latency this study measures, and it is BIND-specific. dnssim uses resperf to find maximum throughput (ramp-up) or send at a constant rate; both streams here use dnsperf at a fixed rate (`-Q`) with per-query verbose output (`-v`), which client validation joins with packets. Rationale written retrospectively (2026-12-08); no ADR recorded it | proposal section 2; `src/dns_mitigation_lab/experiments/streams.py`; [0013](../decisions/0013-bounded-native-stream-exercise.md), [0015](../decisions/0015-valid-client-observations.md) |
 
 ## 6. Replication, validity and exclusions
 
@@ -123,6 +124,8 @@ Gaps found when this document was written (2026-12-07) and what was done:
 | G5 | Owner decision not to submit upstream | Already in proposal compliance; linked in section 7, no ADR needed |
 | G6 | Pilot re-run selection, first found for PowerDNS 60 s only | [Full audit of all frozen protocols](../results/pilot-selection-audit.md) (script `scripts/pilot_selection_audit.py`); ADR 0043 references it. Finding: 18 cells skipped an earlier valid pilot; the rule that chose the later one was not written down |
 | G8 | Pre-existing deletions of root CLAUDE.md, README.md and ADR 0001 had no recorded owner decision | Recorded in section 7 and AGENTS.md; README rewritten, ADR 0001 restored as superseded, CLAUDE.md deletion committed |
+| G9 | valgrind and resperf (named in proposal section 2) were not used and no record said why | Rationale added to section 5 (2026-12-08) |
+| G10 | CacheFlush row attributed the PowerDNS exclusion to its 5 s cache pruning, contradicting ADR 0044 Amendments 7 and 8 | Row corrected (2026-12-08) |
 | G7 | Rate rationale for 1,000/5 QPS and the 10 s window is spread over ADR 0021/0025 as "candidate, provisional" | Collected in section 2; no ADR claims calibrated capacity |
 
 ## CacheFlush extension decisions (ADR 0044)
@@ -138,7 +141,7 @@ Gaps found when this document was written (2026-12-07) and what was done:
 | Native cache-open refusal counts as a failed size (amendment 2) | Deterministic property of the size, proven from the retained resolver log; identical infrastructure passes at larger sizes |
 | Three consecutive warm-proof failures fail the size (amendment 3) | The pipeline's own native cache proof says nothing is retained; three runs guard against a one-off fluke |
 | Calibrated sizes may be search-bound limited (amendment 4) | BIND, Unbound and PowerDNS passed at their declared start; reported as an upper bound, not a measured knee |
-| Study scoped to four resolvers (amendments 6 to 8) | PowerDNS (5 s record-cache pruning) and Hickory failed three pilot attempts each on infrastructure gates; declared not measurable, attempts retained |
+| Study scoped to four resolvers (amendments 6 to 8) | PowerDNS and Hickory failed three pilot attempts per cell inside the quiescence stage (PowerDNS: half-closed resolver-to-authority TCP sockets past the deadline; Hickory: upstream DNS still draining into the quiescence interval); declared not measurable, attempts retained. PowerDNS's 5 s record-cache pruning is a calibration observation, not the exclusion reason |
 | Continuation after the host crash as an annotated 40-pair combination plus 38-pair sensitivity (amendments 10 to 13) | The reboot changed only host MemTotal, which the protocol identity gate binds; a fresh frozen protocol identical in every other bound field and an identical seeded order let the two missing pairs complete without mixing sources; both the combination and the original-only line are shown so the reader can see no cell conclusion depends on the two pairs |
 | Pilot plans regenerated from unchanged source; one pilot re-run only after an amendment citing the failed pacing gate (amendment 12) | Plan input hashes bind protocol.py; the first-pass-selection rule needs a declared reason before any re-run |
 | One continuation attempt per invocation (`scripts/continue_cacheflush.py`) | An earlier runner started a further attempt before the previous outcome was read and consumed budget; reading each outcome first is enforced structurally |

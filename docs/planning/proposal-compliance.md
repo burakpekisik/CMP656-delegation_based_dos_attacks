@@ -6,6 +6,29 @@ directly on 2026-12-05. SHA-256:
 The PDF is local/ignored; this map records its requirements without replacing or modifying it.
 Section references below use the proposal's numbered sections, not repository document headings.
 
+## Current status against the proposal (2026-12-08)
+
+Rechecked against `.tmp/proposal-extracted.txt`. This table supersedes the status columns of the dated sections below, which are kept
+as the development history (for example the requirement table under "Registered native study dispatch" still says no campaign had run).
+
+| Proposal requirement (section) | Current status | Evidence |
+| --- | --- | --- |
+| Mitigation cost to legitimate clients at default, tightened and relaxed limits (1, 3; main contribution) | Done for BIND 9.18/9.20, Unbound and PowerDNS, unsigned and owned-signed; Knot official image default-only, tightened/relaxed only as lab-built source variants | [final results](../results/study-2026-12-06.md), [extension results](../results/extension-arms-2026-12-07.md), ADR 0023, ADR 0033 |
+| Cross-version and cross-implementation measurement (3) | Done: BIND 9.18 and 9.20, Unbound, Knot 6, PowerDNS; BIND 9.16.6/9.16.33 historical controls (9.16.2 not measurable) | same; ADR 0034 to 0036 |
+| Extend dnssim, use its published image (2) | Done; original query/referral files adapted, never replaced | [workloads](../experiments/workloads.md), ADR 0002, ADR 0009 |
+| Isolated Docker lab, loopback addresses, no third-party resolver (1) | Done; isolated sink primary, original-loopback collected as a separate arm | ADR 0011, ADR 0025, ADR 0037 |
+| Separate pinned cores (3) | Done for startup and sampled runtime placement; continuous affinity and host exclusivity not established (VM) | ADR 0012, ADR 0020 |
+| Concurrent attack and low-rate benign dnsperf streams, idle baseline (3) | Done; 1,000 attack QPS and 5 benign QPS, 10 s windows, plus a 60 s six-pass sensitivity arm | ADR 0021, ADR 0025, ADR 0038 |
+| Amplification from tcpdump; CPU and memory from container statistics (2, 3) | Done as namespace-tagged observation-window factors (not physical-wire amplification of one trigger) and send-window cgroup CPU | ADR 0014, ADR 0016, ADR 0030 |
+| Unique names per run, caches flushed, at least five repetitions (3) | Done: 130 of 130 valid pairs in 26 cells; every extension arm five per measurable cell | ADR 0027, ADR 0032 |
+| Plot amplification against benign success while sweeping limits (3) | Done (`mitigation-cost` figure); benign success is 1 in every cell of the 130-pair study, so the trade-off is flat there (the historical BIND 9.16.6 control and CacheFlush show costs) | [portable report](../results/published/report.md) |
+| Tools: tcpdump, dnsperf used; valgrind, resperf not used (2) | Deviation with a recorded reason | [methodology rationale, section 5](methodology-rationale.md#5-metrics) |
+| Extended lab offered upstream (3) | Not done by owner decision (2026-12-07); material kept in `contrib/dnssim-extension` | section below |
+| Optional: Hickory DNS (2) | Done: 15 of 15 measurable unsigned pairs; source-built relaxed and owned-signed not measurable | ADR 0039 |
+| Optional: CacheFlush (3) | Done: 40 of 40 valid pairs for four resolvers; PowerDNS and Hickory not measurable, their 12 failed pilots shown as uncredited rows | ADR 0044, [CacheFlush results](../results/cacheflush-extension-2026-12-07.md) |
+
+Open for delivery, not for measurement: one consolidated final report in the course's required format (owner to supply the format).
+
 ## Native timeout/feedback correction (2026-12-06)
 
 The unchanged original PDF section3 requires retaining legitimate failures and observed input

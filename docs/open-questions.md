@@ -3,6 +3,19 @@
 These issues must remain visible when freezing the experiment matrix. A functional smoke check is
 not evidence that the complete proposal methodology has been implemented.
 
+## Current status (2026-12-08)
+
+The per-question "Status" lines below were written before the campaign and are kept as history; this table supersedes them.
+No question blocks the completed study. What remains are disclosed interpretation limits.
+
+| Question | Current status | Evidence |
+| --- | --- | --- |
+| Q01 Knot intervention | Resolved by scope: official image default-only; tightened/relaxed only as lab-built source variants (30 of 30 pairs, not factory binaries). The literal three-profile gap for the official image stays disclosed. | [ADR 0023](decisions/0023-default-only-knot-intervention.md), [ADR 0033](decisions/0033-source-built-knot-budget-variants.md), [extension results](results/extension-arms-2026-12-07.md) |
+| Q02 DNSSEC | Resolved for the study scope: the owned-root validating arm was calibrated, frozen and collected (13 signed cells within the 130 pairs). Signed/unsigned differences are descriptive; no DNSSEC caching mechanism is established causally. Hickory owned-signed is not measurable on 0.26.4. | [ADR 0024](decisions/0024-clean-signed-rate-pilots.md), [ADR 0025](decisions/0025-evidence-bound-short-window-protocol.md), [final results](results/study-2026-12-06.md), [ADR 0039](decisions/0039-hickory-dns-extension.md) |
+| Q03 Campaign freeze and calibration | Resolved: capacity evidence for all 26 cells, frozen protocol, 130 of 130 valid pairs as an annotated combination of finite continuation batches. The pilot first-pass selection rule was not written down before use; the audit is published. Rates stay provisional short-window settings, not capacity claims. | [ADR 0025](decisions/0025-evidence-bound-short-window-protocol.md), [ADR 0032](decisions/0032-finite-study-continuation-batches.md), [pilot selection audit](results/pilot-selection-audit.md) |
+| Q04 Target treatment | Resolved: isolated sink is the primary treatment; the original-loopback topology was collected as a separate arm (65 of 65 pairs) with the same legitimate-client outcome. Open limit: Knot's full-load loopback emission is unexplained. | [ADR 0025](decisions/0025-evidence-bound-short-window-protocol.md), [ADR 0037](decisions/0037-original-loopback-topology-arm.md) |
+| Q05 Dominant native RRset limits | Interpretation limit, not a blocker: native guards stayed enabled; repeated results exist, and budget-profile differences are reported descriptively without crediting the swept knob or the record guard causally. | [ADR 0025](decisions/0025-evidence-bound-short-window-protocol.md), [final results](results/study-2026-12-06.md) |
+
 ## Q01 — Knot Resolver 6 mitigation intervention
 
 Status: resolved by the explicit default-only scope refinement in [ADR 0023](decisions/0023-default-only-knot-intervention.md).
