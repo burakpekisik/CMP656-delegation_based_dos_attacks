@@ -537,3 +537,9 @@ per-cell capacity evidence differs only in analysis/raw paths, manifest hashes a
 38 (knot-6 calibrated repetition 3) and 39 (bind-9.18 calibrated repetition 5) were each valid on their first attempt with verified cleanup, run one
 attempt at a time by `scripts/continue_cacheflush.py`. The study is 40 of 40 as an annotated combination (`scripts/publish_cacheflush.py`), with a
 38-pair sensitivity line (no cell conclusion changes). Results: `docs/results/cacheflush-extension-2026-12-07.md`.
+
+Interpretation limits added at Gate 5 review (wording only, no number changed): Unbound's default-cache cell is the lab-generated configuration
+with cache knobs unset (binary defaults, 4 MiB msg and rrset), not the klutchell image's bundled `unbound.conf`; the BIND and Unbound S_min values
+are upper bounds and Knot's is a measured doubling step; PowerDNS was excluded for a persistent kernel queue (CLOSE_WAIT sockets with unread data) and
+Hickory for upstream DNS continuing into the quiescence interval, not for their cache behaviour; neither the Knot zero-miss outcome nor the BIND
+calibrated failures has an established mechanism in this arm.

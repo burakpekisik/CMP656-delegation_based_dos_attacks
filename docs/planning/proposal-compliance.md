@@ -784,5 +784,5 @@ Proposal section 2/3: CacheFlush as an optional addition. Implemented workload a
 control-only cache calibration, optional native cache settings in five adapters, an eight-cell arm (four resolvers x default/calibrated cache)
 and the annotated combined aggregate. 40 of 40 valid pairs (38 original registration + 2 post-crash continuation, protocol identical except host
 MemTotal); PowerDNS and Hickory declared not measurable with attempts retained. See docs/results/cacheflush-extension-2026-12-07.md.
-Remaining gaps: one attack rate, 10 s windows, default profile and unsigned only; calibrated sizes are lab settings and upper bounds for BIND,
-Unbound and PowerDNS; warm-up follows the final reset by design; the continuation ran after a host reboot (documented, sensitivity line shown).
+Remaining gaps: one attack rate, 10 s windows, default profile and unsigned only; calibrated sizes are lab settings; BIND and Unbound S_min are upper bounds (Unbound's
+default cell is the binary's 4 MiB default, not the image's bundled config); warm-up follows the final reset by design; the continuation ran after a host reboot (documented, sensitivity line shown).

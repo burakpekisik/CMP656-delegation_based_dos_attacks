@@ -60,11 +60,11 @@ pinned core (descriptive, see the portable report for capture factors, resources
 
 Findings (read from the table, not extrapolated):
 - At the native default cache size, BIND 9.18, BIND 9.20 and Knot kept the warm set (zero misses); Knot lost 5 of 100 answers to failures
-  (up to 18 in one run) under saturation, which are failures, not misses. Unbound at its default evicted about half the warm set (0.47).
+  (up to 18 in one run) under saturation, which are failures, not misses. Unbound at its binary-default cache size (msg-cache-size = rrset-cache-size = 4,194,304 B each, the compiled defaults seen with the cache knobs left unset in the lab-generated configuration) evicted about half the warm set (0.47). This is not the klutchell image's bundled `unbound.conf` (msg 64m, rrset 128m, prefetch and serve-expired on), which this study never ran, and it must not be generalised to that image or to deployments.
 - At the calibrated reduced size, the BIND versions lost most answers to failures and missed a large share of the answered ones; Unbound missed
-  99 of 100; Knot (whose cache can clear as a whole, not LRU) showed zero misses at that size in these runs.
+  99 of 100; Knot (whose cache can clear as a whole, not LRU) showed zero misses at that size in these runs. This arm does not establish why: whether the attack referrals were stored in the 256 KiB cache at all was not measured, and no clear or refuse log marker appeared. As external context only, this agrees with, but does not test, the OARC 43 slide note that Knot is not affected.
 - Failures dominate BIND's calibrated cells, so the answered-only fraction (0.86, 0.67) overstates the loss relative to the warm-set fraction
-  (0.44, 0.10); both are reported for that reason (ADR 0044 Amendment 1).
+  (0.44, 0.10); both are reported for that reason (ADR 0044 Amendment 1). The cause of those failures (client timeouts) under the reduced cache is not established by this arm: resolver CPU saturation is present in both the default and the calibrated BIND cells, yet only the calibrated cells fail. This is an observation, not a mechanism.
 
 ## Evidence checks over all 80 campaign phases (40 pairs)
 
@@ -76,12 +76,18 @@ Findings (read from the table, not extrapolated):
 ## Limits
 
 - Short 10 s windows at one attack rate (1,000 QPS), default profile, unsigned; not sustained capacity.
-- Calibrated sizes are lab settings chosen from a control-only search; for BIND, Unbound and PowerDNS-style bounds the study size is an upper bound
-  of the smallest passing size, not a minimum. Results at the reduced size do not describe default deployments.
+- Calibrated sizes are lab settings chosen from a control-only search. For BIND the search passed at the native 2 MiB floor and for Unbound at the
+  declared 64 KiB start, so their smallest passing sizes (S_min) are upper bounds, not minima; Knot's S_min (128 KiB) is a measured doubling step.
+  Results at the reduced size do not describe default deployments.
+- Unbound's "default" cell is the lab-generated configuration with the cache knobs unset, i.e. the binary's compiled defaults (4 MiB msg and rrset
+  caches), not the klutchell image's bundled `unbound.conf` (msg 64m, rrset 128m, prefetch and serve-expired on), which was never run here.
 - The default-cache cells of BIND and Knot show no miss while their resolver cores saturate; this is the observed outcome in this lab only.
 - Two continuation pairs were collected after a host reboot under a protocol that differs only in `MemTotal`; the combination is annotated and the
   sensitivity line is shown above. The original registration alone remains 38 of 40.
-- PowerDNS (record cache pruned every 5 s) and Hickory (moka cache, not strictly LRU) are not measurable under the unchanged validity rules.
+- PowerDNS and Hickory are not measurable under the unchanged validity rules. PowerDNS: a persistent kernel queue (10 resolver-to-authority TCP
+  sockets in CLOSE_WAIT with unread data) never let the quiescence gate pass. Hickory: upstream DNS continued into the quiescence interval (plus one
+  clock-offset failure). PowerDNS's 5 s record-cache pruning and Hickory's moka (not strictly LRU) cache admission are separate calibration
+  observations, not the reasons for the exclusion.
 - Warm-up runs after the final reset (a deviation from the common reset rule, ADR 0044 decision 14).
 
 Files: `docs/results/published/extensions/cacheflush/` (aggregate.json, pairs.csv, sensitivity-original-only.json, figures, report.md and
