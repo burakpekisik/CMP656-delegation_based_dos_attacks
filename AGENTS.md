@@ -28,7 +28,10 @@ ADR 0033 to 0038 and their limits (self-directed loopback targets; Knot loopback
 CacheFlush extension (2026-12-07/08, ADR 0044): 90-NS delegation flood against a warmed 100-name legitimate set at the native default and a
 calibrated reduced cache size, four measurable resolvers (BIND 9.18/9.20, Unbound, Knot 6; PowerDNS and Hickory declared not measurable), 40 of 40
 valid pairs as an annotated combination of the original registration (38) and a post-crash continuation (2) with a 38-pair sensitivity line.
-Read [CacheFlush results](docs/results/cacheflush-extension-2026-12-07.md) and [operations](docs/experiments/cacheflush.md).
+The owner accepted the annotated continuation (Amendment 14). The 12 failed PowerDNS/Hickory pilot attempts are summarized offline as
+separate rows labelled "uncredited: failed quiescence, not valid repetitions" (ADR 0041, Amendment 15; no new runs, never pooled, selection bias
+stated). Read [CacheFlush results](docs/results/cacheflush-extension-2026-12-07.md) and [operations](docs/experiments/cacheflush.md).
+Current main: 847 tests pass on Python 3.11/3.13; `make lint` also covers `scripts/`.
 
 Implement Ali Burak Pekışık's CMP656 proposal, **Delegation-Based Amplification Attacks on DNS
 Recursive Resolvers: A 2026 Cross-Version and Cross-Implementation Measurement Study**.
