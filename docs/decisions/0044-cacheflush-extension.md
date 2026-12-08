@@ -471,3 +471,35 @@ journaled as **failed, cleanup_verified true** with the error "Interrupted attem
 (no `summary.json` was ever written). This is an infrastructure interruption, not a measurement outcome; it consumes one of the
 three attempts of that repetition under the unchanged budget. Nothing else on the host was touched. The campaign resumes
 unchanged (serialized, memory check before each pair).
+
+### Amendment 11 (2026-12-08, before any native run of it): declared finite continuation for the two missing repetitions
+
+State: after the crash the original registration `campaign-20261207T220547Z-0beafd1fa46c` has 38 valid pairs and stays individually
+incomplete. Missing: sequence 38 (knot-6, calibrated cache, repetition 3: attempt 1 interrupted by the crash, attempts 2 and 3
+rejected with "Study native/Engine identity differs from its frozen capacity evidence", raw `20261208T045840Z-campaign-8efd9c44fd`
+and `20261208T050120Z-campaign-187dd8f4dc`) and sequence 39 (bind-9.18, calibrated cache, repetition 5, never started).
+Cause: `accounting_host.MemTotal` changed from 16376287232 to 16376291328 bytes across the reboot (NCPU 16 and the kernel
+string are identical) and the frozen protocol binds the exact value. No gate is relaxed.
+
+Why a plain continuation (ADR 0032 pattern with the identical protocol) is impossible: every attempt of the old protocol would be
+rejected by the same identity check. Why re-piloting only the two affected cells is impossible: the protocol builder rejects
+capacity evidence spanning different environments (`experiments/protocol.py:484-488`, "Capacity evidence spans different Docker,
+topology or placement environments"; the environment includes the changed MemTotal), and a frozen protocol needs eligible evidence for
+all eight cells.
+
+Decision (finite, owner/coordinator approved):
+1. No source, configuration, package or lock change. The new protocol must show an identical source inventory and identical
+   inputs; the only differing bound field is the host environment (a diff of the two `protocol.json` files lists every difference).
+2. Before any pilot, offline: the continuation's seeded condition order must reproduce the original prefix (the order key is a
+   hash of seed and condition identity, independent of plan ids, `experiments/campaign.py:46-70`). If it does not, the continuation is
+   abandoned and the 38/40 result is reported (option A).
+3. One post-reboot pilot round for all eight cells, one pair each, as capacity evidence only: no scientific credit, never pooled
+   into results, first pilot that passes every infrastructure gate selected, at most three attempts per cell, each re-run only after reading the
+   previous outcome and citing its failed gate, no miss fraction or latency consulted.
+4. Fresh registration of the new frozen protocol; only the two missing repetitions run (sequences 38 and 39 of the identical seeded
+   order); three attempts per repetition; serialized; memory check; the outcome of every attempt is read before the next starts.
+   Lesson recorded from the earlier runner error: a runner must stop after each attempt unless its journal outcome was inspected.
+5. Reporting: the original registration stays 38/40 individually; the results use an explicitly annotated combined aggregation of 40
+   pairs that labels the two continuation pairs, plus a sensitivity line computed from the 38 original pairs only stating whether any
+   cell conclusion changes; the limits section lists the post-reboot pilots and the environment difference.
+6. If the two pairs cannot be produced inside this budget, the 38/40 result is reported with this evidence.
