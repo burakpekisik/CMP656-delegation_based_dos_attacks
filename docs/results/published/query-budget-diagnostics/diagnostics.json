@@ -1,0 +1,1277 @@
+{
+  "adaptive_followup": "Unbound global quota 16 declared after first series; see ADR 0045",
+  "analyzer_sha256": "f52ebc9455d75c4ff1d1c7f310f88dbaa3c1495a3eff1ce7932450b43e2845ce",
+  "kind": "native-query-budget-binding-diagnostics",
+  "probes": 195,
+  "publisher_sha256": "c916cc949cd46738cbc924e6d98ade8b598b73c5e3c814a76a4836f82e5fb061",
+  "replication": "five fresh-name native UDP probes per setting/chain length; not study pairs",
+  "scope": "unsigned low-rate probes; no attack, CPU, capacity or default-deployment harm claim",
+  "settings": [
+    {
+      "cells": [
+        {
+          "expected_answers": 5,
+          "links": 0,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "upstream_udp_queries_median": 6
+        },
+        {
+          "expected_answers": 5,
+          "links": 4,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            14,
+            14,
+            14,
+            14,
+            14
+          ],
+          "upstream_udp_queries_median": 14
+        },
+        {
+          "expected_answers": 5,
+          "links": 8,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            22,
+            22,
+            22,
+            22,
+            22
+          ],
+          "upstream_udp_queries_median": 22
+        }
+      ],
+      "knob": "outgoing.max_qperq",
+      "native": {
+        "configuration_evidence": "rec_control get-parameter and get-default-parameter",
+        "cpu_pinning": false,
+        "dnssec": false,
+        "id": "powerdns",
+        "image": "powerdns/pdns-recursor-54@sha256:6c79f7d1677454b68add3d12ba8d5dfe5005c474010632f2d392eb9bfaf9f34e",
+        "lab_root_ds": null,
+        "native_limits": {
+          "outgoing.max_bytesperq": {
+            "binary_default": 100000,
+            "source": "binary-default",
+            "value": 100000
+          },
+          "outgoing.max_qperq": {
+            "binary_default": 50,
+            "source": "explicit",
+            "value": 200
+          },
+          "recursor.max_recursion_depth": {
+            "binary_default": 16,
+            "source": "binary-default",
+            "value": 16
+          },
+          "recursor.max_total_msec": {
+            "binary_default": 7000,
+            "source": "binary-default",
+            "value": 7000
+          }
+        },
+        "platform": "linux/amd64",
+        "process_user": "pdns",
+        "profile": "diagnostic",
+        "tcp_workers": 1,
+        "version": "5.4.9",
+        "workers": 1
+      },
+      "producer": {
+        "decision_sha256": "a6cc3a1c8df2330a4b1761480faffec93407e5b14fcd2c1b3652ae90dc049b3f",
+        "script_sha256": "ed8001b88139806c7b324873004ea2cc8fe925b01cccbe72fc40ee09bcd91812"
+      },
+      "quota_exceeded_log_lines": 0,
+      "raw": "data/pilot/raw/budget-binding-20261212T151948Z-9b68de88/powerdns-outgoing-max_qperq-200-fdab3bc437",
+      "raw_manifest_sha256": "13b20a067e4d4469082d9eb27b8b2af4ee915e6e3b04740daaae51dff0316f52",
+      "requested": 200,
+      "resolver": "powerdns"
+    },
+    {
+      "cells": [
+        {
+          "expected_answers": 5,
+          "links": 0,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "upstream_udp_queries_median": 6
+        },
+        {
+          "expected_answers": 5,
+          "links": 4,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            14,
+            14,
+            14,
+            14,
+            14
+          ],
+          "upstream_udp_queries_median": 14
+        },
+        {
+          "expected_answers": 5,
+          "links": 8,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            22,
+            22,
+            22,
+            22,
+            22
+          ],
+          "upstream_udp_queries_median": 22
+        }
+      ],
+      "knob": "outgoing.max_qperq",
+      "native": {
+        "configuration_evidence": "rec_control get-parameter and get-default-parameter",
+        "cpu_pinning": false,
+        "dnssec": false,
+        "id": "powerdns",
+        "image": "powerdns/pdns-recursor-54@sha256:6c79f7d1677454b68add3d12ba8d5dfe5005c474010632f2d392eb9bfaf9f34e",
+        "lab_root_ds": null,
+        "native_limits": {
+          "outgoing.max_bytesperq": {
+            "binary_default": 100000,
+            "source": "binary-default",
+            "value": 100000
+          },
+          "outgoing.max_qperq": {
+            "binary_default": 50,
+            "source": "explicit",
+            "value": 25
+          },
+          "recursor.max_recursion_depth": {
+            "binary_default": 16,
+            "source": "binary-default",
+            "value": 16
+          },
+          "recursor.max_total_msec": {
+            "binary_default": 7000,
+            "source": "binary-default",
+            "value": 7000
+          }
+        },
+        "platform": "linux/amd64",
+        "process_user": "pdns",
+        "profile": "diagnostic",
+        "tcp_workers": 1,
+        "version": "5.4.9",
+        "workers": 1
+      },
+      "producer": {
+        "decision_sha256": "a6cc3a1c8df2330a4b1761480faffec93407e5b14fcd2c1b3652ae90dc049b3f",
+        "script_sha256": "ed8001b88139806c7b324873004ea2cc8fe925b01cccbe72fc40ee09bcd91812"
+      },
+      "quota_exceeded_log_lines": 0,
+      "raw": "data/pilot/raw/budget-binding-20261212T151948Z-9b68de88/powerdns-outgoing-max_qperq-25-9ee9d471c7",
+      "raw_manifest_sha256": "848f97242df5999f620715b01b6db6872047f3120944ca799e2fbd6ec06b741f",
+      "requested": 25,
+      "resolver": "powerdns"
+    },
+    {
+      "cells": [
+        {
+          "expected_answers": 5,
+          "links": 0,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "upstream_udp_queries_median": 6
+        },
+        {
+          "expected_answers": 0,
+          "links": 4,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 5,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "upstream_udp_queries_median": 6
+        },
+        {
+          "expected_answers": 0,
+          "links": 8,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 5,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "upstream_udp_queries_median": 6
+        }
+      ],
+      "knob": "outgoing.max_qperq",
+      "native": {
+        "configuration_evidence": "rec_control get-parameter and get-default-parameter",
+        "cpu_pinning": false,
+        "dnssec": false,
+        "id": "powerdns",
+        "image": "powerdns/pdns-recursor-54@sha256:6c79f7d1677454b68add3d12ba8d5dfe5005c474010632f2d392eb9bfaf9f34e",
+        "lab_root_ds": null,
+        "native_limits": {
+          "outgoing.max_bytesperq": {
+            "binary_default": 100000,
+            "source": "binary-default",
+            "value": 100000
+          },
+          "outgoing.max_qperq": {
+            "binary_default": 50,
+            "source": "explicit",
+            "value": 5
+          },
+          "recursor.max_recursion_depth": {
+            "binary_default": 16,
+            "source": "binary-default",
+            "value": 16
+          },
+          "recursor.max_total_msec": {
+            "binary_default": 7000,
+            "source": "binary-default",
+            "value": 7000
+          }
+        },
+        "platform": "linux/amd64",
+        "process_user": "pdns",
+        "profile": "diagnostic",
+        "tcp_workers": 1,
+        "version": "5.4.9",
+        "workers": 1
+      },
+      "producer": {
+        "decision_sha256": "a6cc3a1c8df2330a4b1761480faffec93407e5b14fcd2c1b3652ae90dc049b3f",
+        "script_sha256": "ed8001b88139806c7b324873004ea2cc8fe925b01cccbe72fc40ee09bcd91812"
+      },
+      "quota_exceeded_log_lines": 0,
+      "raw": "data/pilot/raw/budget-binding-20261212T151948Z-9b68de88/powerdns-outgoing-max_qperq-5-4b76b29877",
+      "raw_manifest_sha256": "7c60ef431ac7ec8bdc83afba8bed1d5d69bfe88187987a145ceb2b7e38aa78dd",
+      "requested": 5,
+      "resolver": "powerdns"
+    },
+    {
+      "cells": [
+        {
+          "expected_answers": 5,
+          "links": 0,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "upstream_udp_queries_median": 6
+        },
+        {
+          "expected_answers": 5,
+          "links": 4,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            14,
+            14,
+            14,
+            14,
+            14
+          ],
+          "upstream_udp_queries_median": 14
+        },
+        {
+          "expected_answers": 5,
+          "links": 8,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            22,
+            22,
+            22,
+            22,
+            22
+          ],
+          "upstream_udp_queries_median": 22
+        }
+      ],
+      "knob": "outgoing.max_qperq",
+      "native": {
+        "configuration_evidence": "rec_control get-parameter and get-default-parameter",
+        "cpu_pinning": false,
+        "dnssec": false,
+        "id": "powerdns",
+        "image": "powerdns/pdns-recursor-54@sha256:6c79f7d1677454b68add3d12ba8d5dfe5005c474010632f2d392eb9bfaf9f34e",
+        "lab_root_ds": null,
+        "native_limits": {
+          "outgoing.max_bytesperq": {
+            "binary_default": 100000,
+            "source": "binary-default",
+            "value": 100000
+          },
+          "outgoing.max_qperq": {
+            "binary_default": 50,
+            "source": "binary-default",
+            "value": 50
+          },
+          "recursor.max_recursion_depth": {
+            "binary_default": 16,
+            "source": "binary-default",
+            "value": 16
+          },
+          "recursor.max_total_msec": {
+            "binary_default": 7000,
+            "source": "binary-default",
+            "value": 7000
+          }
+        },
+        "platform": "linux/amd64",
+        "process_user": "pdns",
+        "profile": "diagnostic",
+        "tcp_workers": 1,
+        "version": "5.4.9",
+        "workers": 1
+      },
+      "producer": {
+        "decision_sha256": "a6cc3a1c8df2330a4b1761480faffec93407e5b14fcd2c1b3652ae90dc049b3f",
+        "script_sha256": "ed8001b88139806c7b324873004ea2cc8fe925b01cccbe72fc40ee09bcd91812"
+      },
+      "quota_exceeded_log_lines": 0,
+      "raw": "data/pilot/raw/budget-binding-20261212T151948Z-9b68de88/powerdns-outgoing-max_qperq-default-236a0fae8f",
+      "raw_manifest_sha256": "a6a90817949e1339805daf2211923815930bd324a68e86ea872e36ec88b03806",
+      "requested": null,
+      "resolver": "powerdns"
+    },
+    {
+      "cells": [
+        {
+          "expected_answers": 0,
+          "links": 0,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 5,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "upstream_udp_queries_median": 4
+        },
+        {
+          "expected_answers": 0,
+          "links": 4,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 5,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "upstream_udp_queries_median": 4
+        },
+        {
+          "expected_answers": 0,
+          "links": 8,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 5,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "upstream_udp_queries_median": 4
+        }
+      ],
+      "knob": "max-global-quota",
+      "native": {
+        "configuration_evidence": "unbound-checkconf -o defaults/config plus unbound-control get_option",
+        "cpu_pinning": false,
+        "dnssec": false,
+        "id": "unbound",
+        "image": "klutchell/unbound@sha256:de8e624f84337bdb2d16540c0b203d5df2a981180421cb50ab4212b67542d8b4",
+        "lab_root_ds": null,
+        "native_limits": {
+          "max-global-quota": {
+            "binary_default": 200,
+            "source": "explicit",
+            "value": 4
+          },
+          "max-query-restarts": {
+            "binary_default": 11,
+            "source": "binary-default",
+            "value": 11
+          },
+          "max-sent-count": {
+            "binary_default": 32,
+            "source": "binary-default",
+            "value": 32
+          },
+          "num-queries-per-thread": {
+            "binary_default": 2048,
+            "source": "binary-default",
+            "value": 2048
+          }
+        },
+        "platform": "linux/amd64",
+        "process_user": "root",
+        "profile": "diagnostic",
+        "version": "1.26.2",
+        "workers": 1
+      },
+      "producer": {
+        "decision_sha256": "a6cc3a1c8df2330a4b1761480faffec93407e5b14fcd2c1b3652ae90dc049b3f",
+        "script_sha256": "ed8001b88139806c7b324873004ea2cc8fe925b01cccbe72fc40ee09bcd91812"
+      },
+      "quota_exceeded_log_lines": 15,
+      "raw": "data/pilot/raw/budget-binding-20261212T152054Z-bbf55c19/unbound-max-global-quota-4-0beff14506",
+      "raw_manifest_sha256": "045ecdbb34068fd57de6b33814f08605f15bceccac5db189de621de19ede10bd",
+      "requested": 4,
+      "resolver": "unbound"
+    },
+    {
+      "cells": [
+        {
+          "expected_answers": 5,
+          "links": 0,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "upstream_udp_queries_median": 6
+        },
+        {
+          "expected_answers": 5,
+          "links": 4,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            14,
+            14,
+            14,
+            14,
+            14
+          ],
+          "upstream_udp_queries_median": 14
+        },
+        {
+          "expected_answers": 5,
+          "links": 8,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            22,
+            22,
+            22,
+            22,
+            22
+          ],
+          "upstream_udp_queries_median": 22
+        }
+      ],
+      "knob": "max-global-quota",
+      "native": {
+        "configuration_evidence": "unbound-checkconf -o defaults/config plus unbound-control get_option",
+        "cpu_pinning": false,
+        "dnssec": false,
+        "id": "unbound",
+        "image": "klutchell/unbound@sha256:de8e624f84337bdb2d16540c0b203d5df2a981180421cb50ab4212b67542d8b4",
+        "lab_root_ds": null,
+        "native_limits": {
+          "max-global-quota": {
+            "binary_default": 200,
+            "source": "explicit",
+            "value": 800
+          },
+          "max-query-restarts": {
+            "binary_default": 11,
+            "source": "binary-default",
+            "value": 11
+          },
+          "max-sent-count": {
+            "binary_default": 32,
+            "source": "binary-default",
+            "value": 32
+          },
+          "num-queries-per-thread": {
+            "binary_default": 2048,
+            "source": "binary-default",
+            "value": 2048
+          }
+        },
+        "platform": "linux/amd64",
+        "process_user": "root",
+        "profile": "diagnostic",
+        "version": "1.26.2",
+        "workers": 1
+      },
+      "producer": {
+        "decision_sha256": "a6cc3a1c8df2330a4b1761480faffec93407e5b14fcd2c1b3652ae90dc049b3f",
+        "script_sha256": "ed8001b88139806c7b324873004ea2cc8fe925b01cccbe72fc40ee09bcd91812"
+      },
+      "quota_exceeded_log_lines": 0,
+      "raw": "data/pilot/raw/budget-binding-20261212T152054Z-bbf55c19/unbound-max-global-quota-800-596a22103e",
+      "raw_manifest_sha256": "2981f4f4b449c5642c8cbfa962a95429fdcdb582a52ee6b9275f646a2e0c6d96",
+      "requested": 800,
+      "resolver": "unbound"
+    },
+    {
+      "cells": [
+        {
+          "expected_answers": 5,
+          "links": 0,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "upstream_udp_queries_median": 6
+        },
+        {
+          "expected_answers": 5,
+          "links": 4,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            14,
+            14,
+            14,
+            14,
+            14
+          ],
+          "upstream_udp_queries_median": 14
+        },
+        {
+          "expected_answers": 5,
+          "links": 8,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            22,
+            22,
+            22,
+            22,
+            22
+          ],
+          "upstream_udp_queries_median": 22
+        }
+      ],
+      "knob": "max-global-quota",
+      "native": {
+        "configuration_evidence": "unbound-checkconf -o defaults/config plus unbound-control get_option",
+        "cpu_pinning": false,
+        "dnssec": false,
+        "id": "unbound",
+        "image": "klutchell/unbound@sha256:de8e624f84337bdb2d16540c0b203d5df2a981180421cb50ab4212b67542d8b4",
+        "lab_root_ds": null,
+        "native_limits": {
+          "max-global-quota": {
+            "binary_default": 200,
+            "source": "binary-default",
+            "value": 200
+          },
+          "max-query-restarts": {
+            "binary_default": 11,
+            "source": "binary-default",
+            "value": 11
+          },
+          "max-sent-count": {
+            "binary_default": 32,
+            "source": "binary-default",
+            "value": 32
+          },
+          "num-queries-per-thread": {
+            "binary_default": 2048,
+            "source": "binary-default",
+            "value": 2048
+          }
+        },
+        "platform": "linux/amd64",
+        "process_user": "root",
+        "profile": "diagnostic",
+        "version": "1.26.2",
+        "workers": 1
+      },
+      "producer": {
+        "decision_sha256": "a6cc3a1c8df2330a4b1761480faffec93407e5b14fcd2c1b3652ae90dc049b3f",
+        "script_sha256": "ed8001b88139806c7b324873004ea2cc8fe925b01cccbe72fc40ee09bcd91812"
+      },
+      "quota_exceeded_log_lines": 0,
+      "raw": "data/pilot/raw/budget-binding-20261212T152054Z-bbf55c19/unbound-max-global-quota-default-e67cd8280e",
+      "raw_manifest_sha256": "67d17fd1027063f3d4c22a34ce15b984c6f38d1a665b209e90f3c0a059dcf52a",
+      "requested": null,
+      "resolver": "unbound"
+    },
+    {
+      "cells": [
+        {
+          "expected_answers": 5,
+          "links": 0,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "upstream_udp_queries_median": 6
+        },
+        {
+          "expected_answers": 5,
+          "links": 4,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            14,
+            14,
+            14,
+            14,
+            14
+          ],
+          "upstream_udp_queries_median": 14
+        },
+        {
+          "expected_answers": 5,
+          "links": 8,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            22,
+            22,
+            22,
+            22,
+            22
+          ],
+          "upstream_udp_queries_median": 22
+        }
+      ],
+      "knob": "max-sent-count",
+      "native": {
+        "configuration_evidence": "unbound-checkconf -o defaults/config plus unbound-control get_option",
+        "cpu_pinning": false,
+        "dnssec": false,
+        "id": "unbound",
+        "image": "klutchell/unbound@sha256:de8e624f84337bdb2d16540c0b203d5df2a981180421cb50ab4212b67542d8b4",
+        "lab_root_ds": null,
+        "native_limits": {
+          "max-global-quota": {
+            "binary_default": 200,
+            "source": "binary-default",
+            "value": 200
+          },
+          "max-query-restarts": {
+            "binary_default": 11,
+            "source": "binary-default",
+            "value": 11
+          },
+          "max-sent-count": {
+            "binary_default": 32,
+            "source": "explicit",
+            "value": 1
+          },
+          "num-queries-per-thread": {
+            "binary_default": 2048,
+            "source": "binary-default",
+            "value": 2048
+          }
+        },
+        "platform": "linux/amd64",
+        "process_user": "root",
+        "profile": "diagnostic",
+        "version": "1.26.2",
+        "workers": 1
+      },
+      "producer": {
+        "decision_sha256": "a6cc3a1c8df2330a4b1761480faffec93407e5b14fcd2c1b3652ae90dc049b3f",
+        "script_sha256": "ed8001b88139806c7b324873004ea2cc8fe925b01cccbe72fc40ee09bcd91812"
+      },
+      "quota_exceeded_log_lines": 0,
+      "raw": "data/pilot/raw/budget-binding-20261212T152054Z-bbf55c19/unbound-max-sent-count-1-19c505c97a",
+      "raw_manifest_sha256": "23bfd34e777cbdab435771ea662c0eb9ae5796c8cfc622dec79d7ab61286e165",
+      "requested": 1,
+      "resolver": "unbound"
+    },
+    {
+      "cells": [
+        {
+          "expected_answers": 5,
+          "links": 0,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "upstream_udp_queries_median": 6
+        },
+        {
+          "expected_answers": 5,
+          "links": 4,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            14,
+            14,
+            14,
+            14,
+            14
+          ],
+          "upstream_udp_queries_median": 14
+        },
+        {
+          "expected_answers": 5,
+          "links": 8,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            22,
+            22,
+            22,
+            22,
+            22
+          ],
+          "upstream_udp_queries_median": 22
+        }
+      ],
+      "knob": "max-sent-count",
+      "native": {
+        "configuration_evidence": "unbound-checkconf -o defaults/config plus unbound-control get_option",
+        "cpu_pinning": false,
+        "dnssec": false,
+        "id": "unbound",
+        "image": "klutchell/unbound@sha256:de8e624f84337bdb2d16540c0b203d5df2a981180421cb50ab4212b67542d8b4",
+        "lab_root_ds": null,
+        "native_limits": {
+          "max-global-quota": {
+            "binary_default": 200,
+            "source": "binary-default",
+            "value": 200
+          },
+          "max-query-restarts": {
+            "binary_default": 11,
+            "source": "binary-default",
+            "value": 11
+          },
+          "max-sent-count": {
+            "binary_default": 32,
+            "source": "explicit",
+            "value": 128
+          },
+          "num-queries-per-thread": {
+            "binary_default": 2048,
+            "source": "binary-default",
+            "value": 2048
+          }
+        },
+        "platform": "linux/amd64",
+        "process_user": "root",
+        "profile": "diagnostic",
+        "version": "1.26.2",
+        "workers": 1
+      },
+      "producer": {
+        "decision_sha256": "a6cc3a1c8df2330a4b1761480faffec93407e5b14fcd2c1b3652ae90dc049b3f",
+        "script_sha256": "ed8001b88139806c7b324873004ea2cc8fe925b01cccbe72fc40ee09bcd91812"
+      },
+      "quota_exceeded_log_lines": 0,
+      "raw": "data/pilot/raw/budget-binding-20261212T152054Z-bbf55c19/unbound-max-sent-count-128-7e9f4a4066",
+      "raw_manifest_sha256": "ff817d52d6c396b3ab5a8754fbf2f6850fb2f780122cbcd11e6a5e2a5cf97f41",
+      "requested": 128,
+      "resolver": "unbound"
+    },
+    {
+      "cells": [
+        {
+          "expected_answers": 5,
+          "links": 0,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "upstream_udp_queries_median": 6
+        },
+        {
+          "expected_answers": 5,
+          "links": 4,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            14,
+            14,
+            14,
+            14,
+            14
+          ],
+          "upstream_udp_queries_median": 14
+        },
+        {
+          "expected_answers": 5,
+          "links": 8,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            22,
+            22,
+            22,
+            22,
+            22
+          ],
+          "upstream_udp_queries_median": 22
+        }
+      ],
+      "knob": "max-sent-count",
+      "native": {
+        "configuration_evidence": "unbound-checkconf -o defaults/config plus unbound-control get_option",
+        "cpu_pinning": false,
+        "dnssec": false,
+        "id": "unbound",
+        "image": "klutchell/unbound@sha256:de8e624f84337bdb2d16540c0b203d5df2a981180421cb50ab4212b67542d8b4",
+        "lab_root_ds": null,
+        "native_limits": {
+          "max-global-quota": {
+            "binary_default": 200,
+            "source": "binary-default",
+            "value": 200
+          },
+          "max-query-restarts": {
+            "binary_default": 11,
+            "source": "binary-default",
+            "value": 11
+          },
+          "max-sent-count": {
+            "binary_default": 32,
+            "source": "explicit",
+            "value": 16
+          },
+          "num-queries-per-thread": {
+            "binary_default": 2048,
+            "source": "binary-default",
+            "value": 2048
+          }
+        },
+        "platform": "linux/amd64",
+        "process_user": "root",
+        "profile": "diagnostic",
+        "version": "1.26.2",
+        "workers": 1
+      },
+      "producer": {
+        "decision_sha256": "a6cc3a1c8df2330a4b1761480faffec93407e5b14fcd2c1b3652ae90dc049b3f",
+        "script_sha256": "ed8001b88139806c7b324873004ea2cc8fe925b01cccbe72fc40ee09bcd91812"
+      },
+      "quota_exceeded_log_lines": 0,
+      "raw": "data/pilot/raw/budget-binding-20261212T152054Z-bbf55c19/unbound-max-sent-count-16-a664b828b6",
+      "raw_manifest_sha256": "ebc4a54b22df62b4afbd7788526a8d23479a19bfd8d879476d571c81cbdc5e70",
+      "requested": 16,
+      "resolver": "unbound"
+    },
+    {
+      "cells": [
+        {
+          "expected_answers": 5,
+          "links": 0,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "upstream_udp_queries_median": 6
+        },
+        {
+          "expected_answers": 5,
+          "links": 4,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            14,
+            14,
+            14,
+            14,
+            14
+          ],
+          "upstream_udp_queries_median": 14
+        },
+        {
+          "expected_answers": 5,
+          "links": 8,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            22,
+            22,
+            22,
+            22,
+            22
+          ],
+          "upstream_udp_queries_median": 22
+        }
+      ],
+      "knob": "max-sent-count",
+      "native": {
+        "configuration_evidence": "unbound-checkconf -o defaults/config plus unbound-control get_option",
+        "cpu_pinning": false,
+        "dnssec": false,
+        "id": "unbound",
+        "image": "klutchell/unbound@sha256:de8e624f84337bdb2d16540c0b203d5df2a981180421cb50ab4212b67542d8b4",
+        "lab_root_ds": null,
+        "native_limits": {
+          "max-global-quota": {
+            "binary_default": 200,
+            "source": "binary-default",
+            "value": 200
+          },
+          "max-query-restarts": {
+            "binary_default": 11,
+            "source": "binary-default",
+            "value": 11
+          },
+          "max-sent-count": {
+            "binary_default": 32,
+            "source": "explicit",
+            "value": 4
+          },
+          "num-queries-per-thread": {
+            "binary_default": 2048,
+            "source": "binary-default",
+            "value": 2048
+          }
+        },
+        "platform": "linux/amd64",
+        "process_user": "root",
+        "profile": "diagnostic",
+        "version": "1.26.2",
+        "workers": 1
+      },
+      "producer": {
+        "decision_sha256": "a6cc3a1c8df2330a4b1761480faffec93407e5b14fcd2c1b3652ae90dc049b3f",
+        "script_sha256": "ed8001b88139806c7b324873004ea2cc8fe925b01cccbe72fc40ee09bcd91812"
+      },
+      "quota_exceeded_log_lines": 0,
+      "raw": "data/pilot/raw/budget-binding-20261212T152054Z-bbf55c19/unbound-max-sent-count-4-11b4f647d9",
+      "raw_manifest_sha256": "2c3f0b72858af338018bcabf55024feaa6a24658c2be6c2a1034891c90f84330",
+      "requested": 4,
+      "resolver": "unbound"
+    },
+    {
+      "cells": [
+        {
+          "expected_answers": 5,
+          "links": 0,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "upstream_udp_queries_median": 6
+        },
+        {
+          "expected_answers": 5,
+          "links": 4,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            14,
+            14,
+            14,
+            14,
+            14
+          ],
+          "upstream_udp_queries_median": 14
+        },
+        {
+          "expected_answers": 5,
+          "links": 8,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            22,
+            22,
+            22,
+            22,
+            22
+          ],
+          "upstream_udp_queries_median": 22
+        }
+      ],
+      "knob": "max-sent-count",
+      "native": {
+        "configuration_evidence": "unbound-checkconf -o defaults/config plus unbound-control get_option",
+        "cpu_pinning": false,
+        "dnssec": false,
+        "id": "unbound",
+        "image": "klutchell/unbound@sha256:de8e624f84337bdb2d16540c0b203d5df2a981180421cb50ab4212b67542d8b4",
+        "lab_root_ds": null,
+        "native_limits": {
+          "max-global-quota": {
+            "binary_default": 200,
+            "source": "binary-default",
+            "value": 200
+          },
+          "max-query-restarts": {
+            "binary_default": 11,
+            "source": "binary-default",
+            "value": 11
+          },
+          "max-sent-count": {
+            "binary_default": 32,
+            "source": "binary-default",
+            "value": 32
+          },
+          "num-queries-per-thread": {
+            "binary_default": 2048,
+            "source": "binary-default",
+            "value": 2048
+          }
+        },
+        "platform": "linux/amd64",
+        "process_user": "root",
+        "profile": "diagnostic",
+        "version": "1.26.2",
+        "workers": 1
+      },
+      "producer": {
+        "decision_sha256": "a6cc3a1c8df2330a4b1761480faffec93407e5b14fcd2c1b3652ae90dc049b3f",
+        "script_sha256": "ed8001b88139806c7b324873004ea2cc8fe925b01cccbe72fc40ee09bcd91812"
+      },
+      "quota_exceeded_log_lines": 0,
+      "raw": "data/pilot/raw/budget-binding-20261212T152054Z-bbf55c19/unbound-max-sent-count-default-8a457be246",
+      "raw_manifest_sha256": "e749a215df7dbb2c1d24b059bd57b906625840d7f086eae96f0362a2f63c6c5a",
+      "requested": null,
+      "resolver": "unbound"
+    },
+    {
+      "cells": [
+        {
+          "expected_answers": 5,
+          "links": 0,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "upstream_udp_queries_median": 6
+        },
+        {
+          "expected_answers": 5,
+          "links": 4,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 0,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            14,
+            14,
+            14,
+            14,
+            14
+          ],
+          "upstream_udp_queries_median": 14
+        },
+        {
+          "expected_answers": 0,
+          "links": 8,
+          "other_replies": 0,
+          "probes": 5,
+          "servfail": 5,
+          "timeouts": 0,
+          "upstream_udp_queries": [
+            16,
+            16,
+            16,
+            16,
+            16
+          ],
+          "upstream_udp_queries_median": 16
+        }
+      ],
+      "knob": "max-global-quota",
+      "native": {
+        "configuration_evidence": "unbound-checkconf -o defaults/config plus unbound-control get_option",
+        "cpu_pinning": false,
+        "dnssec": false,
+        "id": "unbound",
+        "image": "klutchell/unbound@sha256:de8e624f84337bdb2d16540c0b203d5df2a981180421cb50ab4212b67542d8b4",
+        "lab_root_ds": null,
+        "native_limits": {
+          "max-global-quota": {
+            "binary_default": 200,
+            "source": "explicit",
+            "value": 16
+          },
+          "max-query-restarts": {
+            "binary_default": 11,
+            "source": "binary-default",
+            "value": 11
+          },
+          "max-sent-count": {
+            "binary_default": 32,
+            "source": "binary-default",
+            "value": 32
+          },
+          "num-queries-per-thread": {
+            "binary_default": 2048,
+            "source": "binary-default",
+            "value": 2048
+          }
+        },
+        "platform": "linux/amd64",
+        "process_user": "root",
+        "profile": "diagnostic",
+        "version": "1.26.2",
+        "workers": 1
+      },
+      "producer": {
+        "decision_sha256": "4af43019dffe5a2aa217da0fcb604cddc9b8be6cee8508b68155b3d984022b83",
+        "script_sha256": "f52ebc9455d75c4ff1d1c7f310f88dbaa3c1495a3eff1ce7932450b43e2845ce"
+      },
+      "quota_exceeded_log_lines": 5,
+      "raw": "data/pilot/raw/budget-binding-20261212T152518Z-fd0c13e2/unbound-max-global-quota-16-468305b26f",
+      "raw_manifest_sha256": "bc15bebdc81a3c48f8566957c23ce4a1ab98525e008f49355373c6c1954c5db6",
+      "requested": 16,
+      "resolver": "unbound"
+    }
+  ],
+  "settings_count": 13
+}

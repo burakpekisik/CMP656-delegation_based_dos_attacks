@@ -86,7 +86,7 @@ together with amplification and resolver resource use, relative to an idle basel
   [ADR 0001](../decisions/0001-project-layout.md) was restored unchanged under a superseded-by-ADR-0002 header.
 - Branch, commit and speak-Turkish conventions: [CONTRIBUTING.md](../../CONTRIBUTING.md) and AGENTS.md.
 
-## ADR index (0001 to 0043)
+## ADR index (0001 to 0045)
 
 0001 [project layout, superseded](../decisions/0001-project-layout.md); 0002 [Python foundation](../decisions/0002-python-foundation.md); 0003 [dnssim smoke topology](../decisions/0003-dnssim-smoke-topology.md);
 0004 [BIND adapters](../decisions/0004-native-bind-adapters.md); 0005 [Unbound and adapter contract](../decisions/0005-unbound-and-native-adapter-contract.md);
@@ -112,6 +112,12 @@ together with amplification and resolver resource use, relative to an idle basel
 0044 [CacheFlush extension](../decisions/0044-cacheflush-extension.md) (cache-size calibration, warm-up deviation, miss rule, amendment 1).
 
 ## Gap audit
+
+Subsequent decision: [0045, native query-budget binding diagnostics](../decisions/0045-query-budget-binding-diagnostics.md)
+separates low-rate PowerDNS/Unbound positive-chain probes from the completed attack studies.
+It records the resetting Unbound counter, separate global-quota intervention, setup failures and
+adaptive quota-16 follow-up. [Results](../results/query-budget-diagnostics-2026-12-12.md) do not
+claim concurrent attack-cost evidence.
 
 Gaps found when this document was written (2026-12-07) and what was done:
 

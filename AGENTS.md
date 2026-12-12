@@ -33,6 +33,12 @@ separate rows labelled "uncredited: failed quiescence, not valid repetitions" (A
 stated). Read [CacheFlush results](docs/results/cacheflush-extension-2026-12-07.md) and [operations](docs/experiments/cacheflush.md).
 Current main: 847 tests pass on Python 3.11/3.13; `make lint` also covers `scripts/`.
 
+Separate query-budget diagnostics (2026-12-12, ADR 0045): 13 settings and 195 native UDP probes.
+Low PowerDNS max_qperq and Unbound max-global-quota can reject valid cross-zone CNAME chains;
+Unbound max-sent-count does not bind these paths. The quota-16 follow-up is explicitly adaptive.
+Read [diagnostic results](docs/results/query-budget-diagnostics-2026-12-12.md). No concurrent
+attack/CPU-cost or new main-study repetition is claimed; all setup failures remain separate.
+
 Implement Ali Burak Pekışık's CMP656 proposal, **Delegation-Based Amplification Attacks on DNS
 Recursive Resolvers: A 2026 Cross-Version and Cross-Implementation Measurement Study**.
 The main contribution is the cost of resolver mitigations to legitimate clients, measured alongside

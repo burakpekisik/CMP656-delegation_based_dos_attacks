@@ -29,6 +29,16 @@ as the development history (for example the requirement table under "Registered 
 
 Open for delivery, not for measurement: one consolidated final report in the course's required format (owner to supply the format).
 
+## Native query-budget diagnostics (2026-12-12)
+
+Follow-up: [ADR 0045](../decisions/0045-query-budget-binding-diagnostics.md)
+and [query-budget results](../results/query-budget-diagnostics-2026-12-12.md) add separate native
+PowerDNS/Unbound binding diagnostics for proposal section 3's mitigation-cost question. Five
+fresh-name probes per setting/path establish repeatable direct response differences at low
+budgets and an Unbound global-quota log reason. They do not add original-workload repetitions,
+concurrent attack/resource-cost evidence or a complete causal trade-off. The altered positive
+CNAME paths and adaptive quota-16 check are explicitly labelled; previous studies remain unchanged.
+
 ## Native timeout/feedback correction (2026-12-06)
 
 The unchanged original PDF section3 requires retaining legitimate failures and observed input

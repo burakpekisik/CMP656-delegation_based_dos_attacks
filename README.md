@@ -38,6 +38,8 @@ The results documents are the only source for claims about measured behaviour:
   four resolvers at two cache sizes, 40 valid pairs (annotated combination with a 38-pair sensitivity line), plus separately labelled
   uncredited descriptive rows for the 12 failed PowerDNS and Hickory pilot attempts (not valid repetitions, never pooled).
 - [Portable report](docs/results/published/report.md) and its figures in `docs/results/published/`.
+- [Query-budget diagnostics, 2026-12-12](docs/results/query-budget-diagnostics-2026-12-12.md): separate low-rate
+  PowerDNS/Unbound binding probes, including an explicit Unbound global-quota follow-up; no concurrent attack-cost claim.
 
 Results are descriptive, from short bounded windows; they do not establish sustained capacity or general attack immunity.
 
