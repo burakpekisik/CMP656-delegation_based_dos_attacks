@@ -32,7 +32,7 @@ def question(message) -> tuple[str, int, int]:
     return q.name.to_text().lower(), q.rdtype, q.rdclass
 
 
-def answer_kind(message, qname: str, expected: str) -> str:
+def answer_kind(message, qname: str, expected: str, *, cname_links: int = 0) -> str:
     if message.opcode() != dns.opcode.QUERY:
         return "unexpected-opcode"
     if message.flags & dns.flags.TC:
@@ -42,6 +42,34 @@ def answer_kind(message, qname: str, expected: str) -> str:
         return code
     if (message.flags & (dns.flags.RD | dns.flags.RA)) != (dns.flags.RD | dns.flags.RA):
         return "invalid-recursion-flags"
+    if cname_links:
+        if type(cname_links) is not int or not 1 <= cname_links <= 8:
+            raise MeasurementError("Unsupported expected CNAME chain length")
+        owner = dns.name.from_text(qname)
+        used = []
+        for _ in range(cname_links):
+            matches = [rr for rr in message.answer if rr.name == owner and rr.rdtype == dns.rdatatype.CNAME]
+            if len(matches) != 1 or len(matches[0]) != 1 or matches[0].rdclass != dns.rdataclass.IN:
+                return "unexpected-answer"
+            used.append(matches[0])
+            owner = matches[0][0].target
+        if len(message.answer) != cname_links + 1:
+            return "unexpected-answer"
+        terminal = [rr for rr in message.answer if rr not in used]
+        if len(terminal) != 1:
+            return "unexpected-answer"
+        rr = terminal[0]
+        return (
+            "valid-expected-answer"
+            if (
+                rr.name == owner
+                and rr.rdtype == dns.rdatatype.A
+                and rr.rdclass == dns.rdataclass.IN
+                and len(rr) == 1
+                and next(iter(rr)).address == expected
+            )
+            else "unexpected-answer"
+        )
     if len(message.answer) != 1:
         return "unexpected-answer"
     rrset = message.answer[0]
@@ -93,9 +121,21 @@ def match_late_reply_icmp(icmp: list[dict], late_replies: list[dict]) -> int:
     return len(icmp)
 
 
-def analyze_client(directory: Path, resolver_ip: str, client_ip: str, *, timeout_seconds=2) -> dict:
+def analyze_client(
+    directory: Path,
+    resolver_ip: str,
+    client_ip: str,
+    *,
+    timeout_seconds=2,
+    expected_cname_links: dict[str, int] | None = None,
+) -> dict:
     native = parse_dnsperf((directory / "events/benign/stdout.txt").read_text())
     names = [line.split()[0].lower() for line in (directory / "workload/benign.txt").read_text().splitlines()]
+    if expected_cname_links is not None and (
+        set(expected_cname_links) != set(names)
+        or any(type(n) is not int or not 0 <= n <= 8 for n in expected_cname_links.values())
+    ):
+        raise MeasurementError("CNAME policy must cover every expected name with a supported length")
     expected = "127.0.0.212"
     requests = []
     by_id = defaultdict(list)
@@ -173,7 +213,12 @@ def analyze_client(directory: Path, resolver_ip: str, client_ip: str, *, timeout
             item["response"] = {
                 "received_ns": packet.timestamp_ns,
                 "rcode": dns.rcode.to_text(message.rcode()),
-                "kind": answer_kind(message, item["qname"], expected),
+                "kind": answer_kind(
+                    message,
+                    item["qname"],
+                    expected,
+                    cname_links=(expected_cname_links or {}).get(item["qname"], 0),
+                ),
             }
     late_icmp = match_late_reply_icmp(icmp, late_replies)
     if len(requests) != native["sent"]:
