@@ -86,7 +86,7 @@ together with amplification and resolver resource use, relative to an idle basel
   [ADR 0001](../decisions/0001-project-layout.md) was restored unchanged under a superseded-by-ADR-0002 header.
 - Branch, commit and speak-Turkish conventions: [CONTRIBUTING.md](../../CONTRIBUTING.md) and AGENTS.md.
 
-## ADR index (0001 to 0045)
+## ADR index (0001 to 0046)
 
 0001 [project layout, superseded](../decisions/0001-project-layout.md); 0002 [Python foundation](../decisions/0002-python-foundation.md); 0003 [dnssim smoke topology](../decisions/0003-dnssim-smoke-topology.md);
 0004 [BIND adapters](../decisions/0004-native-bind-adapters.md); 0005 [Unbound and adapter contract](../decisions/0005-unbound-and-native-adapter-contract.md);
@@ -109,9 +109,17 @@ together with amplification and resolver resource use, relative to an idle basel
 0038 [60 s arm](../decisions/0038-sixty-second-multi-pass-sensitivity-arm.md); 0039 [Hickory DNS](../decisions/0039-hickory-dns-extension.md);
 0040 [p95 reporting](../decisions/0040-p95-tail-latency-reporting.md); 0041 [uncredited extraction](../decisions/0041-uncredited-extraction-and-selection-bias.md);
 0042 [serialization and parallelism](../decisions/0042-native-serialization-and-offline-parallelism.md); 0043 [PowerDNS 60 s re-run](../decisions/0043-powerdns-sixty-second-pilot-rerun.md);
-0044 [CacheFlush extension](../decisions/0044-cacheflush-extension.md) (cache-size calibration, warm-up deviation, miss rule, amendment 1).
+0044 [CacheFlush extension](../decisions/0044-cacheflush-extension.md) (cache-size calibration, warm-up deviation, miss rule, amendment 1);
+0045 [query-budget binding diagnostics](../decisions/0045-query-budget-binding-diagnostics.md);
+0046 [paired native budget mitigation cost](../decisions/0046-native-budget-mitigation-cost.md).
 
 ## Gap audit
+
+[0046, joint native-budget cost](../decisions/0046-native-budget-mitigation-cost.md) adds a separate
+30-pair follow-up: original attack inputs with an explicitly changed legitimate CNAME mix, native
+PowerDNS query budget versus Unbound global quota, and separate idle restriction/extra attack cost.
+Capacity admission, one study pacing rejection and frozen provenance remain explicit. This is a
+setting intervention, not matched security-patch overhead. See [actual results](../results/native-budget-cost-2026-12-12.md).
 
 Subsequent decision: [0045, native query-budget binding diagnostics](../decisions/0045-query-budget-binding-diagnostics.md)
 separates low-rate PowerDNS/Unbound positive-chain probes from the completed attack studies.

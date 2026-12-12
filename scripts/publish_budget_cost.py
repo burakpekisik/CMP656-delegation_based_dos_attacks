@@ -30,6 +30,131 @@ def describe(values):
     }
 
 
+def markdown(report):
+    def number(v, scale=1):
+        return "missing" if v is None else f"{v * scale:.4g}"
+
+    lines = [
+        "# Exploratory native query-budget mitigation cost",
+        "",
+        (
+            "Thirty valid paired runs, five per setting; unsigned, 10 s at 1,000 attack "
+            "QPS and 5 legitimate QPS."
+        ),
+        (
+            "Original dnssim attack sequence and 50 x 1,500 referrals; distinct positive "
+            "legitimate chains of 0/4/8 links."
+        ),
+        (
+            "Low settings are diagnostic interventions, not deployment defaults. See ADR "
+            "0046 for the predeclared design."
+        ),
+        "",
+        (
+            "| Resolver | Knob | Setting | n | Idle success (%) | Loaded success (%) | "
+            "Tagged upstream DNS/input | Reduction vs default (%) | Paired CPU delta "
+            "(pp) | Paired p50 delta (ms) | Loaded p95 (ms) |"
+        ),
+        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for c in report["cells"]:
+        b, loaded, d = (c["summaries"][k] for k in ("baseline", "loaded", "loaded_minus_baseline"))
+        lines.append(
+            "| "
+            + " | ".join(
+                [
+                    c["resolver"],
+                    c["knob"],
+                    str(c["value"] if c["value"] is not None else "default (unset)"),
+                    "5",
+                    number(b["benign_success_rate"]["median"], 100),
+                    number(loaded["benign_success_rate"]["median"], 100),
+                    number(loaded["tagged_upstream_dns_queries_per_attack_input"]["median"]),
+                    number(c["contrast_with_default"]["tagged_query_factor_reduction_fraction"], 100),
+                    number(d["resolver_common_send_cpu_fraction"]["median"], 100),
+                    number(d["valid_latency_p50_seconds"]["median"], 1000),
+                    number(loaded["valid_latency_p95_seconds"]["median"], 1000),
+                ]
+            )
+            + " |"
+        )
+    lines += [
+        "",
+        (
+            "Medians of per-run values; CPU/latency deltas are formed within each "
+            "idle/load pair before aggregation."
+        ),
+        (
+            "Setting contrasts and the reduction fraction compare cell medians, not "
+            "extra paired samples or significance tests."
+        ),
+        "The aggregate JSON retains every value and min/max; the CSV retains every paired observation.",
+        "",
+        "## Legitimate query classes",
+        "",
+        "| Resolver | Profile | Phase | 0 links success (%) | 4 links success (%) | 8 links success (%) |",
+        "| --- | --- | --- | ---: | ---: | ---: |",
+    ]
+    for c in report["cells"]:
+        for phase in ("idle-baseline", "loaded"):
+            lines.append(
+                "| "
+                + " | ".join(
+                    [c["resolver"], c["profile"], phase]
+                    + [number(c["classes"][phase][str(d)]["success"]["median"], 100) for d in (0, 4, 8)]
+                )
+                + " |"
+            )
+    lines += [
+        "",
+        (
+            "There are 17/17/16 questions per class per phase. Class p95 is missing "
+            "under the unchanged >=20-success rule."
+        ),
+        "Whole-phase p95 is conditional on successful answers and also stays missing below twenty successes.",
+        "",
+        "## Interpretation boundaries",
+        "",
+        "This is a native-setting intervention within pinned resolver builds, "
+        "not an isolated security-patch comparison.",
+        "Report restriction cost already present at idle separately from additional harm during attack.",
+        "An equally low success rate at idle and load is not zero user cost of the low budget.",
+        (
+            "Small or negative conditional latency deltas do not establish an "
+            "improvement: failed queries leave the latency sample,"
+        ),
+        (
+            "phase order is fixed and the shared VM is not exclusive hardware. These "
+            "settings and positive-chain classes follow"
+        ),
+        (
+            "prior diagnostics; the study is exploratory and not a claim about default "
+            "deployments or real-world prevalence."
+        ),
+        "",
+        (
+            "Tagged query/IPv4-record/byte factors have different definitions. Inputs "
+            "repeat fifty attack owners; these factors"
+        ),
+        (
+            "are observation-window subsets, not one-trigger physical-wire "
+            "amplification. Captures are not summed."
+        ),
+        (
+            "Resources use clock-aligned send samples; sampled cgroup memory is not "
+            "RSS/true peak and later control polling is excluded."
+        ),
+        (
+            "Quiescence is sampled and bounded, not proof of all future drain. "
+            "Invalid/failed attempts and capacity pilots are never pooled."
+        ),
+        "",
+        f"Study attempt counts: {report['attempts']}. "
+        "Raw manifests and the frozen registration are linked from aggregate.json.",
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def verify_raw(directory, expected_hash):
     manifest = directory / "manifest.json"
     if digest(manifest) != expected_hash:
@@ -187,6 +312,7 @@ def main():
         writer = csv.DictWriter(stream, fieldnames=sorted({k for row in csv_rows for k in row}))
         writer.writeheader()
         writer.writerows(csv_rows)
+    (args.output / "report.md").write_text(markdown(report))
     save(
         args.output / "manifest.json",
         {"files_sha256": {p.name: digest(p) for p in args.output.iterdir() if p.is_file()}},

@@ -40,6 +40,9 @@ The results documents are the only source for claims about measured behaviour:
 - [Portable report](docs/results/published/report.md) and its figures in `docs/results/published/`.
 - [Query-budget diagnostics, 2026-12-12](docs/results/query-budget-diagnostics-2026-12-12.md): separate low-rate
   PowerDNS/Unbound binding probes, including an explicit Unbound global-quota follow-up; no concurrent attack-cost claim.
+- [Joint native budget mitigation cost, 2026-12-12](docs/results/native-budget-cost-2026-12-12.md): 30 separate
+  paired attack/legitimate observations. PowerDNS low budget reduces tagged upstream queries with direct legitimate
+  loss; Unbound low global quota shows direct legitimate loss without a lower median attack-query factor.
 
 Results are descriptive, from short bounded windows; they do not establish sustained capacity or general attack immunity.
 

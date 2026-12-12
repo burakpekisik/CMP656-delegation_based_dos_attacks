@@ -31,6 +31,16 @@ Open for delivery, not for measurement: one consolidated final report in the cou
 
 ## Native query-budget diagnostics (2026-12-12)
 
+Completed follow-up for original proposal section 3: [ADR 0046](../decisions/0046-native-budget-mitigation-cost.md)
+and [joint native-budget cost results](../results/native-budget-cost-2026-12-12.md) add 30 valid
+paired observations, five per setting, combining concurrent original attack traffic with a new
+explicit positive-chain legitimate mix. PowerDNS low budget trades lower tagged upstream work
+for direct user loss; Unbound low global quota loses users without a lower median attack factor.
+Idle/load comparison separates restriction cost already present at idle from extra attack harm.
+One pacing rejection and all capacity/setup attempts stay separate; source/config/lock stayed
+frozen. This is an exploratory, unsigned, short-window two-resolver intervention, not full
+official-profile coverage, a representative traffic estimate or isolated security-patch overhead.
+
 Follow-up: [ADR 0045](../decisions/0045-query-budget-binding-diagnostics.md)
 and [query-budget results](../results/query-budget-diagnostics-2026-12-12.md) add separate native
 PowerDNS/Unbound binding diagnostics for proposal section 3's mitigation-cost question. Five

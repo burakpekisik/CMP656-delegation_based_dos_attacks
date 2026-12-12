@@ -39,6 +39,16 @@ Unbound max-sent-count does not bind these paths. The quota-16 follow-up is expl
 Read [diagnostic results](docs/results/query-budget-diagnostics-2026-12-12.md). No concurrent
 attack/CPU-cost or new main-study repetition is claimed; all setup failures remain separate.
 
+Joint native budget cost (2026-12-12, ADR 0046): 30 valid paired attack/legitimate runs (six settings,
+five each), one pacing-rejected study attempt retained. PowerDNS max_qperq 5 reduces median tagged
+upstream queries/input by 70.04% against default 50, with success 34% versus 100%; Unbound global
+quota 16 has success 68% versus 100% without a lower median query factor. The same losses occur at
+idle: direct restriction cost, not extra attack loss. The new legitimate CNAME mix 0/4/8 (17/17/16)
+and Unbound global knob are separate from previous studies. Source frozen at `1cd2433`; 859 tests
+pass on Python 3.11/3.13.
+Read [joint cost results](docs/results/native-budget-cost-2026-12-12.md). No isolated patch-cost,
+representative-deployment or general safe-budget claim is made.
+
 Implement Ali Burak Pekışık's CMP656 proposal, **Delegation-Based Amplification Attacks on DNS
 Recursive Resolvers: A 2026 Cross-Version and Cross-Implementation Measurement Study**.
 The main contribution is the cost of resolver mitigations to legitimate clients, measured alongside

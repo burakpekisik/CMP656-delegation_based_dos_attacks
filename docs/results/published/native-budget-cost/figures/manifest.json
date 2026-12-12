@@ -1,0 +1,20 @@
+{
+  "aggregate_sha256": "fd91dabfc20af57130d91875928c0996b59095fab179d3257c8f4ed8ff9a5243",
+  "renderer_sha256": "d39e4f75e56000601fb923345fbfcce2a76023b214036963a4db45b51fbcd67c",
+  "matplotlib": "3.11.2",
+  "files_sha256": {
+    "mitigation-tradeoff.pdf": "4c0f2a75e357f61a05e925d6b24a605b740241e01b9a95c62e4328b640014d66",
+    "resolver-cpu-cost.pdf": "266c5ad66adf88b553c7e1f0c9df02e2cdacd88b151e3424761e5c12ac4df661",
+    "client-success.svg": "1274c8f90a627550e4c824ed6aae95e9f668a9cdcb471bb8dc7e4c0697d4c3dc",
+    "mitigation-tradeoff.png": "82b6625edd7f52a46541214ca32f44e503afe2ff14d90e09861e2d55fbdaf9a9",
+    "resolver-cpu-cost.svg": "d445b9b17fc10ad5d3365769142b6b3006f0e31e180ee7613e7e114a4c317b2e",
+    "client-success.png": "45ea5b003e4c774b021dce5253ca26e4ea8a1a28a20edf7074a528a58c4c0ebe",
+    "mitigation-tradeoff.svg": "8ffb1c8dfa45c60519e73758add7fa82404ab17c2136abc74232d794e6ca28db",
+    "query-classes.png": "8c1fa405acbb5302742b69f4ef857753f6ff990841ebd70546195a1e339036f8",
+    "query-classes.svg": "4c08d3c1e47755ca5ecc6d0b03c4fee9d7888f2fc102f9ba5123265e8e731df4",
+    "resolver-cpu-cost.png": "0346a9831850a72d689ea2739152f1161532311c62eafbdb68c40d6ad7721a60",
+    "client-success.pdf": "6e4800def1dbb66628185da0369bdbb3c2722a51f5cd25459168f95de6bba10f",
+    "query-classes.pdf": "a5b9247d0a31f5de7ee93e2a44264be0898ccd9072f81a0c3494e2f590a0e8cd"
+  },
+  "note": "Real verified observations; descriptive only"
+}
